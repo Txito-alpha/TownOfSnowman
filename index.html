@@ -881,12 +881,12 @@ const jmpY=()=>jmp.t>0?Math.sin(Math.min(1,jmp.t)*Math.PI)*2.1:0;
 const tramAt=()=>{if(held)return false;if(stage===1)return trm.dwell>0&&!!tram&&Math.abs(P.z-TRACK)<2.9&&Math.abs(P.x-tram.x)<4.9;return stage===6&&Math.abs(P.z-trip.park.z)<2.7&&Math.abs(P.x-trip.park.x)<4.9};
 function tramAct(){if(stage===1){tripGo();return}if(trip.ask>0)tripLeave();else{trip.ask=3.5;say('もう一度押すと、電車で街へ帰るよ');sayT=3.4;uiT=0}}
 const tripE=document.createElement('div');tripE.id='trip';tripE.hidden=true;document.body.append(tripE);
-function tripL(){tripE.hidden=!trip.on;if(!trip.on)return;const s=Math.max(0,Math.ceil(trip.t)),g=KGOAL[trip.got],h=`<em${s<=20?' class="hot"':''}>${s/60|0}:${String(s%60).padStart(2,'0')}</em><div><b>こんぺいとう ${trip.n}こ</b><span>${g?`あと${g-trip.n}こで飾り`:'飾りはぜんぶもらった'}</span></div>`;if(h!==trip.h)tripE.innerHTML=trip.h=h}
+function tripL(){tripE.hidden=!trip.on;if(!trip.on)return;const s=Math.max(0,Math.ceil(trip.t)),g=KGOAL[trip.got],rc=race.on,h=`<em${s<=20?' class="hot"':''}>${s/60|0}:${String(s%60).padStart(2,'0')}</em><div><b>${rc?`ドーナツくぐり ${race.i}/${gates.length}`:`こんぺいとう ${trip.n}こ`}</b><span>${rc?`のこり ${Math.ceil(race.t)}秒`:g?`あと${g-trip.n}こで${skTurn(trip.got+1)?'新しいすがた':'飾り'}`:'飾りはぜんぶもらった'}</span></div>`;if(h!==trip.h)tripE.innerHTML=trip.h=h}
 function tripGo(){                           // 街のようすをそのまま取っておき、おかしの国へ
   if(going)return;ping(660);duelVeil('おかしの国',()=>{
     for(const s of stacks)for(const b of s.b)if(b.hop)settle(b,s,true);world[1]=serial();ST[1].depth=depth.slice();
     trip.back={x:P.x,z:P.z,h:P.h,yaw,pitch,items,nutOf,spawnT,clueI};items.forEach(i=>S.remove(i.g,i.gl));items=[];clear();trm.dwell=0;trm.done=true;enter(6);
-    say(`おかしの国に着いた！ こんぺいとうを${KGOAL[0]}こ集めると、飾りがもらえるよ`);sayT=6;chime();setTimeout(()=>done('ride'),4200)});
+    say(`おかしの国に着いた！ こんぺいとうを${KGOAL[0]}こ集めると、${skTurn(1)?'新しいすがた':'飾り'}がもらえるよ`);sayT=6;chime();setTimeout(()=>done('ride'),4200)});
 }
 function tripLeave(){                        // 街の、乗った場所へもどる
   if(going)return;duelVeil('街',()=>{
@@ -895,8 +895,8 @@ function tripLeave(){                        // 街の、乗った場所へも�
 }
 function tripIn(n){                          // 場所が変わったとき。残りのこんぺいとうは、10こでどんぐり1こ
   document.body.classList.toggle('candy',n===6);
-  if(n===6){Object.assign(trip,{on:true,t:TRIPSEC,n:0,got:0,ask:0,seen:{}});jmp.t=0;konps.forEach(k=>konpPut(k))}
-  else if(trip.on){trip.on=false;if(n!==1)trip.back=null;const q=trip.n/10|0;if(q){D.nut=(D.nut||0)+q;D.nutAll=(D.nutAll||0)+q;if(D.nutAll>=10)done('nut10')}say(q?`おかしの国から帰ってきた。こんぺいとうが、どんぐり${q}こに変わった`:'おかしの国から帰ってきた');sayT=5}
+  if(n===6){Object.assign(trip,{on:true,t:TRIPSEC,n:0,got:0,ask:0,seen:{}});jmp.t=0;rideReset();konps.forEach(k=>konpPut(k))}
+  else if(trip.on){trip.on=false;rideReset();if(n!==1)trip.back=null;const q=trip.n/10|0;if(q){D.nut=(D.nut||0)+q;D.nutAll=(D.nutAll||0)+q;if(D.nutAll>=10)done('nut10')}say(q?`おかしの国から帰ってきた。こんぺいとうが、どんぐり${q}こに変わった`:'おかしの国から帰ってきた');sayT=5}
   tripL();
 }
 const konpI=[];                              // 同じ色のこんぺいとうは、まとめて描く
@@ -914,14 +914,15 @@ function runCandy(dt){
   for(const k of konps){
     if(!k.g.visible){if((k.t-=dt)<0)konpPut(k);continue}
     k.pop=Math.min(1,k.pop+dt*3);k.g.scale.setScalar(Math.max(.01,k.pop));k.g.rotation.y+=dt*1.3;k.g.position.set(k.x,ground(k.x,k.z)+Math.max(.08,snowAt(k.x,k.z)*.8)+.3+Math.sin(clock*2.4+k.p)*.06,k.z);
-    if(trip.on&&!going&&(Math.hypot(k.x-P.x,k.z-P.z)<.85||held&&Math.hypot(k.x-held.x,k.z-held.z)<held.r+.35)){k.g.visible=false;k.t=16+Math.random()*8;trip.n++;ping(700+trip.n%8*85);puff(k.x,k.g.position.y,k.z,6,1);if(typeof buzz==='function')buzz(12);if(trip.n>=KGOAL[trip.got]){trip.got++;sweetGift()}}
+    if(trip.on&&!going&&!ride.k&&(Math.hypot(k.x-P.x,k.z-P.z)<.85||held&&Math.hypot(k.x-held.x,k.z-held.z)<held.r+.35)){k.g.visible=false;k.t=16+Math.random()*8;ping(700+trip.n%8*85);puff(k.x,k.g.position.y,k.z,6,1);if(typeof buzz==='function')buzz(12);konpGet(1)}
   }
   konpDraw();
   for(const p of pads){const d=Math.hypot(P.x-p.x,P.z-p.z);if(d<1.05&&jmp.t<=0&&!held&&P.v>.6&&!going){jmp.t=1;p.q=1;ping(520);noise(.16,420,.16)}   // ゼリーでぽよんとはねる
     p.q=Math.max(0,p.q-dt*1.5);const w=Math.sin(p.q*22)*p.q*.35;p.g.scale.set(1-w*.5,1+w+Math.sin(clock*2+p.x)*.03,1-w*.5)}
   if(jmp.t>0&&(jmp.t-=dt*1.05)<=0){puff(P.x,ground(P.x,P.z)+.3,P.z,10,1);noise(.1,350,.15)}
-  if(cMove){cMove.spin.rotation.y+=dt*.55;cMove.rides.forEach((r,i)=>r.position.y=.75+Math.sin(clock*2+i*1.05)*.28);const j=Math.sin(clock*3.1)*.022;cMove.pud.scale.set(1+j,1-j,1+j);cMove.pud.rotation.z=Math.sin(clock*2.3)*.018;cMove.marsh.forEach((m,i)=>{m.position.y=m.userData.y+Math.sin(clock*1.6+i)*.05;m.rotation.y+=dt*.3})}
+  if(cMove){cMove.spin.rotation.y-=dt*.55;cMove.rides.forEach((r,i)=>r.position.y=.75+Math.sin(clock*2+i*1.05)*.28);const j=Math.sin(clock*3.1)*.022;cMove.pud.scale.set(1+j,1-j,1+j);cMove.pud.rotation.z=Math.sin(clock*2.3)*.018;cMove.marsh.forEach((m,i)=>{m.position.y=m.userData.y+Math.sin(clock*1.6+i)*.05;m.rotation.y+=dt*.3})}
   if(trip.on&&!going)ZONE.forEach(([x,z,n],i)=>{if(!trip.seen[i]&&Math.hypot(P.x-x,P.z-z)<11){trip.seen[i]=1;if(sayT<=.6){say(`「${n}」に着いた`);sayT=2.6}}});
+  runRide(dt);
   for(const m of gmen){const x=P.x-m.x,z=P.z-m.z,near=Math.hypot(x,z)<4.5;m.g.rotation.y+=wrap((near?Math.atan2(x,z):m.h+Math.sin(clock*.5+m.p)*.5)-m.g.rotation.y)*Math.min(1,dt*4);m.g.position.y=m.y+Math.abs(Math.sin(clock*(near?6.5:2.6)+m.p))*(near?.3:.07);m.g.rotation.z=Math.sin(clock*(near?6.5:2.6)+m.p)*.08}
   if(trip.on&&!going){const o=trip.t;trip.ask-=dt;trip.t-=dt;if(o>20&&trip.t<=20){say('あと20秒で、帰りの電車が出るよ');bell(1319,.1)}if(trip.t<=0)tripLeave()}
   tripL();
@@ -990,6 +991,7 @@ function buildCandy(){
     const[x,z]=ZONE[3],p=cMove.pud=new T.Group();p.position.set(x,ground(x,z),z);G.add(p);solids.push({x,z,r:3.5});const l=[[cyl(2.35,3.3,2.7,44).translate(0,1.45,0),0xffd873],[cyl(2.38,2.52,.42,44).translate(0,2.65,0),0x8a4420],[ring(2.24,.16,44).rotateX(1.5708).translate(0,2.84,0),0x8a4420],[cyl(3.9,4,.16,44).translate(0,.1,0),WH],[sp(0,3.05,0,1.15,.45,1.15,20),WH],[sp(.03,3.4,0,.75,.36,.75,18),WH],[sp(0,3.95,0,.42),RD],[ring(.5,.03,12,1.6).translate(.35,4.35,0),0x4f7a3c]];ringN(11,(a,i)=>l.push([sp(Math.cos(a)*2.56,2.35-i%3*.2,Math.sin(a)*2.56,.26,.55,.2,10),0x8a4420]));add(p,tint(l),mC,0,0,0).receiveShadow=true;
     const jm=[0xff7fa6,0x7fe3c4,0xffd45e,0xa88cf5].map(c=>mat(c,{transparent:true,opacity:.82,roughness:.12,emissive:c,emissiveIntensity:.18})),jg=new T.SphereGeometry(1.15,26,10,0,7,0,1.5708).scale(1,.42,1);
     [[-4.5,27.5],[8.4,28.5],[-5.4,34.5],[9,37],[1.5,39.5],[-9.5,24],[13,23.5],[-19,-6.5],[18.5,8.5],[-24,-19],[26,-11],[-9,-23.5],[10,-31.5],[-34,8.5],[36,5.5],[0,21.8]].forEach(([a,b],i)=>{if(solids.some(s=>gap(s,a,b)<1.2))return;const g=add(G,jg,jm[i%4],a,ground(a,b)+.22,b);pads.push({g,x:a,z:b,q:0})})}
+  buildRides();
   // 同じ形のものは、まとめて描く
   for(const[q,l]of LOT){const m=new T.InstancedMesh(q,mC,l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.castShadow=!q.userData.far;m.receiveShadow=true;m.frustumCulled=false;G.add(m)}
   // 遠くのアイスクリームの山
@@ -998,6 +1000,68 @@ function buildCandy(){
   // こんぺいとう
   const kg=merge([sp(0,0,0,.17,.17,.17,10),...Array.from({length:16},(_,i)=>{const y=1-(i+.5)/8,r=Math.sqrt(1-y*y),a=i*2.4;return sp(Math.cos(a)*r*.17,y*.17,Math.sin(a)*r*.17,.062,.062,.062,5)})]),km=[[0xffa0c0,0xc03068],[0xa0f0e0,0x209080],[0xfff08a,0xc09010],[0xc8b4ff,0x6040c0],[0xffffff,0x8080a0]].map(([c,e])=>mat(c,{emissive:e,emissiveIntensity:.45,roughness:.35}));
   for(let i=0;i<150;i++)konps.push({g:Object.assign(new T.Object3D(),{matrixAutoUpdate:false}),x:99,z:99,p:i*1.3,t:0,pop:0});km.forEach((c,q)=>{const l=konps.filter((_,i)=>i%5===q),m=new T.InstancedMesh(kg,c,l.length);m.frustumCulled=false;G.add(m);konpI.push({m,l})});
+}
+/* ---------- おかしの国のアトラクション ---------- */
+// メリーゴーランド・キャンディ大砲・ドーナツくぐり。ごほうびのこんぺいとうは、1回の旅で1度ずつ
+const RIDEB={spin:6,shot:5,race:10},RACET=30,ride={k:'',t:0,y:0,rx:0},race={on:false,i:0,t:0},cans=[],gates=[],rv=new T.Vector3();let arrow=null;
+const spinAt=()=>!!cMove&&Math.abs(Math.hypot(P.x-ZONE[1][0],P.z-ZONE[1][1])-5)<1.3,canAt=()=>cans.find(c=>Math.hypot(P.x-c.x,P.z-c.z)<2.6);
+const rideAt=()=>stage!==6||held||going?'':ride.k?(ride.k==='spin'?'まわるよ':'とぶよ'):canAt()?'とぶ':spinAt()?'のる':'';
+function freeAt(x,z,q){for(let r=0;r<10;r+=.5)for(let i=0;i<16;i++){const a=i*.3927,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(Math.hypot(X,Z)<CLIM-1&&!solids.some(s=>gap(s,X,Z)<q))return[X,Z]}return[x,z]}
+function konpGet(n){                         // こんぺいとうがふえる。きまった数で、飾りか新しいすがた
+  trip.n+=n;while(trip.got<KGOAL.length&&trip.n>=KGOAL[trip.got]){trip.got++;if(!(skTurn()&&skGive()))sweetGift()}
+}
+function rideWin(k,t){                       // ごほうび
+  const f=!trip.won[k];trip.won[k]=1;say(f?`${t} こんぺいとう${RIDEB[k]}こ！`:t);sayT=3;if(!f)return;
+  [0,1,2].forEach(i=>setTimeout(()=>ping(700+i*170),i*110));puff(P.x,ground(P.x,P.z)+1.2,P.z,24,2);const g=trip.got;konpGet(RIDEB[k]);if(trip.got===g)save();
+}
+function rideReset(){ride.k='';ride.rx=0;race.on=false;race.i=0;trip.won={}}
+function rideGo(){
+  const c=canAt();P.v=0;
+  if(c){
+    const far=ZONE.map((z,i)=>i).filter(i=>Math.hypot(ZONE[i][0]-c.x,ZONE[i][1]-c.z)>22),nw=far.filter(i=>!trip.seen[i]),l=nw.length?nw:far,i=l[Math.random()*l.length|0],[x,z]=ZONE[i],d=Math.hypot(x,z),q=1-9/d,[X,Z]=freeAt(x*q,z*q,.8);
+    Object.assign(ride,{k:'shot',t:0,c,i,x:X,z:Z,T:clamp(Math.hypot(X-c.x,Z-c.z)/13,2.2,4),fire:false});P.h=Math.atan2(X-c.x,Z-c.z);race.on=false;race.i=0;ping(440);say('3・2・1…');sayT=1;
+  }else{
+    let b=null,m=99;cMove.rides.forEach((o,i)=>{if(i%2===0)return;o.getWorldPosition(rv);const d=Math.hypot(rv.x-P.x,rv.z-P.z);if(d<m){m=d;b=o}});Object.assign(ride,{k:'spin',t:9,o:b});race.on=false;race.i=0;say('ユニコーンにのって、しゅっぱつ！');[784,988,1175].forEach((f,i)=>setTimeout(()=>bell(f,.06),i*160));
+  }
+  uiT=0;
+}
+const camTo=(y,p,dt)=>{yaw+=wrap(y-yaw)*Math.min(1,dt*3);pitch+=(p-pitch)*Math.min(1,dt*3)};
+function runRide(dt){
+  if(ride.k==='spin'){                       // 馬といっしょに回る
+    const[cx,cz]=ZONE[1],o=ride.t;ride.t-=dt;cMove.spin.rotation.y-=dt*Math.min(1,Math.min(9-ride.t,Math.max(0,ride.t))*.8)*.75;ride.o.getWorldPosition(rv);P.x=rv.x;P.z=rv.z;ride.y=rv.y+.72;ride.o.getWorldDirection(rv);P.h=Math.atan2(rv.x,rv.z);ride.rx=0;
+    camTo(Math.atan2(cx-P.x,cz-P.z),.14,dt);if((o*1.5|0)!==(ride.t*1.5|0))bell([784,988,1175,1319,1175,988][(ride.t*1.5|0)%6],.05);
+    if(ride.t<=0){const a=Math.atan2(P.z-cz,P.x-cx),[x,z]=freeAt(cx+Math.cos(a)*5.2,cz+Math.sin(a)*5.2,.4);P.x=x;P.z=z;ride.k='';rideWin('spin','たのしかった！')}
+  }else if(ride.k==='shot'){                 // つつに入って、どーんと飛ぶ
+    const c=ride.c,r=ride,o=c.p;r.t+=dt;c.g.rotation.y+=wrap(P.h-c.g.rotation.y)*Math.min(1,dt*9);const u=clamp((r.t-1.1)/r.T,0,1),g0=ground(c.x,c.z),dx=Math.sin(P.h),dz=Math.cos(P.h);
+    if(!r.fire){P.x=c.x+dx*1.1;P.z=c.z+dz*1.1;r.y=g0+2;r.rx=-.8;c.b.scale.setScalar(1+Math.sin(r.t*30)*.02*r.t);if(r.t>=1.1){r.fire=true;c.k=1;puff(c.x+dx*1.6,g0+2.6,c.z+dz*1.6,40,3);noise(.45,140,.5);noise(.2,600,.25);if(typeof buzz==='function')buzz(40)}}
+    else{P.x=lerp(c.x+dx*1.1,r.x,u);P.z=lerp(c.z+dz*1.1,r.z,u);r.y=lerp(g0+2,ground(r.x,r.z)+.1,u)+4*(4.5+r.T*2)*u*(1-u);r.rx=lerp(-.85,.75,u);if(Math.random()<dt*22)puff(P.x,r.y+.5,P.z,2,.6)}
+    camTo(P.h,.2,dt);if(u>=1){ride.k='';ride.rx=0;trip.seen[r.i]=1;fox.position.y=ground(P.x,P.z);puff(P.x,fox.position.y+.3,P.z,34,2.4);noise(.2,330,.3);rideWin('shot',`「${ZONE[r.i][2]}」までひとっとび！`)}
+  }
+  for(const c of cans){c.k=Math.max(0,c.k-dt*2);if(ride.c!==c||!ride.k||ride.fire){const w=Math.sin(c.k*9)*c.k*.22;c.b.scale.set(1+w,1-w,1+w)}}
+  if(!gates.length)return;
+  if(race.on&&(race.t-=dt)<=0){race.on=false;race.i=0;say('おしい、時間ぎれ！ スタートのドーナツから、もう一度あそべるよ');sayT=3.5;ping(330)}
+  const n=gates[race.i];arrow.position.set(n.x,ground(n.x,n.z)+4.1+Math.sin(clock*4)*.18,n.z);arrow.rotation.y+=dt*2.4;
+  gates.forEach((q,i)=>{q.k=Math.max(0,q.k-dt*1.6);const w=i===race.i&&(race.on||!i)?.04*Math.sin(clock*5):0;q.g.scale.setScalar(1+w+Math.sin(q.k*3.14)*.18)});
+  if(trip.on&&!going&&!ride.k&&Math.hypot(P.x-n.x,P.z-n.z)<1.55){
+    n.k=1;ping(620+race.i*90);puff(n.x,ground(n.x,n.z)+1.5,n.z,16,1.8);if(!race.i){race.on=true;race.t=RACET;say('ドーナツくぐり、スタート！ 矢印のドーナツを順にくぐろう');sayT=3}
+    if(++race.i>=gates.length){const s=(RACET-race.t).toFixed(1);race.on=false;race.i=0;chime();rideWin('race',`ドーナツくぐり、${s}秒でゴール！`)}
+  }
+}
+function ridePose(){if(!ride.k)return;fox.position.y=ride.y;fb.rotation.x=ride.rx;fb.position.y=0;if(ride.k==='spin'){legs.forEach((l,i)=>l.rotation.x=i<2?-.7:.5)}else if(ride.fire){legs.forEach((l,i)=>l.rotation.x=(i<2?-1.2:1.2)+Math.sin(clock*14+i)*.12);tail.rotation.y=Math.sin(clock*18)*.3}}
+const rideH=()=>ride.k?Math.max(0,ride.y-ground(P.x,P.z)):0;   // カメラもいっしょに上がる
+function buildRides(){
+  const sp=(x,y,z,a,b=a,c=a,s=14)=>new T.SphereGeometry(1,s,Math.round(s*.7)).scale(a,b,c).translate(x,y,z),WH=0xfffaf4,RD=0xd9363e,GD=0xf2b632;
+  { // キャンディ大砲
+    const bar=(a,b)=>tint([[new T.CylinderGeometry(.62,.72,2.3,28,10,true).translate(0,.75,0),(x,y,z)=>Math.sin(Math.atan2(z,x)*3+y*4)>0?a:b],[new T.CylinderGeometry(.5,.5,2.2,20,1,true).scale(-1,1,1).translate(0,.8,0),0x6a2f3c],[ring(.64,.14,28).rotateX(1.5708).translate(0,1.9,0),GD],[sp(0,-.42,0,.74,.6,.74,20),a],[sp(0,-1.02,0,.16),GD]]);
+    const base=tint([[box(1.1,.4,1.5).translate(0,.45,0),0xc98747],...[-1,1].flatMap(k=>[[box(.18,1.1,.7).translate(k*.82,.95,0),0xc98747],[cyl(.62,.62,.2,26).rotateZ(1.5708).translate(k*1.02,.62,0),(x,y,z)=>Math.sin(Math.atan2(y-.62,z)*4+.05)>0?RD:WH],[sp(k*1.14,.62,0,.1),GD]])]);
+    [[-7,18,0xf59ab8],[9,-24,0x8fe0cf]].forEach(([a,b,c])=>{const[x,z]=freeAt(a,b,2.2),g=new T.Group(),p=new T.Group();g.position.set(x,ground(x,z),z);g.rotation.y=Math.atan2(-x,-z);add(g,base,mC,0,0,0);p.position.y=1.25;p.rotation.x=.75;g.add(p);const m=add(p,bar(c,WH),mC,0,0,0);G.add(g);solids.push({x,z,r:1.15});cans.push({x,z,g,p,b:m,k:0});
+      const s=signTex('キャンディ大砲','#d6517d',512,112,62),sx=1.75,q=add(g,box(2,.46,.08),[K.cream,K.cream,K.cream,K.cream,s,s],sx+.35,1.65,.3);add(g,cyl(.05,.05,1.6,8),K.cream,sx+.35,.7,.25)})}
+  { // ドーナツくぐり
+    const c=[0xf59ab8,0x8fe0cf,0xfff0a0,0xb9a4f0,0x6b3a26,0xf59ab8].map(k=>tint(donutG(1.9,.36,k))),l=[[-17,23],[-26,20.5],[-31.5,13],[-36,4.5],[-37.5,-5.5],[-31,-12.5]].map(([x,z])=>{const q=freeAt(x,z,2);solids.push({x:q[0],z:q[1],r:2.2,tmp:true});return q});
+    for(let i=solids.length;i--;)if(solids[i].tmp)solids.splice(i,1);
+    l.forEach(([x,z],i)=>{const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],g=new T.Group();g.position.set(x,ground(x,z)+1.45,z);g.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);add(g,c[i],mC,0,0,0);G.add(g);gates.push({g,x,z,k:0})});
+    const f=gates[0],s=signTex('ドーナツくぐり','#d6517d',512,112,62);add(f.g,box(2.5,.56,.1),[K.cream,K.cream,K.cream,K.cream,s,s],0,2.35,0);
+    arrow=add(G,merge([new T.ConeGeometry(.42,.7,4).rotateX(Math.PI).translate(0,0,0),box(.26,.6,.26).translate(0,.6,0)]),mat(0xff5f8f,{emissive:0xff3f7f,emissiveIntensity:.7}),0,0,0,false)}
 }
 /* ---------- お宝のかまくら ---------- */
 const DOME={x:0,z:-7,r:7.5},peds=[];let aurora=null;
@@ -1600,7 +1664,7 @@ function chime(){if(!AC||mute)return;[523,659,784,1047].forEach((f,i)=>{const o=
 /* ---------- 記録 ---------- */
 const GOALS=[['m1','直径100cmの雪玉をつくる'],['man','雪だるまをつくる'],['three','3段の雪だるまにする'],['town','街で雪だるまをつくる'],['farm','牧場で雪だるまをつくる'],['crowd','仕上げた雪だるまに牛を3頭あつめる'],['pet','牛を5頭なでる'],['find','飾りを6種類みつける'],['tr3','宝ものを3つみつける'],['trall','宝ものを全部みつける'],['show1','かまくらに宝ものを飾る'],['show9','宝ものを全部飾って花火を見る'],['deco','雪だるまを全部の飾りで仕上げる'],['nut10','どんぐりを10こひろう'],['shop','森のお店でどんぐりを交換する'],['fancy','お店の飾りを3つ付けた雪だるまをつくる'],['tree','木の雪を落とす'],['hill','はなした雪玉を12m転がす'],['m2','直径250cmの雪玉をつくる']],
  GOALS2=[['lake','湖で雪だるまをつくる'],['pen5','ペンギンを5羽なでる'],['bells','雪玉を当てて、氷の柱を6本ぜんぶ鳴らす'],['star5','流れ星を5こひろう'],['meteor','流星群の夜に、にじ色の星をひろう'],['metall','流星群の飾りを6種類あつめる'],['fish','釣り穴で魚をつる'],['fish5','魚を5種類ぜんぶつる'],['trade','商人ペンギンと魚をこうかんする'],['yuki','森のシカとの雪合戦に勝つ'],['yuki3','てごわいシカに雪合戦で勝つ'],['ride','街に止まる、おかしの国ゆきの電車に乗る'],['sweet','おかしの国の飾りを6種類あつめる']]; // 湖が開いてから出る、おまけ
-const D={skin:'',skN:0,tramT:0,tramN:0,swt:{},deerW:0,deerG:{},open:0,lake:0,fish:{},fgot:{},fbest:{},merN:0,met:{},metT:0,metN:0,stars:0,pens:0,nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
+const D={skin:'',skN:0,skG:null,tramT:0,tramN:0,swt:{},deerW:0,deerG:{},open:0,lake:0,fish:{},fgot:{},fbest:{},merN:0,met:{},metT:0,metN:0,stars:0,pens:0,nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
 const world=[null,null,null,null,null,null,null],serial=()=>({balls:balls.filter(b=>!b.st&&!b.hop).map(b=>[b.x,b.z,b.r]),st:stacks.filter(s=>s.b.length>1&&!s.b.some(b=>b.hop)).map(s=>[s.x,s.z,s.yaw,s.b.map(b=>b.r),s.w])}),pack=()=>{if(stage!==5)world[stage]=serial();return{D,snow:wi,time:ti,stage:stage%5,...world[0],town:world[1],farm:world[2],den:world[3],lake:world[4],sweet:world[6]}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}};
 const list=()=>{stLabel();fishList();$('list').innerHTML=(D.open?[...GOALS,...GOALS2]:GOALS).map(([k,t])=>`<li class="${D.ok[k]?'ok':''}">${t}</li>`).join('');$('treH').textContent=`宝もの ${Object.keys(D.tr).length} / ${TALL.length}`;$('tre').innerHTML=TALL.map(([k,n])=>`<li class="${D.tr[k]?'ok':''}">${D.tr[k]?n:'？？？'}</li>`).join('');treLabel()};
@@ -1641,7 +1705,7 @@ function near(){                            // 手の届く雪玉・土台
 }
 function fits(b){const s=b.st;if(s&&s.b.length>=3)return'この雪だるまはもう3段';const t=s?s.b[s.b.length-1]:b;return held.r>t.r*1.05?'土台より小さい雪玉ならのせられる':''}
 function act(){
-  wake();if(P.dive>0||panel||stage===5&&!duel.on)return;if(duel.on){toss();return}if(fish.on){reel();return}const n=near();
+  wake();if(P.dive>0||panel||ride.k||stage===5&&!duel.on)return;if(duel.on){toss();return}if(fish.on){reel();return}const n=near();
   if(held){
     if(n){const no=fits(n);if(no){say(no);return}
       const b=held;held=null;let s=n.st;if(!s){s={x:n.x,z:n.z,yaw:0,b:[n],f:null,w:{}};n.st=s;n.vx=n.vz=0;stacks.push(s)}
@@ -1650,6 +1714,7 @@ function act(){
   }
   if(n){held=n;n.vx=n.vz=0;P.h=Math.atan2(n.x-P.x,n.z-P.z);return}
   if(tramAt()){tramAct();return}
+  if(rideAt()){rideGo();return}
   if(deerAt()){deerAct();return}
   if(merAt()){openTrade();return}
   if(holeAt()){startFish();return}
@@ -1664,7 +1729,7 @@ function act(){
   buzz(12);carve(x,z,.45,.05);held=ball(x,z,.17);puff(x,ground(x,z)+.4,z,10,1);crunch(packs,.4,1.1);
 }
 function toss(dir){
-  wake();if(P.dive>0||panel||stage===5&&!duel.on)return;if(fish.on){reel();return}if(held){say('先に雪玉をはなそう');return}if(P.throwT>0||shots.length>20)return;
+  wake();if(P.dive>0||panel||ride.k||stage===5&&!duel.on)return;if(fish.on){reel();return}if(held){say('先に雪玉をはなそう');return}if(P.throwT>0||shots.length>20)return;
   let free=false;if(duel.on){if(duel.ct>0||duel.cd>0)return;const a=Math.atan2(deer.x-P.x,deer.z-P.z);free=dir!==undefined&&Math.abs(wrap(dir-a))>.6;if(!free)dir=a;duel.cd=1.15}if(dir!==undefined)P.h=dir;P.throwT=.35;const m=new T.Mesh(gS,white);m.castShadow=true;S.add(m);
   shots.push({m,x:P.x+fx()*.5,y:ground(P.x,P.z)+1.15,z:P.z+fz()*.5,vx:fx()*12,vy:4.2,vz:fz()*12});if(duel.on)duelAim(shots[shots.length-1],free);noise(.14,1800,.1);
 }
@@ -1748,32 +1813,41 @@ function resetAll(o){
   clueI=null;spawnT=0;bag();list();if(typeof menu==='function')menu(false);
   say((o.goal?'やることをリセットした':o.tre?'お宝をリセットした':o.here?'まっさらな雪になった':'ほかの場所がまっさらな雪になった')+(back?`。飾り${back}つが手もとに戻った`:''));save();if(o.goal&&stage===4)travel(0);
 }
-/* ---------- キツネのすがた（おかしの国の飾りを全部集めると開く） ---------- */
+/* ---------- キツネのすがた（おかしの国の飾りを全部集めると1つめ、そのあとは旅ごとに1つずつ） ---------- */
 // o:体 w:おなか・ほお k:足・耳先 s:マフラー
-const SKIN=[['','いつものキツネ',{o:0xe2812f,w:0xfff6ea,k:0x2b2023,s:0xcf2f2a}],['berry','いちごミルク',{o:0xf59ab4,w:0xfffaf4,k:0xb8435f,s:0xd9363e}],['chip','チョコチップ',{o:0xf0b468,w:0xfff8ea,k:0x4a2a1e,s:0x6b3a26}],['cotton','わたあめ',{o:0xc3b0f5,w:0xfff4fb,k:0x6f7fd0,s:0xf59ac4}]];
-const skHat={},skOpen=()=>Object.keys(D.swt||{}).length>=SWEET.length;
+const SKIN=[['','いつものキツネ',{o:0xe2812f,w:0xfff6ea,k:0x2b2023,s:0xcf2f2a}],['berry','いちごミルク',{o:0xf59ab4,w:0xfffaf4,k:0xb8435f,s:0xd9363e}],['chip','チョコチップ',{o:0xf0b468,w:0xfff8ea,k:0x4a2a1e,s:0x6b3a26}],['cotton','わたあめ',{o:0xc3b0f5,w:0xfff4fb,k:0x6f7fd0,s:0xf59ac4}],['soda','クリームソーダ',{o:0x6fd8c8,w:0xf6fffb,k:0x1f8f86,s:0xffe06a}],['pudding','プリン',{o:0xffd968,w:0xfffaf0,k:0x8a4420,s:0xd9363e}]];
+const skHat={},skOpen=()=>Object.keys(D.swt||{}).length>=SWEET.length,skHas=k=>!k||!!(D.skG||{})[k],skNum=()=>SKIN.filter(s=>s[0]&&skHas(s[0])).length,skTurn=(n=trip.got)=>n===1&&skOpen()&&skNum()<SKIN.length-1;   // 旅の1つめのごほうびが、すがたになるか
 function skBuild(){                          // すがたごとの小さな飾り。頭やしっぽといっしょに動く
   const hg=()=>{const g=new T.Group();g.visible=false;return g},A=(k,p,g)=>{p.add(g);(skHat[k]=skHat[k]||[]).push(g);g.userData.sk=k;return g};
   {const g=A('berry',head,hg());g.position.set(0,.2,.02);cBall(g,K.cream,0,.02,0,.15,.07,.14);cBall(g,K.cream,0,.08,0,.1,.06,.1);cBall(g,K.red,0,.19,0,.075,.09,.075);add(g,new T.ConeGeometry(.055,.035,6),K.green,0,.275,0)}
   {const g=A('chip',head,hg());g.position.set(.05,.225,.05);g.rotation.set(.8,0,-.3);const c=add(g,new T.CylinderGeometry(.15,.165,.05,22),K.dough,0,.02,0);c.scale.z=.95;cBall(g,K.dough,0,.045,0,.148,.03,.14);for(const[x,z]of[[.02,.02],[.09,.05],[-.07,.07],[-.09,-.03],[.06,-.07],[-.02,-.1],[.01,.105]])cBall(g,K.choco,x,.072-(x*x+z*z)*1.3,z,.026,.02,.026)}
   {const g=A('chip',fb,hg());for(let i=0;i<15;i++){const a=(i%5-2)*.5+(i%2)*.18,z=-.29+i*.037,q=Math.sqrt(Math.max(.05,1-(z/.42)**2));cBall(g,K.choco,Math.sin(a)*.243*q,.5+Math.cos(a)*.243*q,z,.03+i%3*.005)}}
   {const g=A('cotton',head,hg());g.position.set(.13,.2,.1);g.rotation.set(-.3,.3,-.2);for(const k of[-1,1]){const c=add(g,new T.ConeGeometry(.075,.15,12).rotateZ(k*1.57),K.pink,k*.075,0,0);c.scale.z=.5}cBall(g,K.lemon,0,0,.02,.035)}
+  {const g=A('soda',head,hg());g.position.set(0,.2,.02);g.rotation.z=-.08;cBall(g,K.cream,0,.06,0,.15,.12,.15);for(let i=0;i<7;i++){const a=i*.9;cBall(g,K.cream,Math.cos(a)*.12,.02,Math.sin(a)*.12,.045)}cBall(g,K.red,-.03,.2,.03,.05);const c=add(g,cyl(.018,.018,.34,8),K.red,.09,.24,-.05);c.rotation.z=-.3;const d=add(g,cyl(.018,.018,.12,8),K.red,.18,.41,-.05);d.rotation.z=-1.2}
+  {const g=A('soda',fb,hg());for(let i=0;i<14;i++){const a=(i%5-2)*.52+(i%2)*.2,z=-.29+i*.04,q=Math.sqrt(Math.max(.05,1-(z/.42)**2));cBall(g,white,Math.sin(a)*.243*q,.5+Math.cos(a)*.243*q,z,.017+i%3*.009)}}
+  {const m=mat(0x8a4420,{roughness:.3}),g=A('pudding',head,hg());g.position.set(0,.19,.02);cBall(g,m,0,0,0,.19,.055,.18);for(let i=0;i<8;i++){const a=i*.785;cBall(g,m,Math.cos(a)*.165,-.035-i%2*.02,Math.sin(a)*.155,.035,.055,.035)}cBall(g,K.cream,0,.06,0,.1,.05,.1);cBall(g,K.cream,0,.105,0,.06,.04,.06);cBall(g,K.red,0,.17,0,.05);
+    const b=A('pudding',fb,hg());cBall(b,m,0,.655,-.02,.17,.1,.3);for(let i=0;i<10;i++){const k=i%2?1:-1,z=-.24+(i>>1)*.11,q=Math.sqrt(1-(z/.42)**2),a=.72+(i>>1)%2*.22;cBall(b,m,k*Math.sin(a)*.235*q,.5+Math.cos(a)*.235*q,z,.04,.085,.045)}}
   for(const[k,c]of[['berry',[K.red,K.cream,K.lemon]],['cotton',[K.pink,K.lemon,K.mint]]]){const g=A(k,fb,hg());for(let i=0;i<16;i++){const a=(i%5-2)*.42,z=-.28+i*.034,q=Math.sqrt(Math.max(.05,1-(z/.42)**2)),b=add(g,box(.02,.02,.06),c[i%3],Math.sin(a)*.242*q,.5+Math.cos(a)*.242*q,z,false);b.rotation.set(i*.7,i*1.9,-a)}}
 }
 function skinOn(k){                          // すがたを変える
-  if(D.skin==='mint')D.skin='chip';if(k==='mint')k='chip';   // 前の「チョコミント」を選んでいた人
-  if(!skHat.berry)skBuild();const q=skOpen()&&SKIN.find(s=>s[0]===k)||SKIN[0];for(const m in foxM)foxM[m].color.set(q[2][m]);for(const n in skHat)skHat[n].forEach(g=>g.visible=n===q[0]);return q;
+  if(D.skin==='mint')D.skin='chip';if(k==='mint')k='chip';if(!D.skG){D.skG={};if(D.skN&&skOpen())for(const n of['berry','chip','cotton'])D.skG[n]=1}   // 3つまとめて開いていた人は、そのまま使える
+    // 前の「チョコミント」を選んでいた人
+  if(!skHat.berry)skBuild();const q=skHas(k)&&SKIN.find(s=>s[0]===k)||SKIN[0];for(const m in foxM)foxM[m].color.set(q[2][m]);for(const n in skHat)skHat[n].forEach(g=>g.visible=n===q[0]);return q;
 }
 function skPic(k){                           // えらぶ画面の絵
   const q=SKIN.find(s=>s[0]===k),g=fb.clone(true),no=[],M=new Map(Object.keys(foxM).map(m=>[foxM[m],mat(q[2][m])]));g.position.set(0,0,0);g.rotation.set(0,.55,0);g.traverse(o=>{if(o.isMesh&&M.has(o.material))o.material=M.get(o.material);if(o.userData.sk){o.visible=o.userData.sk===k;if(!o.visible)no.push(o)}});no.forEach(o=>o.parent.remove(o));return g;
 }
 function skinL(){
-  const e=$('skins');if(!e||!AP_())return;const n=Math.min(SWEET.length,Object.keys(D.swt||{}).length),op=skOpen();$('skNote').textContent=op?'すきなすがたをえらべるよ':`「おかしの国」の飾りを全部集めると着がえられる（${n}/${SWEET.length}）`;
-  e.innerHTML=SKIN.map(([k,l])=>`<button data-k="${k}" aria-pressed="${(D.skin||'')===k}"${k&&!op?' disabled':''}><img src="${pic('sk_'+k)}" alt=""${k&&!op?' class="dark"':''}><span>${k&&!op?'？？？':l}</span></button>`).join('');
+  const e=$('skins');if(!e||!AP_())return;const n=Math.min(SWEET.length,Object.keys(D.swt||{}).length),a=skNum(),m=SKIN.length-1;$('skNote').textContent=a>=m?'すきなすがたをえらべるよ':a||skOpen()?`もらったすがた ${a}/${m}。おかしの国へ行くたびに、こんぺいとう${KGOAL[0]}こで1つもらえる`:`「おかしの国」の飾りを全部集めると、1つめがもらえる（${n}/${SWEET.length}）`;
+  e.innerHTML=SKIN.map(([k,l])=>{const o=skHas(k);return`<button data-k="${k}" aria-pressed="${(D.skin||'')===k}"${o?'':' disabled'}><img src="${pic('sk_'+k)}" alt=""${o?'':' class="dark"'}><span>${o?l:'？？？'}</span></button>`}).join('');
 }
 const AP_=()=>!$('goals').hidden;             // 画面を開いているときだけ描く
 $('skins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=skinOn(b.dataset.k);D.skin=q[0];ping(880);say(`キツネが「${q[1]}」になった`);skinL();$('skins').querySelector(`[data-k="${q[0]}"]`)?.focus({preventScroll:true});save()});
-function skNews(){if(D.skN||!skOpen())return;D.skN=1;chime();puff(P.x,ground(P.x,P.z)+1.2,P.z,40,2.6);say(`キツネの新しいすがたが開いた！「${$('bGoals').textContent.trim()}」で着がえよう`);sayT=8;skinL();save()}
+function skGive(){                           // まだ持っていないすがたを1つもらう
+  const q=SKIN.find(s=>!skHas(s[0]));if(!q)return false;D.skG[q[0]]=1;D.skN=1;chime();puff(P.x,ground(P.x,P.z)+1.2,P.z,40,2.6);say(`キツネの新しいすがた「${q[1]}」をもらった！「${$('bGoals').textContent.trim()}」で着がえよう`);sayT=6;
+  if(trophy)S.remove(trophy.g,trophy.gl);const g=new T.Group(),p=skPic(q[0]),gl=new T.Sprite(mGl);p.scale.setScalar(.55);p.position.y=-.3;g.add(p);S.add(g,gl);trophy={g,gl,t:0};skinL();save();return true;
+}
+const skNews=()=>{if(skOpen()&&!skNum())skGive()};   // 飾りが全部そろったら、1つめ
 const START=[[-1,4,Math.PI*1.12],[1.5,6.2,Math.PI*1.04],[-1.5,5,Math.PI*1.08],[0,5.5,Math.PI],[0,10.5,Math.PI],[0,4.6,Math.PI],[1.6,12.2,Math.PI]],SAMPLE=[[2.6,1.2,-2.2,[.62,.42],{coal:1,twig:1}],[-3.4,.4,.35,[.6,.42],{coal:1,scarf:1}],[-4.6,1.6,.7,[.6,.42],{coal:1,pine:1}]];
 const OLD={coal:1,carrot:1,twig:1,pine:1,bucket:1}; // 飾り集めが入る前の雪だるま
 function put(x,z,y,rs,w=OLD){const s={x,z,yaw:y,b:[],f:null,w:{...w}};rs.forEach(r=>{const b=ball(x,z,r);b.st=s;b.shown=r;s.b.push(b)});stacks.push(s);dress(s)}
@@ -1809,6 +1883,7 @@ function step(dt){
   clock+=dt;
   // 移動
   let ix=(key.r?1:0)-(key.l?1:0)+joy.x,iy=(key.u?1:0)-(key.d?1:0)-joy.y;let mag=Math.min(1,Math.hypot(ix,iy));if(P.dive>0){mag=0;P.dive-=dt;P.v=P.dive>.62?2.7:0;if(P.dive<.6&&!P.dug)dig()}
+  if(ride.k){mag=0;P.v=0}
   const top=held?4.4/(1+held.r*.75):4.6;P.v+=((mag>.08?mag*top:0)-P.v)*Math.min(1,dt*(held?5:9));
   if(mag>.08){const want=yaw+Math.atan2(-ix,iy),df=wrap(want-P.h),rate=(held?3.4/(1+held.r*1.2):11)*dt;P.h+=clamp(df,-rate,rate);
     if(!held&&Math.abs(df)>2)P.v*=.8;
@@ -1820,7 +1895,7 @@ function step(dt){
     P.x+=b.x-wx;P.z+=b.z-wz;if(h&&h.s.g&&!h.s.cow&&P.v>2.2){shake(h.s);P.v*=.3}
     roll(b,b.x-bx,b.z-bz);
   }
-  hit(P,.3,held);if(stage===4)glided(ox,oz,dt);
+  if(!ride.k)hit(P,.3,held);if(stage===4)glided(ox,oz,dt);
   const mv=Math.hypot(P.x-ox,P.z-oz);P.walk+=mv*5.2;P.foot+=mv;if(P.foot>.14){P.foot=0;carve(P.x,P.z,.24,snowAt(P.x,P.z)*.55)}
   const sn=Math.floor(P.walk/(Math.PI*2)+.5);if(sn!==stepN){stepN=sn;if(P.v>.35){       // 足が着く瞬間に鳴らす。深い雪ほど低くこもる
     const d=clamp(snowAt(P.x,P.z)/FULL,0,1);crunch(steps,(.3+.16*d)*(held?.75:1)*clamp(.55+P.v*.12,0,1),lerp(1.18,.92,d),lerp(3200,2000,d))}}
@@ -1878,10 +1953,10 @@ function step(dt){
   const sm=smell>=3&&scent&&!held?clamp(wrap(Math.atan2(scent.x-P.x,scent.z-P.z)-P.h),-.75,.75):0;head.rotation.y+=(sm-head.rotation.y)*Math.min(1,dt*5); // においのするほうを向く
   if(P.dive>0){const t=1.05-P.dive,air=clamp(t/.43,0,1);fb.rotation.x=t<.43?lerp(-.55,1.05,air*air):1.05*Math.min(1,P.dive*5);fb.position.y=t<.43?Math.sin(air*Math.PI)*.85+air*.12:.12*Math.min(1,P.dive*5);
     if(t>.43){legs.forEach((l,i)=>l.rotation.x=Math.sin(clock*26+i)*.5);tail.rotation.y=Math.sin(clock*22)*.5}}
-  if(jmp.t>0)fb.position.y+=jmpY();
+  if(jmp.t>0)fb.position.y+=jmpY();ridePose();
   // 表示
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
-  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=stage===5?'投げる':fish.on?(fish.ph===2?'いまだ！':fish.ph===3?'まって':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':tramAt()?(stage===1?'のる':'帰る'):deerAt()?(duel.rest>0?'なでる':'雪合戦'):merAt()?'交換':holeAt()?'つる':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
+  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=stage===5?'投げる':fish.on?(fish.ph===2?'いまだ！':fish.ph===3?'まって':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':tramAt()?(stage===1?'のる':'帰る'):rideAt()?rideAt():deerAt()?(duel.rest>0?'なでる':'雪合戦'):merAt()?'交換':holeAt()?'つる':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
     $('cm').textContent=held?Math.round(held.r*200):0;$('rec').textContent=`最大 ${D.best} cm　雪だるま ${D.made} 体`}
   coach();
 }
@@ -1895,12 +1970,12 @@ function coach(){                           // はじめてのときだけ、で
 }
 const look=new T.Vector3(),tgt=new T.Vector3(),eye=new T.Vector3();let first=true;
 function frame(dt){
-  const br=held?held.r:0,dist=zoom+br*3.4,gy=ground(P.x,P.z)+jmpY()*.7;
+  const br=held?held.r:0,dist=zoom+br*3.4,gy=ground(P.x,P.z)+jmpY()*.7+rideH();
   tgt.set(P.x+Math.sin(yaw)*(.8+br),gy+.9+br*.5,P.z+Math.cos(yaw)*(.8+br));
   eye.set(P.x-Math.sin(yaw)*Math.cos(pitch)*dist,gy+.8+Math.sin(pitch)*dist,P.z-Math.cos(yaw)*Math.cos(pitch)*dist);
   eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.9);
   for(let i=1;i<9;i++){const t=i/10,g=ground(lerp(P.x,eye.x,t),lerp(P.z,eye.z,t))+.6,a=gy+.9;eye.y=Math.max(eye.y,a+(g-a)/t)} // 丘で隠れないように持ち上げる
-  let cut=1;for(let i=4;i<=20&&cut===1;i++){const t=i/20,x=lerp(P.x,eye.x,t),z=lerp(P.z,eye.z,t),y=lerp(gy+.9,eye.y,t);if(stage===3&&inDome(P.x,P.z,7.2)&&z<DOME.z&&Math.hypot(x-DOME.x,y,z-DOME.z)>6.7){cut=Math.max(.2,t-.05);break}for(const s of solids)if(s.hw?s.h>2&&gap(s,x,z)<.35&&y<ground(s.x,s.z)+s.h+.6:s.r>2?gap(s,x,z)<.35&&y<ground(s.x,s.z)+4.9:s.s>1.6&&Math.hypot(s.x-P.x,s.z-P.z)>2.6&&Math.hypot(s.x-x,s.z-z)<1.75*s.s*(1-(y-ground(s.x,s.z)-s.s)/(5*s.s))){cut=Math.max(.2,t-.05);break}}
+  let cut=1;for(let i=4;i<=20&&cut===1&&!ride.k;i++){const t=i/20,x=lerp(P.x,eye.x,t),z=lerp(P.z,eye.z,t),y=lerp(gy+.9,eye.y,t);if(stage===3&&inDome(P.x,P.z,7.2)&&z<DOME.z&&Math.hypot(x-DOME.x,y,z-DOME.z)>6.7){cut=Math.max(.2,t-.05);break}for(const s of solids)if(s.hw?s.h>2&&gap(s,x,z)<.35&&y<ground(s.x,s.z)+s.h+.6:s.r>2?gap(s,x,z)<.35&&y<ground(s.x,s.z)+4.9:s.s>1.6&&Math.hypot(s.x-P.x,s.z-P.z)>2.6&&Math.hypot(s.x-x,s.z-z)<1.75*s.s*(1-(y-ground(s.x,s.z)-s.s)/(5*s.s))){cut=Math.max(.2,t-.05);break}}
   if(cut<1)eye.set(lerp(P.x,eye.x,cut),lerp(gy+1.5,eye.y,cut)+(1-cut)*3,lerp(P.z,eye.z,cut)); // 建物の手前でカメラを止める
   if(panel)focusCam();
   const k=first?1:1-Math.exp(-dt*(cut<1?14:7));first=false;cam.position.lerp(eye,k);look.lerp(tgt,k);cam.lookAt(look);
@@ -1930,7 +2005,7 @@ function start(d){
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
