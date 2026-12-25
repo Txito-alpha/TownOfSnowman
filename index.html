@@ -1750,16 +1750,18 @@ function resetAll(o){
 }
 /* ---------- キツネのすがた（おかしの国の飾りを全部集めると開く） ---------- */
 // o:体 w:おなか・ほお k:足・耳先 s:マフラー
-const SKIN=[['','いつものキツネ',{o:0xe2812f,w:0xfff6ea,k:0x2b2023,s:0xcf2f2a}],['berry','いちごミルク',{o:0xf59ab4,w:0xfffaf4,k:0xb8435f,s:0xd9363e}],['mint','チョコミント',{o:0x8fe0cb,w:0xf4fff9,k:0x4a2a1e,s:0x6b3a26}],['cotton','わたあめ',{o:0xc3b0f5,w:0xfff4fb,k:0x6f7fd0,s:0xf59ac4}]];
+const SKIN=[['','いつものキツネ',{o:0xe2812f,w:0xfff6ea,k:0x2b2023,s:0xcf2f2a}],['berry','いちごミルク',{o:0xf59ab4,w:0xfffaf4,k:0xb8435f,s:0xd9363e}],['chip','チョコチップ',{o:0xf0b468,w:0xfff8ea,k:0x4a2a1e,s:0x6b3a26}],['cotton','わたあめ',{o:0xc3b0f5,w:0xfff4fb,k:0x6f7fd0,s:0xf59ac4}]];
 const skHat={},skOpen=()=>Object.keys(D.swt||{}).length>=SWEET.length;
 function skBuild(){                          // すがたごとの小さな飾り。頭やしっぽといっしょに動く
   const hg=()=>{const g=new T.Group();g.visible=false;return g},A=(k,p,g)=>{p.add(g);(skHat[k]=skHat[k]||[]).push(g);g.userData.sk=k;return g};
   {const g=A('berry',head,hg());g.position.set(0,.2,.02);cBall(g,K.cream,0,.02,0,.15,.07,.14);cBall(g,K.cream,0,.08,0,.1,.06,.1);cBall(g,K.red,0,.19,0,.075,.09,.075);add(g,new T.ConeGeometry(.055,.035,6),K.green,0,.275,0)}
-  {const g=A('mint',head,hg());g.position.set(0,.2,.02);cBall(g,K.mint,0,.06,0,.14,.12,.14);for(const[x,y,z]of[[.08,.1,.08],[-.07,.13,.07],[.02,.17,-.05],[-.1,.06,-.04],[.1,.07,-.06]])cBall(g,K.choco,x,y,z,.025);const c=add(g,new T.ConeGeometry(.1,.24,14),K.dough,.05,.26,-.02);c.rotation.z=-.25}
+  {const g=A('chip',head,hg());g.position.set(.05,.225,.05);g.rotation.set(.8,0,-.3);const c=add(g,new T.CylinderGeometry(.15,.165,.05,22),K.dough,0,.02,0);c.scale.z=.95;cBall(g,K.dough,0,.045,0,.148,.03,.14);for(const[x,z]of[[.02,.02],[.09,.05],[-.07,.07],[-.09,-.03],[.06,-.07],[-.02,-.1],[.01,.105]])cBall(g,K.choco,x,.072-(x*x+z*z)*1.3,z,.026,.02,.026)}
+  {const g=A('chip',fb,hg());for(let i=0;i<15;i++){const a=(i%5-2)*.5+(i%2)*.18,z=-.29+i*.037,q=Math.sqrt(Math.max(.05,1-(z/.42)**2));cBall(g,K.choco,Math.sin(a)*.243*q,.5+Math.cos(a)*.243*q,z,.03+i%3*.005)}}
   {const g=A('cotton',head,hg());g.position.set(.13,.2,.1);g.rotation.set(-.3,.3,-.2);for(const k of[-1,1]){const c=add(g,new T.ConeGeometry(.075,.15,12).rotateZ(k*1.57),K.pink,k*.075,0,0);c.scale.z=.5}cBall(g,K.lemon,0,0,.02,.035)}
-  for(const[k,c]of[['berry',[K.red,K.cream,K.lemon]],['mint',[K.choco,K.choco,K.cream]],['cotton',[K.pink,K.lemon,K.mint]]]){const g=A(k,fb,hg());for(let i=0;i<16;i++){const a=(i%5-2)*.42,z=-.28+i*.034,q=Math.sqrt(Math.max(.05,1-(z/.42)**2)),b=add(g,box(.02,.02,.06),c[i%3],Math.sin(a)*.242*q,.5+Math.cos(a)*.242*q,z,false);b.rotation.set(i*.7,i*1.9,-a)}}
+  for(const[k,c]of[['berry',[K.red,K.cream,K.lemon]],['cotton',[K.pink,K.lemon,K.mint]]]){const g=A(k,fb,hg());for(let i=0;i<16;i++){const a=(i%5-2)*.42,z=-.28+i*.034,q=Math.sqrt(Math.max(.05,1-(z/.42)**2)),b=add(g,box(.02,.02,.06),c[i%3],Math.sin(a)*.242*q,.5+Math.cos(a)*.242*q,z,false);b.rotation.set(i*.7,i*1.9,-a)}}
 }
 function skinOn(k){                          // すがたを変える
+  if(D.skin==='mint')D.skin='chip';if(k==='mint')k='chip';   // 前の「チョコミント」を選んでいた人
   if(!skHat.berry)skBuild();const q=skOpen()&&SKIN.find(s=>s[0]===k)||SKIN[0];for(const m in foxM)foxM[m].color.set(q[2][m]);for(const n in skHat)skHat[n].forEach(g=>g.visible=n===q[0]);return q;
 }
 function skPic(k){                           // えらぶ画面の絵
