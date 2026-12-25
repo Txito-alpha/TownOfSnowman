@@ -943,6 +943,8 @@ const ballTex=(()=>{
 const gBall=new T.SphereGeometry(1,40,28);
 {const p=gBall.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);
   const n=1+.022*(Math.sin(v.x*7+v.y*3)+Math.sin(v.y*8-v.z*5)+Math.sin(v.z*9+v.x*4));p.setXYZ(i,v.x*n,v.y*n,v.z*n)}gBall.computeVertexNormals()}
+const gMan=new T.SphereGeometry(1,40,28);
+{const p=gMan.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=.995+.005*(Math.sin(v.x*7+v.y*3)+Math.sin(v.y*8-v.z*5)+Math.sin(v.z*9+v.x*4));p.setXYZ(i,v.x*n,v.y*n,v.z*n)}gMan.computeVertexNormals()} // 雪だるまになった玉：でこぼこをおさえて、飾りを隠さない
 const mBall=mat(0xf7faff,{map:ballTex});
 let balls=[],stacks=[],held=null;
 const lift=r=>Math.max(0,.32-r*.5);         // 小さい玉は雪の上に乗る
@@ -981,7 +983,7 @@ const ITEMS=[['coal','炭（目と口）','<circle cx="10" cy="17" r="6"/><circl
  ['bucket','バケツ','<path d="M5 10h18l-3 15H8z"/><path d="M6 10q8-13 16 0" fill="none" stroke="#7d8794" stroke-width="2"/>','#cf2f2a']];
 const NAME=Object.fromEntries(ITEMS.map(i=>[i[0],i[1].replace(/（.*/,'')]));
 function dress(s){                          // s.w にある飾りだけを付ける
-  if(s.f)S.remove(s.f);const g=s.f=new T.Group();S.add(g);
+  if(s.f)S.remove(s.f);for(const b of s.b)b.m.geometry=gMan;const g=s.f=new T.Group();S.add(g);
   const w=s.w,top=s.b[s.b.length-1],r=top.r,by=topY(s),m=s.b[s.b.length-2],my=levelY(s,s.b.length-2);g.position.set(s.x,0,s.z);g.rotation.y=s.yaw;
   const dot=(x,yy,z,q,c=coal)=>{const o=add(g,gA,c,x,yy,z);o.scale.setScalar(q);return o};
   const has=q=>Object.keys(w).some(k=>w[k]&&SLOT[k]===q);if(w.coal){if(!has('目'))for(const k of[-1,1])dot(k*r*.34,by+r*.24,r*.91,r*.1);if(!has('口'))for(let i=-2;i<=2;i++)dot(i*r*.14,by-r*.36+i*i*r*.035,r*.95,r*.048)}
@@ -990,9 +992,6 @@ function dress(s){                          // s.w にある飾りだけを付�
   if(w.twig)for(const k of[-1,1]){const a=add(g,new T.CylinderGeometry(m.r*.035,m.r*.055,m.r*1.1,6),twig,k*m.r*1.32,my+m.r*.42,0);a.rotation.z=-k*.95;
     const c=add(g,new T.CylinderGeometry(m.r*.025,m.r*.03,m.r*.35,5),twig,k*m.r*1.6,my+m.r*.8,0);c.rotation.z=k*.1}
   if(w.pine)for(let i=0;i<2;i++)dot(0,my+m.r*(.3-i*.4),m.r*(.97+i*.03),m.r*.085,pine).scale.y*=1.35;
-  if(w.scarf){const d=by-my,q=clamp((d*d+r*r-m.r*m.r)/(2*d),-r*.95,r*.95),n=Math.sqrt(r*r-q*q),y=by-q;
-    add(g,new T.TorusGeometry(n+r*.03,r*.15,10,28).rotateX(Math.PI/2),wool,0,y,0);
-    const e=add(g,box(r*.3,r*.8,r*.1),wool,n*.5,y-r*.42,n*.87+r*.22);e.rotation.set(-.35,.45,.12)}
   wearAll(g,w,r,by,m.r,my);
 }
 /* ---------- 落としもの ---------- */
@@ -1119,7 +1118,12 @@ const heartSh=q=>{const s=new T.Shape();s.moveTo(0,-q);s.bezierCurveTo(-q*.5,-q*
 const starSh=q=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*.62832,c=i%2?q*.52:q;s[i?'lineTo':'moveTo'](Math.sin(a)*c,Math.cos(a)*c)}s.closePath();return s};
 const arcLine=(o,m,q,t,a,l)=>{add(o,ring(q,t,20,l).rotateZ(a),m,0,0,.02);for(const e of[a,a+l])cBall(o,m,Math.cos(e)*q,Math.sin(e)*q,.02,t)};
 // 頭・首・胴の半径を1としたときの形。+z が顔の向き
+// 首の飾り。輪は2つの玉のくびれに合わせ、たれる部分は hang で下の玉の表面にそわせる（a:横の角度 u:くびれからの長さ w:表面からの高さ）
+const NECK={scarf:.21,stripe:.25,galaxy:.25,wreath:.27,bow:.2,medal:.09,pend:.07};
+const hangAt=(o,yc,q)=>{const[a,u,w]=o.userData.h,t=Math.atan2(1.12,-yc)+u/q,e=q+w;o.position.set(e*Math.sin(t)*Math.sin(a),yc+e*Math.cos(t),e*Math.sin(t)*Math.cos(a));o.rotation.set(t-Math.PI/2,a,0,'YXZ')};
+const hang=(g,a,u,w=.03)=>{const o=new T.Group();o.userData.h=[a,u,w];hangAt(o,-1.25,1.6);g.add(o);return o};
 const WEAR={
+ scarf(g){add(g,ring(1.12,NECK.scarf,40).rotateX(1.57),wool,0,0,0);for(let i=0;i<5;i++)add(hang(g,.42,.2+i*.2),box(.44,.23,.14),wool,0,0,.03);const e=hang(g,.42,1.12);for(let i=0;i<4;i++)add(e,box(.07,.14,.08),wool,-.165+i*.11,0,.03)},
  knit(g){add(g,new T.SphereGeometry(.83,20,10,0,7,0,1.57),K.mus,0,.6,0);add(g,ring(.79,.14).rotateX(1.57),K.cream,0,.64,0);cBall(g,K.cream,0,1.5,0,.21)},
  straw(g){add(g,cyl(1.3,1.34,.07,28),K.straw,0,.76,0);add(g,cyl(.54,.68,.56),K.straw,0,1.04,0);add(g,cyl(.68,.71,.16),K.red,0,.87,0);g.rotation.x=-.1},
  santa(g){add(g,cyl(.36,.82,.75),K.red,0,.98,0);const t=add(g,new T.ConeGeometry(.37,.85,18).translate(0,.38,0),K.red,0,1.3,0);t.rotation.z=-.75;add(g,ring(.78,.17).rotateX(1.57),K.cream,0,.64,0);cBall(g,K.cream,.57,1.86,0,.19)},
@@ -1146,7 +1150,7 @@ const WEAR={
   for(const[x,y,z,q,a]of[[.02,1.14,.6,.17,.2],[-.36,1.02,.55,.09,-.4],[.36,1.3,.4,.09,.5]]){const o=add(g,slab(starSh(q),.03),K.star,x,y,z);o.rotation.set(-.4,Math.atan2(x,z),a)}g.rotation.x=-.08},
  cosmos(g){eyes2(g,(o,k)=>{cBall(o,K.deep,0,0,0,.15,.19,.06);add(o,slab(starSh(.085),.012),K.star,.02,.03,.05);cBall(o,K.ice,-.06,-.08,.05,.02,.02,.012);cBall(o,K.ice,.065,-.09,.045,.014,.014,.01);cBall(o,K.white,-.06,.1,.045,.024,.024,.012)})},
  galaxy(g){for(let i=0;i<12;i++)add(g,ring(1.12,.25,5,.5236).rotateZ(i*.5236).rotateX(1.57),K.milky[i],0,0,0);for(let i=0;i<13;i++){const a=i*.483+.2,u=(i%3-1)*.5;cBall(g,i%2?K.ice:K.star,Math.sin(a)*(1.12+.25*Math.cos(u)),.25*Math.sin(u),Math.cos(a)*(1.12+.25*Math.cos(u)),.035)}
-  const t=new T.Group();t.position.set(.55,-.12,1.32);t.rotation.set(-.38,.4,.1);g.add(t);for(let i=0;i<5;i++){add(t,box(.46,.24,.15),K.milky[(i*2+1)%12],0,-.1-i*.23,.08);cBall(t,i%2?K.star:K.ice,(i%2?-.1:.11),-.1-i*.23,.165,.03)}const e=add(t,slab(starSh(.17),.05),K.star,0,-1.3,.06);e.rotation.z=.2},
+  for(let i=0;i<5;i++){const t=hang(g,.42,.22+i*.22);add(t,box(.46,.25,.15),K.milky[(i*2+1)%12],0,0,.03);cBall(t,i%2?K.star:K.ice,i%2?-.1:.11,0,.115,.03)}const e=add(hang(g,.42,1.4,.05),slab(starSh(.17),.05),K.star,0,0,0);e.rotation.z=.2},
  zodiac(g){const q=[[-.13,.46],[.13,.14],[-.08,-.2]],p=q.map(([x,y])=>new T.Vector3(x,y,Math.sqrt(1-x*x-y*y)).multiplyScalar(1.03));q.forEach(([x,y],i)=>add(face3(g,x,y,.01),slab(starSh(i===1?.13:.105),.03),i===1?K.star:K.ice,0,0,0));
   for(let i=0;i<2;i++){const v=p[i+1].clone().sub(p[i]),l=add(g,cyl(.012,.012,v.length(),6),K.ice,0,0,0);l.position.copy(p[i]).addScaledVector(v,.5);l.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())}},
  wand(g){const b=new T.Group();b.position.set(1.7,.5,.14);b.rotation.z=-.2;g.add(b);add(b,cyl(.035,.045,1.7,10),K.ice,0,0,0);add(b,slab(starSh(.34),.1),K.star,0,1.08,-.05);for(let i=0;i<4;i++){const a=2+i*.42,o=add(b,slab(starSh(.12-i*.018),.03),K.milky[i*2],Math.cos(a)*.62-.02,1.0+Math.sin(a)*.4,0);o.rotation.z=i*.6}cBall(b,K.star,0,-.88,0,.07)},
@@ -1157,12 +1161,12 @@ const WEAR={
  fishcap(g){add(g,new T.SphereGeometry(.8,22,10,0,7,0,1.4),K.blue2,0,.52,0);add(g,ring(.79,.1).rotateX(1.57),K.cream,0,.66,0);const f=new T.Group();fishModel(f,'masu',1.45);f.position.set(0,1.55,.02);f.rotation.set(0,-.5,.12);g.add(f)},
  hood(g){const h=add(g,new T.SphereGeometry(1.1,34,18,0,6.2832,0,1.32),K.navy,0,.03,-.05);h.rotation.x=-.52;const r=add(g,ring(1.066,.06,40).rotateX(1.57),K.cream,0,.28,-.18);r.rotation.x=-.52;r.position.set(0,.03+.27*Math.cos(.52),-.05-.27*Math.sin(.52));for(const k of[-1,1]){cBall(g,K.white,k*.3,.98,.55,.15,.16,.09);cBall(g,K.black,k*.28,1,.635,.065,.08,.03)}const b=add(g,new T.ConeGeometry(.24,.5,16).rotateX(1.5708),K.org,0,.7,1.06);b.scale.y=.5},
  antler(g){add(g,ring(1.0,.05,40).rotateX(1.57),K.wood,0,.36,0);const b=(a,c,r)=>{const o=add(g,cyl(r*.62,r,1,9),K.straw,0,0,0);seg(o,new T.Vector3(...a),new T.Vector3(...c));cBall(g,K.straw,...c,r*.66)};for(const s of[-1,1]){const p=[s*.4,.8,0],q=[s*.72,1.3,-.08],u=[s*1.08,1.75,0],v=[s*1.02,2.25,.2];b(p,q,.11);b(q,u,.095);b(u,v,.075);b(q,[s*.62,1.72,.3],.07);b(u,[s*1.5,2.05,-.05],.065);const e=cBall(g,K.wood,s*.78,.72,.05,.3,.13,.1);e.rotation.z=s*.35;const i=cBall(g,K.pink,s*.79,.72,.12,.2,.07,.06);i.rotation.z=s*.35}},
- medal(g){add(g,ring(1.13,.07,40).rotateX(1.57),K.blue2,0,.02,0);for(const s of[-1,1]){const o=add(g,box(.13,.5,.05),K.blue2,s*.1,-.2,1.24);o.rotation.set(-.12,0,s*.3)}const d=add(g,cyl(.3,.3,.08,32).rotateX(1.5708),K.gold,0,-.55,1.34);const r=add(g,ring(.29,.035,32),K.gold,0,-.55,1.38);for(let i=0;i<3;i++){const o=add(g,box(.4,.055,.04),K.white,0,-.55,1.4);o.rotation.z=i*1.0472}},
- pend(g){add(g,ring(1.13,.045,40).rotateX(1.57),K.gold,0,.02,0);const o=add(g,new T.OctahedronGeometry(.25),K.ice,0,-.24,1.3);o.scale.set(.75,1.25,.5);add(g,ring(.07,.025,12),K.gold,0,.06,1.24);for(const k of[-1,1]){const q=add(g,new T.OctahedronGeometry(.11),K.ice,k*.3,-.1,1.2);q.scale.z=.6}},
+ medal(g){add(g,ring(1.12,NECK.medal,40).rotateX(1.57),K.blue2,0,0,0);const b=hang(g,0,.24);for(const k of[-1,1])add(b,box(.14,.52,.05),K.blue2,k*.09,0,.03).rotation.z=k*.28;const o=hang(g,0,.68,.05);add(o,cyl(.32,.32,.08,32).rotateX(1.5708),K.gold,0,0,.04);add(o,ring(.31,.04,32),K.gold,0,0,.08);for(let i=0;i<3;i++)add(o,box(.42,.06,.04),K.white,0,0,.09).rotation.z=i*1.0472},
+ pend(g){add(g,ring(1.12,NECK.pend,40).rotateX(1.57),K.gold,0,0,0);add(hang(g,0,.12,.06),ring(.08,.03,12),K.gold,0,0,0);add(hang(g,0,.45,.1),new T.OctahedronGeometry(.27),K.blue,0,0,0).scale.set(.75,1.25,.5);for(const k of[-1,1])add(hang(g,k*.3,.24,.06),new T.OctahedronGeometry(.13),K.blue,0,0,0).scale.z=.6},
  goggle(g){add(g,ring(1.03,.07,40).rotateX(1.57),K.night,0,.26,0);for(const k of[-1,1]){const o=new T.Group();o.position.set(k*.33,.25,1);o.rotation.y=k*.24;g.add(o);add(o,cyl(.3,.33,.16,26).rotateX(1.57),K.night,0,0,0);add(o,ring(.29,.045),K.star,0,0,.08);add(o,cyl(.26,.26,.03,24).rotateX(1.57),K.deep,0,0,.08);add(o,slab(starSh(.12),.015),K.ice,0,0,.1);cBall(o,K.white,-.11,.12,.1,.04,.025,.01)}add(g,box(.16,.09,.1),K.star,0,.25,1.05)},
  berry(g){cBall(g,K.red,0,0,1.08,.19);for(const k of[-1,1]){const l=cBall(g,K.green,k*.12,.17,1.05,.13,.05,.07);l.rotation.z=k*.5}},
- stripe(g){for(let i=0;i<12;i++)add(g,ring(1.12,.25,5,.5236).rotateZ(i*.5236).rotateX(1.57),i%2?K.red:K.cream,0,0,0);const t=new T.Group();t.position.set(.55,-.12,1.32);t.rotation.set(-.38,.4,.1);g.add(t);for(let i=0;i<5;i++)add(t,box(.46,.24,.15),i%2?K.red:K.cream,0,-.1-i*.23,.08)},
- bow(g){for(const k of[-1,1]){const c=add(g,new T.ConeGeometry(.27,.5,14).rotateZ(k*1.5708),K.navy,k*.25,-.08,1.17);c.scale.z=.5;cBall(g,K.cream,k*.34,-.02,1.3,.045);cBall(g,K.cream,k*.3,-.16,1.29,.045)}cBall(g,K.navy,0,-.08,1.2,.12);g.scale.setScalar(1.45);g.position.z=-.32},
+ stripe(g){for(let i=0;i<12;i++)add(g,ring(1.12,.25,5,.5236).rotateZ(i*.5236).rotateX(1.57),i%2?K.red:K.cream,0,0,0);for(let i=0;i<5;i++){const t=hang(g,.42,.22+i*.22);add(t,box(.46,.25,.15),i%2?K.red:K.cream,0,0,.03);}},
+ bow(g){const b=hang(g,0,.06,.2);for(const k of[-1,1]){const c=add(b,new T.ConeGeometry(.39,.72,14).rotateZ(k*1.5708),K.navy,k*.36,0,0);c.scale.z=.5;cBall(b,K.cream,k*.5,.09,.15,.06);cBall(b,K.cream,k*.44,-.12,.15,.06)}cBall(b,K.navy,0,0,.03,.17)},
  wreath(g){for(let i=0;i<22;i++){const a=i/22*6.283,c=add(g,new T.ConeGeometry(.24,.58,6),i%2?K.green:leaf,Math.sin(a)*1.18,(i%2)*.14-.07,Math.cos(a)*1.18);c.rotation.set(1.57,0,-a-1.2,'YXZ')}add(g,ring(1.12,.19).rotateX(1.57),K.green,0,0,0);for(let i=0;i<9;i++){const a=i/9*6.283+.35;cBall(g,K.red,Math.sin(a)*1.36,.12,Math.cos(a)*1.36,.1)}},
  gem(g){for(let i=0;i<3;i++){const o=add(g,new T.OctahedronGeometry(.12),[K.blue,K.gold,K.rose][i],0,.42-i*.33,[.95,1.03,1.02][i]);o.scale.z=.6}},
  mitt(g){for(const k of[-1,1]){add(g,cyl(.035,.055,1.1,8),twig,k*1.32,.42,0).rotation.z=-k*.95;const h=new T.Group();h.position.set(k*1.85,.8,0);h.rotation.z=-k*.75;g.add(h);cBall(h,K.red,0,.12,0,.19,.25,.13);cBall(h,K.red,-k*.18,.05,0,.08,.13,.08);add(h,cyl(.15,.16,.14),K.cream,0,-.12,0)}},
@@ -1170,9 +1174,17 @@ const WEAR={
  lantern(g){const b=new T.Group();b.position.set(-1.74,.42,.1);g.add(b);add(b,ring(.13,.02,16),K.black,0,.36,0);add(b,new T.ConeGeometry(.24,.16,6),K.black,0,.22,0);add(b,cyl(.16,.16,.32,6),K.lamp,0,-.02,0);add(b,cyl(.21,.23,.07,6),K.black,0,-.2,0);for(let i=0;i<6;i++)add(b,box(.025,.34,.025),K.black,Math.sin(i*1.047)*.17,-.02,Math.cos(i*1.047)*.17)}
 };
 const HEAD=['ぼうし','みみ',...FACE];
-function wearAll(g,w,r,by,mr,my){             // お店の飾りを雪だるまの大きさに合わせて付ける
-  const d=by-my,q=clamp((d*d+r*r-mr*mr)/(2*d),-r*.95,r*.95),n=Math.sqrt(r*r-q*q);
-  for(const k in w)if(w[k]&&WEAR[k]){const o=new T.Group(),p=new T.Group(),s=SLOT[k],hd=HEAD.includes(s),nk=s==='くび';WEAR[k](p);o.add(p);o.position.y=hd?by:nk?by-q:my;o.scale.setScalar(hd?r:nk?n:mr);g.add(o)}
+function neckFit(r,mr,d,t){                   // 太さ t の輪が、2つの玉の両方にのる位置と大きさ
+  let k=r*.6,q=0;for(let i=0;i<8;i++){const e=t*k*.8+r*.03,A=r+e,B=mr+e;q=clamp((d*d+A*A-B*B)/(2*d),-A*.95,A*.95);k=Math.sqrt(A*A-q*q)/1.12}return[k,q];
+}
+function wearAll(g,w,r,by,mr,my){             // 飾りを雪だるまの大きさに合わせて付ける
+  const d=by-my,nk=Object.keys(NECK).find(k=>w[k]),nf=nk&&neckFit(r,mr,d,NECK[nk]);
+  for(const k in w)if(w[k]&&WEAR[k]){const o=new T.Group(),p=new T.Group(),s=SLOT[k],hd=HEAD.includes(s);WEAR[k](p);o.add(p);g.add(o);
+    if(s==='くび'){const[n,q]=neckFit(r,mr,d,NECK[k]);o.position.y=by-q;o.scale.setScalar(n);for(const c of p.children)if(c.userData.h)hangAt(c,(q-d)/n,mr*1.015/n);continue}
+    o.position.y=hd?by:my;o.scale.setScalar(hd?r:mr);
+    if(FACE.includes(s))for(const c of p.children){const y=c.position.y+d/r,b=mr/r+(c.isMesh?c.scale.z*.45:.03),z=b*b-y*y-c.position.x**2;if(y>0&&z>0&&c.position.z>0&&c.position.z**2<z)c.position.z=Math.sqrt(z);
+      if(k==='beard'&&nf){const t=nf[0]*NECK[nk]/r,e=c.position.y+nf[1]/r,f=nf[0]*1.12/r+Math.sqrt(Math.max(0,t*t-e*e))+.02,h=f*f-c.position.x**2;if(Math.abs(e)<t&&h>0)c.position.z=Math.max(c.position.z,Math.sqrt(h))}} // ひげは首の飾りの上にかぶせる。 あごの下が体に埋まるときは前へ出す
+  }
 }
 /* どんぐり */
 function nutModel(g){cBall(g,K.nut||(K.nut=mat(0xb0713a,{roughness:.5})),0,.1,0,.13,.18,.13);add(g,new T.SphereGeometry(.155,14,8,0,7,0,1.57),pine,0,.14,0);add(g,cyl(.02,.02,.1,6),pine,0,.32,0);g.rotation.z=.35;return g}
@@ -1319,7 +1331,7 @@ function drawTrade(){
 }
 function trade(i){const d=DEAL[i];if(!d||!can(d))return;for(const k in d.c)D.fish[k]-=d.c[k];if(d.k==='nut'){D.nut=(D.nut||0)+d.n;D.nutAll=(D.nutAll||0)+d.n;if(D.nutAll>=10)done('nut10')}else D.inv[d.k]=(D.inv[d.k]||0)+1;bell(1568,.08);panel.say=`${d.k==='nut'?`どんぐり${d.n}こ`:`「${NAME[d.k]}」`}とこうかんしたよ。また来てね！`;done('trade');list();draw();save()}
 const fishList=()=>{const e=$('fi');if(!e)return;const on=!!D.open;$('fiH').hidden=e.hidden=!on;if(on){$('fiH').textContent=`つった魚 ${Object.keys(D.fgot).length} / ${FISH.length}`;e.innerHTML=FISH.map(f=>`<li class="${D.fgot[f[0]]?'ok':''}">${D.fgot[f[0]]||D.fbest[f[0]]?`${f[1]} ${D.fish[f[0]]||0}ひき（最大 ${D.fbest[f[0]]||0}cm）`:'？？？'}</li>`).join('')}};
-function levelY(s,n){let y=ground(s.x,s.z)+.02+s.b[0].r*.97+lift(s.b[0].r);for(let i=1;i<=n;i++)y+=(s.b[i-1].r+s.b[i].r)*.86;return y}
+function levelY(s,n){let y=ground(s.x,s.z)+.02+s.b[0].r*.97+lift(s.b[0].r);for(let i=1;i<=n;i++){const a=s.b[i-1].r,b=s.b[i].r;y+=a+b-.28*Math.min(a,b)}return y}
 const topY=s=>levelY(s,s.b.length-1);
 const tall=s=>Math.round((topY(s)+s.b[s.b.length-1].r-ground(s.x,s.z))*100);
 function settle(b,s,quiet){if(!quiet)buzz(30);
