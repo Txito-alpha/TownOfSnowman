@@ -408,20 +408,21 @@ const cowKit=[0,1,2,3].map(v=>{             // 0〜2：ホルスタイン（模�
   const el=(x,y,z,a,b,c,s=18)=>new T.SphereGeometry(1,s,Math.round(s*.7)).scale(a,b,c).translate(x,y,z);
   const bg=new T.SphereGeometry(1,46,32),p=bg.attributes.position,q=t=>Math.sign(t)*Math.pow(Math.abs(t),.72);
   for(let i=0;i<p.count;i++)p.setXYZ(i,q(p.getX(i))*.42,q(p.getY(i))*.44+1.06,q(p.getZ(i))*.86);bg.computeVertexNormals();
-  const nk=new T.CylinderGeometry(.2,.3,.62,14,5).rotateX(1.05).translate(0,1.3,.93);
-  const body=tint([[bg,spots],[nk,spots],[el(0,.64,-.42,.2,.14,.24),pink],[new T.TorusGeometry(.25,.035,8,18).rotateX(.5).translate(0,1.36,1.02),0xcf2f2a],[el(0,1.07,1.2,.075,.09,.075,10),0xe0b23c]]);
+  const nk=new T.CylinderGeometry(.19,.31,1,16,6).translate(0,.5,0).rotateX(Math.PI/2);nk.scale(1,1,.72);
+  const body=tint([[bg,spots],[el(0,.64,-.42,.2,.14,.24),pink]]);
+  const neck=tint([[nk,(x,y,z)=>spots(x,y+1.2,z+.6)],[el(0,0,0,.31,.31,.31),(x,y,z)=>spots(x,y+1.2,z+.6)],[new T.TorusGeometry(.265,.035,8,20).translate(0,0,.44),0xcf2f2a],[el(0,-.33,.46,.075,.09,.075,10),0xe0b23c]]);
   const head=tint([[el(0,0,.12,.19,.21,.3),(x)=>jersey?W:Math.abs(x)<.065?W:K],[el(0,-.07,.36,.165,.14,.13),pink],
     ...[-1,1].flatMap(s=>[[el(s*.07,-.05,.475,.026,.032,.02,8),0x8b4d4a],[el(s*.165,.06,.24,.03,.042,.036,10),0x17131a],[el(s*.31,.07,-.02,.15,.055,.085,12),K],[el(s*.35,.055,.05,.05,.055,.018,8),0xf2c230],
       [new T.ConeGeometry(.032,.13,8).rotateZ(-s*.45).translate(s*.13,.26,-.02),0xe9dcc0]])]);
   const leg=tint([[new T.CylinderGeometry(.105,.075,.68,10).translate(0,-.34,0),W],[new T.CylinderGeometry(.09,.1,.13,10).translate(0,-.7,0),0x3a3233]]);
   const tail=tint([[new T.CylinderGeometry(.025,.02,.7,6).translate(0,-.35,0),W],[el(0,-.76,0,.055,.12,.055,8),K]]);
-  return{body,head,leg,tail};
+  return{body,head,leg,tail,neck};
 });
 function addCow(x,z,v,s=1){
   const g=new T.Group(),k=cowKit[v],m=(p,q,a,b,c)=>add(p,q,mC,a,b,c),head=new T.Group();g.scale.setScalar(s);
-  m(g,k.body,0,0,0).receiveShadow=true;head.position.set(0,1.56,1.16);g.add(head);m(head,k.head,0,0,0);
+  m(g,k.body,0,0,0).receiveShadow=true;head.position.set(0,1.56,1.16);g.add(head);m(head,k.head,0,0,0);const neck=m(g,k.neck,0,1.13,.58);
   const legs=[[-.24,.56],[.24,.56],[-.24,-.58],[.24,-.58]].map(([a,b])=>m(g,k.leg,a,.76,b)),tail=m(g,k.tail,0,1.36,-.84);tail.rotation.x=.12;G.add(g);
-  const c={x,z,r:.78*s,s,g,head,legs,tail,h:Math.random()*6.28,v:0,tx:x,tz:z,wait:Math.random()*5,fast:0,walk:0,foot:0,look:null,eat:Math.random()<.5,nod:0,cow:true,pets:0,px:x,pz:z,stuck:0};
+  const c={x,z,r:.78*s,s,g,head,neck,legs,tail,h:Math.random()*6.28,v:0,tx:x,tz:z,wait:Math.random()*5,fast:0,walk:0,foot:0,look:null,eat:Math.random()<.5,nod:0,cow:true,pets:0,px:x,pz:z,stuck:0};
   cows.push(c);solids.push(c);
 }
 function moo(c,v=.16){
@@ -468,6 +469,7 @@ function runFarm(dt){
     const st=Math.min(1,c.v*1.3)*.42;c.legs.forEach((l,i)=>l.rotation.x=Math.sin(c.walk+(i===0||i===3?0:Math.PI))*st);
     const down=c.eat&&c.wait>0,ch=clock*1.7+c.px;c.head.rotation.x+=((down?.75+Math.sin(ch*3)*.05:c.nod>0?Math.sin(c.nod*11)*.22:Math.sin(ch*.5)*.07)-c.head.rotation.x)*Math.min(1,dt*4);
     c.head.position.y+=((down?.78:1.56)-c.head.position.y)*Math.min(1,dt*2.5);c.head.position.z+=((down?1.36:1.16)-c.head.position.z)*Math.min(1,dt*2.5);
+    {const a=c.head.position,y=a.y-c.neck.position.y,z=a.z-c.neck.position.z;c.neck.rotation.x=-Math.atan2(y,z);c.neck.scale.z=(Math.hypot(y,z)+.04)/.72}
     c.head.rotation.y=Math.sin(ch*.37)*.25*(down?.3:1);c.tail.rotation.z=Math.sin(ch*1.9)*.3;
   }
   for(const s of full)if(cows.filter(c=>Math.hypot(c.x-s.x,c.z-s.z)<s.b[0].r+3.4).length>=3)done('crowd');
@@ -761,7 +763,7 @@ function dig(){
 }
 function pickups(dt){
   if((spawnT-=dt)<0&&stage===3){spawnT=14;clue()}
-  if(spawnT<0){spawnT=14;for(const[k]of ITEMS)if((D.inv[k]||0)<3&&!items.some(i=>i.k===k))scatter(k);for(const[k]of TREAS[stage])if(!D.tr[k]&&!items.some(i=>i.k===k))scatter(k);clue()}
+  if(spawnT<0){spawnT=14;for(const[k]of ITEMS)if((D.inv[k]||0)<3)for(let n=items.filter(i=>i.k===k).length;n<(D.inv[k]?1:2);n++)scatter(k);for(const[k]of TREAS[stage])if(!D.tr[k]&&!items.some(i=>i.k===k))scatter(k);clue()}
   for(let n=items.length;n--;){const i=items[n];
     if(i.how){if(i.how==='snow'&&snowAt(i.x,i.z)<.075){reveal(i);puff(i.x,ground(i.x,i.z)+.3,i.z,10,1);ping(660);say('雪の下からなにか出てきた')}else continue}
     const g=ground(i.x,i.z)+.3;if(i.fall>0){i.vy+=9*dt;i.fall-=i.vy*dt;if(i.fall<=0){i.fall=0;puff(i.x,g+.2,i.z,8,1)}}
@@ -964,8 +966,10 @@ on('bTre',()=>{if(!trst){trst=1;$('bTre').textContent='見つけた記録と展�
   D.tr={};D.show=[];for(const k of['tr3','trall','show1','show9'])delete D.ok[k];peds.forEach((p,i)=>showPed(i));                    // 宝ものの記録と達成だけを戻す
   for(let n=items.length;n--;)if(isT(items[n].k)){S.remove(items[n].g,items[n].gl);items.splice(n,1)}
   clueI=null;spawnT=0;list();say('宝ものがまたどこかに隠れた');save()});
-let rst=0;on('bReset',()=>{if(!rst){rst=1;$('bReset').textContent='雪だるまも消えます。もう一度押す';return}
-  rst=0;$('bReset').textContent='雪原をまっさらにする';clear();fresh();menu(false);say('まっさらな雪になった');save()});
+let rst=0;on('bReset',()=>{if(!rst){rst=1;$('bReset').textContent='雪だるまは消えて、飾りは手もとに戻ります。もう一度押す';return}
+  rst=0;$('bReset').textContent='雪原をまっさらにする';let back=0;for(const s of stacks)for(const[k]of ITEMS)if(s.w[k]){D.inv[k]=(D.inv[k]||0)+1;D.seen[k]=1;back++}
+  for(let n=items.length;n--;)if(!isT(items[n].k)){S.remove(items[n].g,items[n].gl);items.splice(n,1)}
+  clear();fresh();clueI=null;spawnT=0;bag();menu(false);say(back?`まっさらな雪になった。飾り${back}つが手もとに戻った`:'まっさらな雪になった');save()});
 const START=[[-1,4,Math.PI*1.12],[1.5,6.2,Math.PI*1.04],[-1.5,5,Math.PI*1.08],[0,5.5,Math.PI]],SAMPLE=[[2.6,1.2,-2.2,[.62,.42],{coal:1,twig:1}],[-3.4,.4,.35,[.6,.42],{coal:1,scarf:1}],[-4.6,1.6,.7,[.6,.42],{coal:1,pine:1}]];
 const OLD={coal:1,carrot:1,twig:1,pine:1,bucket:1}; // 飾り集めが入る前の雪だるま
 function put(x,z,y,rs,w=OLD){const s={x,z,yaw:y,b:[],f:null,w:{...w}};rs.forEach(r=>{const b=ball(x,z,r);b.st=s;b.shown=r;s.b.push(b)});stacks.push(s);dress(s)}
