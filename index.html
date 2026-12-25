@@ -639,25 +639,46 @@ function petPen(p){
   for(let i=0;i<3;i++){const s=new T.Sprite(mH);S.add(s);hearts.push({s,x:p.x+(Math.random()-.5)*.6,y:ground(p.x,p.z)+1.25*p.s,z:p.z+(Math.random()-.5)*.6,t:-i*.18})}
   if(!p.pets++){D.pens=(D.pens||0)+1;say(D.pens<5?`ペンギンをなでた（${D.pens}/5）`:'ペンギンをなでた');if(D.pens>=5)done('pen5');save()}else say('ペンギンをなでた');
 }
-function starFall(){                         // 流れ星：空から落ちてきて、雪や氷の上で光る
+function starFall(sp){                         // 流れ星：空から落ちてきて、雪や氷の上で光る
   for(let n=0;n<60;n++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*20,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.hypot(x-P.x,z-P.z)<4||solids.some(s=>gap(s,x,z)<1)||fallen.some(s=>Math.hypot(s.x-x,s.z-z)<3))continue;
-    const g=new T.Group(),m=add(g,slab(starSh(.3),.1),starM,0,0,-.05),tr=add(g,new T.ConeGeometry(.22,6,10,1,true).translate(0,3,0),trailM,0,0,0,false),q=Math.random()<.5?-1:1;tr.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(q*.62,.75,-.25).normalize());S.add(g);bell(1568,.035);
-    fallen.push({x,z,q,g,m,tr,t:1.5});return}
+    const g=new T.Group(),m=add(g,slab(starSh(sp?.48:.3),.1),sp?bowM:starM,0,0,-.05),tr=add(g,new T.ConeGeometry(.22,6,10,1,true).translate(0,3,0),trailM,0,0,0,false),q=Math.random()<.5?-1:1;tr.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(q*.62,.75,-.25).normalize());if(sp){const o=new T.Sprite(mGl.clone());o.scale.setScalar(1.9);o.material.opacity=.55;g.add(o);tr.scale.set(2,1.4,2)}S.add(g);bell(sp?2093:1568,sp?.07:.035);
+    fallen.push({x,z,q,g,m,tr,t:1.5,sp,die:1e9});return true}
 }
 function ringPillar(p){
   p.t=1;p.hit=true;bell(p.f);puff(p.x,p.y+p.h*.6,p.z,14,1.5);
   if(pillars.every(q=>q.hit)){pillars.forEach((q,i)=>{q.hit=false;setTimeout(()=>{if(stage!==4)return;q.t=1.6;bell(q.f,.13)},500+i*170)});say('氷の柱がぜんぶ鳴った。流れ星がふってくる！');done('bells');setTimeout(()=>{if(stage===4)for(let i=0;i<3;i++)starFall()},1700)}
   else say(`氷の柱が鳴った（${pillars.filter(q=>q.hit).length}/6）`);
 }
-function leaveLake(){for(const s of fallen)S.remove(s.g);fallen.length=0;starT=5;P.sx=P.sz=0;pillars.forEach(p=>p.hit=false)}
+// レア天候「流星群」：湖にいるあいだに、ときどき（平均7分ほど）やってきて、75秒つづく
+const met={t:0,chk:40,next:0,left:0,n:0},streaks=[],bowM=new T.MeshStandardMaterial({color:0xffffff,emissive:0xff80c0,emissiveIntensity:1,roughness:.25}),strM=new T.MeshBasicMaterial({color:0xe8f4ff,transparent:true,opacity:.85,depthWrite:false,fog:false,blending:T.AdditiveBlending}),sV=new T.Vector3(.62,-.72,.12).normalize();
+function meteor(){
+  if(!streaks.length){const q=new T.ConeGeometry(.7,38,6,1,true).translate(0,19,0),up=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),sV.clone().negate());for(let i=0;i<40;i++){const m=new T.Mesh(q,strM);m.quaternion.copy(up);m.visible=false;m.frustumCulled=false;G.add(m);streaks.push({m,t:0,x:0,y:0,z:0,s:1})}}
+  met.t=75;met.next=0;met.left=3;met.n=9;D.metT=0;D.metN=(D.metN||0)+1;wi=3;wxT=90;starT=4;chime();say('流星群がやってきた！ にじ色に光る星をさがそう');sayT=6;save();
+}
+function runMeteor(dt){
+  bowM.emissive.setHSL(clock*.22%1,.85,.55);
+  if(met.t<=0){D.metT=(D.metT||0)+dt;if((met.chk-=dt)<0){met.chk=40;if(Math.random()<.1||D.metT>(D.metN?720:300))meteor()}}
+  else{met.t-=dt;if((met.next-=dt)<0&&met.t>1.2){met.next=.05+Math.random()*(Math.sin(met.t*.5)>.2?.07:.2);const s=streaks.find(s=>s.t<=0);if(s){const a=yaw+(Math.random()-.5)*(Math.random()<.8?(cam.aspect<1?1:1.9):6.2);s.x=Math.sin(a)*112-22;s.z=Math.cos(a)*112;s.y=36+Math.random()*52;s.t=s.l=1+Math.random()*.8;s.s=.6+Math.random()*.9;if(Math.random()<.07)bell(1400+Math.random()*900,.012)}}
+    if(starT>5)starT=3+Math.random()*2.5;
+    if(met.left&&met.t<75-met.n){if(starFall(true)){met.left--;met.n+=20}}                       // にじ色の星は、ひと晩に3つ
+    if(met.t<=0){say('流星群が通りすぎた');wxT=25;starT=16;for(const s of fallen)if(s.sp)s.die=60}}
+  for(const s of streaks){if(s.t<=0){s.m.visible=false;continue}s.t-=dt;const k=1-s.t/s.l,w=Math.sin(Math.PI*clamp(k,0,1));s.m.visible=true;s.m.position.set(s.x+sV.x*k*78,s.y+sV.y*k*78,s.z+sV.z*k*78);s.m.scale.set(s.s*w+.01,s.s*w+.01,s.s*w+.01)}
+}
+function getMeteor(s,y){                     // まだ持っていない飾りから先に出る
+  D.met=D.met||{};const l=METEOR.filter(m=>!D.met[m[0]]),q=l.length?l:METEOR,k=q[Math.random()*q.length|0][0];D.met[k]=1;D.inv[k]=(D.inv[k]||0)+1;const n=Object.keys(D.met).length;
+  chime();puff(s.x,y,s.z,40,2.6);say(`流星群の飾り「${NAME[k]}」を手に入れた！（${n}/${METEOR.length}）`);sayT=4;done('meteor');if(n>=METEOR.length)done('metall');bag();save();
+  if(trophy)S.remove(trophy.g,trophy.gl);const g=new T.Group(),p=new T.Group();WEAR[k](p);const b=new T.Box3().setFromObject(p),c=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius;p.position.copy(c).multiplyScalar(-1);const h=new T.Group();h.add(p);h.scale.setScalar(.42/r);g.add(h);const gl=new T.Sprite(mGl);S.add(g,gl);trophy={g,gl,t:0};
+}
+function leaveLake(){met.t=0;met.chk=40;for(const s of streaks){s.t=0;s.m.visible=false}for(const s of fallen)S.remove(s.g);fallen.length=0;starT=5;P.sx=P.sz=0;pillars.forEach(p=>p.hit=false)}
 function runLake(dt){
-  aur2.material.uniforms.t.value=clock;{const u=aur2.material.uniforms.a;u.value+=([.8,1.5,.16][tNow()]-u.value)*Math.min(1,dt*2);iceM.emissive.setHSL(.5+.16*Math.sin(clock*.23)+.08*Math.sin(clock*.11+2),.75,.5).multiplyScalar(u.value*(.2+.07*Math.sin(clock*.7)))} // 氷にオーロラの色がうつる
+  aur2.material.uniforms.t.value=clock;{const u=aur2.material.uniforms.a;u.value+=([.8,1.5,.16][tNow()]*(met.t>0?.3:1)-u.value)*Math.min(1,dt*2);iceM.emissive.setHSL(.5+.16*Math.sin(clock*.23)+.08*Math.sin(clock*.11+2),.75,.5).multiplyScalar(u.value*(.2+.07*Math.sin(clock*.7)))} // 氷にオーロラの色がうつる
   for(const p of pillars){if(p.t>0)p.t=Math.max(0,p.t-dt*.7);p.m.emissiveIntensity=.3+p.t*1.6;p.g.rotation.z=Math.sin(p.t*30)*.02*p.t;
     for(const s of shots)if(s.y>-5&&s.y<p.y+p.h+.2&&Math.hypot(s.x-p.x,s.z-p.z)<.75){ringPillar(p);s.y=-9}}
-  if((starT-=dt)<0){starT=16+Math.random()*8;if(fallen.length<5)starFall()}
+  if((starT-=dt)<0){starT=16+Math.random()*8;if(fallen.length<5)starFall()}runMeteor(dt);
   for(let i=fallen.length;i--;){const s=fallen[i],y=ground(s.x,s.z)+Math.max(.1,snowAt(s.x,s.z)*.8)+.35;if(s.t>0){s.t-=dt;const k=Math.max(0,s.t);s.g.position.set(s.x+s.q*k*11,y+k*13.4,s.z-k*4.4);s.m.rotation.z+=dt*9;if(s.t<=0){s.tr.visible=false;s.m.rotation.z=0;puff(s.x,y,s.z,20,1.8);ping(988)}continue}
+    if((s.die-=dt)<0){puff(s.x,y,s.z,12,1);S.remove(s.g);fallen.splice(i,1);continue}
     s.g.position.set(s.x,y+Math.sin(clock*2+s.x)*.06,s.z);s.m.rotation.y+=dt*1.6;
-    if(Math.hypot(s.x-P.x,s.z-P.z)<.85||(held&&Math.hypot(s.x-held.x,s.z-held.z)<held.r+.35)){S.remove(s.g);fallen.splice(i,1);D.stars=(D.stars||0)+1;D.nut=(D.nut||0)+3;D.nutAll=(D.nutAll||0)+3;ping(1175);puff(s.x,y,s.z,14,1.4);say(`流れ星をひろった！ どんぐり3こに変わった（${D.stars}こめ）`);if(D.stars>=5)done('star5');bag();save()}}
+    if(Math.hypot(s.x-P.x,s.z-P.z)<.85||(held&&Math.hypot(s.x-held.x,s.z-held.z)<held.r+.35)){S.remove(s.g);fallen.splice(i,1);if(s.sp){getMeteor(s,y);continue}D.stars=(D.stars||0)+1;D.nut=(D.nut||0)+3;D.nutAll=(D.nutAll||0)+3;ping(1175);puff(s.x,y,s.z,14,1.4);say(`流れ星をひろった！ どんぐり3こに変わった（${D.stars}こめ）`);if(D.stars>=5)done('star5');bag();save()}}
   for(const p of pens){const d=Math.hypot(P.x-p.x,P.z-p.z),near=d<2.3,on=inLake(p.x,p.z);p.ph+=dt;let v=0;
     if(p.hop>0){p.hop-=dt*1.4;p.h+=wrap(Math.atan2(P.x-p.x,P.z-p.z)-p.h)*Math.min(1,dt*8)}
     else if(near){p.tx=null;p.wait=Math.max(p.wait,.6);p.h+=wrap(Math.atan2(P.x-p.x,P.z-p.z)-p.h)*Math.min(1,dt*5)}
@@ -932,13 +953,15 @@ const GOODS=[['knit','毛糸の帽子','ぼうし',8],['straw','麦わら帽子'
  ['spark','きらきらの目','目',12],['niko','にっこりの目','目',8],['suya','すやすやの目','目',8],['love','ハートの目','目',16],
  ['laugh','わらった口','口',12],['pero','ぺろっと舌','口',10],['ooh','びっくりの口','口',8],['pig','ぶたのはな','はな',10],['bear','くまのはな','はな',10],
  ['blush','ももいろほっぺ','ほっぺ',8],['star','星のほっぺ','ほっぺ',14],['curl','くるんとひげ','ひげ',12],['beard','サンタのひげ','ひげ',18],['brow','きりっとまゆ','まゆ',8],['shade','ハートのサングラス','メガネ',20]];
-GOODS.forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
+// 流星群の夜にだけ手に入る飾り。お店には並ばない
+const METEOR=[['comet','ほうき星の帽子','ぼうし'],['cosmos','星空のひとみ','目'],['galaxy','天の川のマフラー','くび'],['zodiac','星座のボタン','ボタン'],['wand','流れ星のステッキ','みぎて'],['moon','三日月のランプ','ひだりて']];
+[...GOODS,...METEOR].forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
 const PRICE=Object.fromEntries([...ITEMS.map(i=>[i[0],3]),...GOODS.map(g=>[g[0],g[3]])]);
 const worn=(s,slot)=>Object.keys(s.w).find(k=>s.w[k]&&SLOT[k]===slot),filled=(s,slot)=>worn(s,slot)||(slot==='目と口'&&worn(s,'目')&&worn(s,'口')),lacks=s=>ITEMS.map(i=>i[0]).filter(k=>!filled(s,SLOT[k])); // お店の目と口がそろえば、炭はなくてもよい
 const FACE=['目','口','はな','ほっぺ','ひげ','まゆ','メガネ'],KIND=[['顔の飾り',FACE],['ぼうし・くび・耳の飾り',['ぼうし','くび','みみ']],['体と手の飾り',['ボタン','うで','みぎて','ひだりて']]];
 const canAdd=s=>Object.keys(SLOT).some(k=>D.inv[k]>0&&!filled(s,SLOT[k]));
 const cBall=(p,m,x,y,z,a,b=a,c=a)=>{const o=add(p,gBit,m,x,y,z);o.scale.set(a,b,c);return o},gBit=new T.SphereGeometry(1,16,12),cyl=(a,b,h,n=20)=>new T.CylinderGeometry(a,b,h,n),ring=(r,t,n=28,arc=6.2832)=>new T.TorusGeometry(r,t,10,n,arc);
-const K={red:mat(0xcf2f2a),cream:mat(0xfff6ea),navy:mat(0x27365f),straw:mat(0xe3b95f),black:mat(0x23232c,{roughness:.6}),gold:mat(0xf2b632,{roughness:.3,emissive:0x6a4200,emissiveIntensity:.5}),green:mat(0x2f7a45),pink:mat(0xf09ab0),mus:mat(0xe2a13a),blue:mat(0x4aa8e0,{roughness:.15,emissive:0x12507a}),rose:mat(0xe85a88,{roughness:.15,emissive:0x70203c}),wood:mat(0x8a5c38),white:mat(0xffffff,{emissive:0x8a93a5}),mouth:mat(0x7a1f2b),tongue:mat(0xf0708a),peach:mat(0xff9fae),lens:mat(0x5a1238,{roughness:.1}),lamp:new T.MeshBasicMaterial({color:0xffd37a})};
+const K={red:mat(0xcf2f2a),cream:mat(0xfff6ea),navy:mat(0x27365f),straw:mat(0xe3b95f),black:mat(0x23232c,{roughness:.6}),gold:mat(0xf2b632,{roughness:.3,emissive:0x6a4200,emissiveIntensity:.5}),green:mat(0x2f7a45),pink:mat(0xf09ab0),mus:mat(0xe2a13a),blue:mat(0x4aa8e0,{roughness:.15,emissive:0x12507a}),rose:mat(0xe85a88,{roughness:.15,emissive:0x70203c}),wood:mat(0x8a5c38),white:mat(0xffffff,{emissive:0x8a93a5}),mouth:mat(0x7a1f2b),tongue:mat(0xf0708a),peach:mat(0xff9fae),lens:mat(0x5a1238,{roughness:.1}),night:mat(0x232c78,{emissive:0x141a5c,emissiveIntensity:.8,roughness:.7}),deep:mat(0x1d1446,{emissive:0x2a1670,emissiveIntensity:.7,roughness:.2}),star:mat(0xffe27a,{emissive:0xffb420,emissiveIntensity:.9,roughness:.3}),ice:mat(0xd8f3ff,{emissive:0x7fd4ff,emissiveIntensity:.9,roughness:.3}),milky:[...Array(12)].map((_,i)=>{const c=new T.Color().setHSL(.56+.3*Math.abs(((i+3)%12)/6-1),.7,.55);return mat(c,{emissive:c,emissiveIntensity:.4,roughness:.6})}),lamp:new T.MeshBasicMaterial({color:0xffd37a})};
 // 顔の表面の (x,y) に、外を向けて置く台
 const face3=(g,x,y,up=0)=>{const o=new T.Group(),z=Math.sqrt(1-x*x-y*y),u=1+up;o.position.set(x*u,y*u,z*u);o.rotation.set(-Math.asin(y),Math.atan2(x,z),0,'YXZ');g.add(o);return o},eyes2=(g,f)=>{for(const k of[-1,1])f(face3(g,k*.34,.24),k)};
 const slab=(sh,d=.05)=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:2,curveSegments:14});
@@ -969,6 +992,15 @@ const WEAR={
  beard(g){const m=K.white;for(const k of[-1,1]){cBall(face3(g,k*.12,-.2,.01),m,0,0,.03,.14,.06,.07).rotation.z=-k*.3;cBall(g,m,k*.62,-.42,.62,.17,.24,.16);cBall(g,m,k*.48,-.66,.68,.24,.24,.2);cBall(g,m,k*.24,-.9,.76,.24,.26,.2)}cBall(g,m,0,-.7,.76,.34,.2,.17);cBall(g,m,0,-1.02,.8,.2,.26,.18)},
  brow(g){for(const k of[-1,1]){const o=face3(g,k*.33,.49,.01);o.rotateZ(k*.32);const b=cBall(o,K.black,0,0,0,.16,.042,.035)}},
  shade(g){for(const k of[-1,1]){const o=new T.Group();o.position.set(k*.35,.24,1);o.rotation.y=k*.2;g.add(o);add(o,slab(heartSh(.29),.04),K.rose,0,0,-.03);add(o,slab(heartSh(.22),.03),K.lens,0,.005,.03);cBall(o,K.white,-.1,.1,.07,.035,.02,.01).rotation.z=.6;const a=add(g,cyl(.03,.03,.95,8).rotateX(1.57),K.rose,k*.76,.28,.5);a.rotation.y=-k*.38}add(g,box(.16,.05,.05),K.rose,0,.3,1.05)},
+ comet(g){add(g,cyl(1.16,1.22,.07,30),K.night,0,.75,0);add(g,cyl(.4,.7,.72),K.night,0,1.1,0);add(g,cyl(.67,.71,.13),K.star,0,.85,0);const c=add(g,new T.ConeGeometry(.41,1,18).translate(0,.45,0),K.night,0,1.43,0);c.rotation.z=-.45;const t=add(g,slab(starSh(.27),.09),K.star,.46,2.3,-.04);t.rotation.z=-.3;
+  for(const[x,y,z,q,a]of[[.02,1.14,.6,.17,.2],[-.36,1.02,.55,.09,-.4],[.36,1.3,.4,.09,.5]]){const o=add(g,slab(starSh(q),.03),K.star,x,y,z);o.rotation.set(-.4,Math.atan2(x,z),a)}g.rotation.x=-.08},
+ cosmos(g){eyes2(g,(o,k)=>{cBall(o,K.deep,0,0,0,.15,.19,.06);add(o,slab(starSh(.085),.012),K.star,.02,.03,.05);cBall(o,K.ice,-.06,-.08,.05,.02,.02,.012);cBall(o,K.ice,.065,-.09,.045,.014,.014,.01);cBall(o,K.white,-.06,.1,.045,.024,.024,.012)})},
+ galaxy(g){for(let i=0;i<12;i++)add(g,ring(1.12,.25,5,.5236).rotateZ(i*.5236).rotateX(1.57),K.milky[i],0,0,0);for(let i=0;i<13;i++){const a=i*.483+.2,u=(i%3-1)*.5;cBall(g,i%2?K.ice:K.star,Math.sin(a)*(1.12+.25*Math.cos(u)),.25*Math.sin(u),Math.cos(a)*(1.12+.25*Math.cos(u)),.035)}
+  const t=new T.Group();t.position.set(.55,-.12,1.32);t.rotation.set(-.38,.4,.1);g.add(t);for(let i=0;i<5;i++){add(t,box(.46,.24,.15),K.milky[(i*2+1)%12],0,-.1-i*.23,.08);cBall(t,i%2?K.star:K.ice,(i%2?-.1:.11),-.1-i*.23,.165,.03)}const e=add(t,slab(starSh(.17),.05),K.star,0,-1.3,.06);e.rotation.z=.2},
+ zodiac(g){const q=[[-.13,.46],[.13,.14],[-.08,-.2]],p=q.map(([x,y])=>new T.Vector3(x,y,Math.sqrt(1-x*x-y*y)).multiplyScalar(1.03));q.forEach(([x,y],i)=>add(face3(g,x,y,.01),slab(starSh(i===1?.13:.105),.03),i===1?K.star:K.ice,0,0,0));
+  for(let i=0;i<2;i++){const v=p[i+1].clone().sub(p[i]),l=add(g,cyl(.012,.012,v.length(),6),K.ice,0,0,0);l.position.copy(p[i]).addScaledVector(v,.5);l.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())}},
+ wand(g){const b=new T.Group();b.position.set(1.7,.5,.14);b.rotation.z=-.2;g.add(b);add(b,cyl(.035,.045,1.7,10),K.ice,0,0,0);add(b,slab(starSh(.34),.1),K.star,0,1.08,-.05);for(let i=0;i<4;i++){const a=2+i*.42,o=add(b,slab(starSh(.12-i*.018),.03),K.milky[i*2],Math.cos(a)*.62-.02,1.0+Math.sin(a)*.4,0);o.rotation.z=i*.6}cBall(b,K.star,0,-.88,0,.07)},
+ moon(g){const b=new T.Group();b.position.set(-1.74,.45,.12);g.add(b);add(b,cyl(.03,.04,1.5,8),K.night,0,-.2,0);const s=new T.Shape();s.absarc(0,0,.4,.75,5.53,false);s.absarc(.21,0,.29,5.02,1.26,true);s.closePath();const m=add(b,slab(s,.1),K.star,0,.92,-.05);m.rotation.z=.25;add(b,cyl(.008,.008,.24,4),K.ice,.13,.98,0);add(b,slab(starSh(.1),.03),K.ice,.13,.8,0);for(let i=0;i<3;i++)cBall(b,K.ice,[-.3,.34,.1][i],[1.45,1.3,1.5][i],0,.03)},
  berry(g){cBall(g,K.red,0,0,1.08,.19);for(const k of[-1,1]){const l=cBall(g,K.green,k*.12,.17,1.05,.13,.05,.07);l.rotation.z=k*.5}},
  stripe(g){for(let i=0;i<12;i++)add(g,ring(1.12,.25,5,.5236).rotateZ(i*.5236).rotateX(1.57),i%2?K.red:K.cream,0,0,0);const t=new T.Group();t.position.set(.55,-.12,1.32);t.rotation.set(-.38,.4,.1);g.add(t);for(let i=0;i<5;i++)add(t,box(.46,.24,.15),i%2?K.red:K.cream,0,-.1-i*.23,.08)},
  bow(g){for(const k of[-1,1]){const c=add(g,new T.ConeGeometry(.27,.5,14).rotateZ(k*1.5708),K.navy,k*.25,-.08,1.17);c.scale.z=.5;cBall(g,K.cream,k*.34,-.02,1.3,.045);cBall(g,K.cream,k*.3,-.16,1.29,.045)}cBall(g,K.navy,0,-.08,1.2,.12);g.scale.setScalar(1.45);g.position.z=-.32},
@@ -1123,8 +1155,8 @@ function chime(){if(!AC||mute)return;[523,659,784,1047].forEach((f,i)=>{const o=
 
 /* ---------- 記録 ---------- */
 const GOALS=[['m1','直径100cmの雪玉をつくる'],['man','雪だるまをつくる'],['three','3段の雪だるまにする'],['town','街で雪だるまをつくる'],['farm','牧場で雪だるまをつくる'],['crowd','仕上げた雪だるまに牛を3頭あつめる'],['pet','牛を5頭なでる'],['find','飾りを6種類みつける'],['tr3','宝ものを3つみつける'],['trall','宝ものを全部みつける'],['show1','かまくらに宝ものを飾る'],['show9','宝ものを全部飾って花火を見る'],['deco','雪だるまを全部の飾りで仕上げる'],['nut10','どんぐりを10こひろう'],['shop','森のお店でどんぐりを交換する'],['fancy','お店の飾りを3つ付けた雪だるまをつくる'],['tree','木の雪を落とす'],['hill','はなした雪玉を12m転がす'],['m2','直径250cmの雪玉をつくる']],
- GOALS2=[['lake','湖で雪だるまをつくる'],['pen5','ペンギンを5羽なでる'],['bells','雪玉を当てて、氷の柱を6本ぜんぶ鳴らす'],['star5','流れ星を5こひろう']]; // 湖が開いてから出る、おまけ
-const D={open:0,lake:0,stars:0,pens:0,nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
+ GOALS2=[['lake','湖で雪だるまをつくる'],['pen5','ペンギンを5羽なでる'],['bells','雪玉を当てて、氷の柱を6本ぜんぶ鳴らす'],['star5','流れ星を5こひろう'],['meteor','流星群の夜に、にじ色の星をひろう'],['metall','流星群の飾りを6種類あつめる']]; // 湖が開いてから出る、おまけ
+const D={open:0,lake:0,met:{},metT:0,metN:0,stars:0,pens:0,nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
 const world=[null,null,null,null,null],serial=()=>({balls:balls.filter(b=>!b.st&&!b.hop).map(b=>[b.x,b.z,b.r]),st:stacks.filter(s=>s.b.length>1&&!s.b.some(b=>b.hop)).map(s=>[s.x,s.z,s.yaw,s.b.map(b=>b.r),s.w])}),pack=()=>{world[stage]=serial();return{D,snow:wi,time:ti,stage,...world[0],town:world[1],farm:world[2],den:world[3],lake:world[4]}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}};
 const list=()=>{stLabel();$('list').innerHTML=(D.open?[...GOALS,...GOALS2]:GOALS).map(([k,t])=>`<li class="${D.ok[k]?'ok':''}">${t}</li>`).join('');$('treH').textContent=`宝もの ${Object.keys(D.tr).length} / ${TALL.length}`;$('tre').innerHTML=TALL.map(([k,n])=>`<li class="${D.tr[k]?'ok':''}">${D.tr[k]?n:'？？？'}</li>`).join('');treLabel()};
@@ -1247,7 +1279,7 @@ function resetAll(o){
   if(o.away)world.forEach((w,i)=>{if(i===stage)return;if(w){for(const s of w.st||[])ret(s[4]||OLD);world[i]={balls:[],st:[]}}ST[i].depth=null});
   if(o.tre){D.tr={};D.show=[];for(const k of['tr3','trall','show1','show9'])delete D.ok[k];peds.forEach((p,i)=>showPed(i));for(let n=items.length;n--;)if(isT(items[n].k)){S.remove(items[n].g,items[n].gl);items.splice(n,1)}}
   if(o.goal){D.ok={};D.seen={};D.nutAll=D.pet=D.pens=D.stars=D.open=0;for(const c of[...cows,...pens])c.pets=0;
-    const n=Object.keys(D.tr).length,m=D.show.filter(Boolean).length;for(const[k,v]of[['tr3',n>=3],['trall',n>=TALL.length],['show1',m>0],['show9',m>=TALL.length]])if(v)D.ok[k]=1} // 残したお宝の分は、できたままにする
+    const n=Object.keys(D.tr).length,m=D.show.filter(Boolean).length;for(const[k,v]of[['tr3',n>=3],['trall',n>=TALL.length],['show1',m>0],['show9',m>=TALL.length],['meteor',Object.keys(D.met||{}).length>0],['metall',Object.keys(D.met||{}).length>=METEOR.length]])if(v)D.ok[k]=1} // 残したお宝と流星群の飾りの分は、できたままにする
   clueI=null;spawnT=0;bag();list();if(typeof menu==='function')menu(false);
   say((o.goal&&o.tre&&o.here&&o.away?'ぜんぶリセットした':'リセットした')+(back?`。飾り${back}つが手もとに戻った`:''));save();if(o.goal&&stage===4)travel(0);
 }
@@ -1402,7 +1434,7 @@ function start(d){
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
