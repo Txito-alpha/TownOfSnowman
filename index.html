@@ -848,7 +848,7 @@ function duelLeave(){                        // もといた場所へもどる
 }
 /* ---------- 街の特別な電車と、おかしの国 ---------- */
 // 街にいるあいだ、電車が端で折り返すたびに 10% で「おかしの国ゆき」になり、停留所に止まる
-const STOPX=-10,TRIPSEC=180,KGOAL=[25,50],trm={on:false,done:false,app:false,dwell:0,deco:null},trip={on:false,t:0,n:0,got:0,ask:0,back:null,park:{x:9.5,z:14}},konps=[],gmen=[],pads=[],jmp={t:0};let candy=false,cMove=null;
+const STOPX=-10,TRIPSEC=150,KGOAL=[25,50],trm={on:false,done:false,app:false,dwell:0,deco:null},trip={on:false,t:0,n:0,got:0,ask:0,back:null,park:{x:9.5,z:14}},konps=[],gmen=[],pads=[],jmp={t:0};let candy=false,cMove=null;
 const CLIM=45,ZONE=[[-31,-3,'おかしのお城'],[31,-2,'くるくるメリーゴーランド'],[0,-32,'チョコの泉'],[2,32,'ぷるぷるプリンの丘']];
 const signTex=(t,bg,w,h,px)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.fillStyle=bg;q.fillRect(0,0,w,h);q.strokeStyle='#fff3cf';q.lineWidth=h*.06;if(w>h)q.strokeRect(h*.08,h*.08,w-h*.16,h-h*.16);q.fillStyle='#fff';q.font=`900 ${px}px "Yuki Maru","Hiragino Maru Gothic ProN",sans-serif`;q.textAlign='center';q.textBaseline='middle';q.fillText(t,w/2,h*.54);const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return new T.MeshStandardMaterial({map:x,emissiveMap:x,emissive:0xffffff,emissiveIntensity:.45})};
 const stripes=(g,n,f,a,b)=>Array.from({length:n},(_,i)=>[f(i),i%2?a:b]);
