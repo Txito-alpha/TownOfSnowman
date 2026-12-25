@@ -95,7 +95,9 @@ body.paneled :is(#hud,#left,#top,#size,#act,#how,#say){visibility:hidden}
 #sheetP header{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}#sheetP h2{font-size:21px;font-weight:900;margin:0 auto 0 0;line-height:1.2}#sheetP h3{font-size:16px;font-weight:900;margin:14px 0 8px}
 #pNut{display:flex;align-items:center;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}#pNut img{width:36px;height:36px}
 #sheetP header button{background:var(--soft)}#sheetP #pClose{background:var(--red);color:#fff}
+#pTab{display:flex;gap:4px;margin:0 16px 8px;padding:4px;background:var(--soft);border-radius:16px}#sheetP #pTab button{flex:1;min-height:40px;padding:4px 8px;border-radius:12px;background:none;color:var(--ink);font-size:16px}#sheetP #pTab [aria-pressed=true]{background:var(--ink);color:#fff}
 #pBody{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom));flex:1;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch}#pBody *{touch-action:pan-y}#pBody p{margin:2px 0 10px;font-size:15px}
+#pBody.sell #pSay{position:sticky;top:0;z-index:1;background:var(--snow);margin:0;padding:2px 0 8px}.sell .card.on i{white-space:nowrap;padding:2px 9px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 #sheetP .card{display:flex;flex-direction:column;align-items:center;background:#e9f1f9;padding:6px 6px 8px;line-height:1.25;text-align:center}
 .card img{width:68px;height:68px}.card>img{border-radius:16px;margin-bottom:3px}.card b{font-size:14px;font-weight:700}.card small{font-size:13px;opacity:.8;margin-bottom:5px}
@@ -103,7 +105,7 @@ body.paneled :is(#hud,#left,#top,#size,#act,#how,#say){visibility:hidden}
 #sheetP .card.on{background:#ffe08a}.card.on i{background:#fff;color:var(--ink)}#sheetP .card[disabled]{opacity:.6}
 @media(orientation:landscape){#sheetP{left:auto;top:0;height:auto;width:min(48%,470px);border-radius:22px 0 0 22px;padding-right:env(safe-area-inset-right)}}
 </style>
-<section id="panel" hidden><div id="sheetP" tabindex="-1" role="dialog" aria-labelledby="pTitle"><header><h2 id="pTitle"></h2><span id="pNut"></span><button id="pAuto">おまかせ</button><button id="pClose">とじる</button></header><div id="pBody"></div></div></section>
+<section id="panel" hidden><div id="sheetP" tabindex="-1" role="dialog" aria-labelledby="pTitle"><header><h2 id="pTitle"></h2><span id="pNut"></span><button id="pAuto">おまかせ</button><button id="pClose">とじる</button></header><div id="pTab" role="group" aria-label="お店ですること"><button id="tBuy">こうかんする</button><button id="tSell">飾りを売る</button></div><div id="pBody"></div></div></section>
 <canvas id="view" tabindex="0" aria-label="雪の広場。左側をなぞって移動、右側をなぞって見回す"></canvas>
 
 <div id="hud">
@@ -670,7 +672,7 @@ function getMeteor(s,y){                     // まだ持っていない飾り�
   chime();puff(s.x,y,s.z,40,2.6);say(`流星群の飾り「${NAME[k]}」を手に入れた！（${n}/${METEOR.length}）`);sayT=4;done('meteor');if(n>=METEOR.length)done('metall');bag();save();
   if(trophy)S.remove(trophy.g,trophy.gl);const g=new T.Group(),p=new T.Group();WEAR[k](p);const b=new T.Box3().setFromObject(p),c=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius;p.position.copy(c).multiplyScalar(-1);const h=new T.Group();h.add(p);h.scale.setScalar(.42/r);g.add(h);const gl=new T.Sprite(mGl);S.add(g,gl);trophy={g,gl,t:0};
 }
-function leaveLake(){endFish();merGo(true);MER.next=D.merN?60+Math.random()*110:90;met.t=0;met.chk=40;for(const s of streaks){s.t=0;s.m.visible=false}for(const s of fallen)S.remove(s.g);fallen.length=0;starT=5;P.sx=P.sz=0;pillars.forEach(p=>p.hit=false)}
+function leaveLake(){endFish();merGo(true);MER.next=D.merN?40+Math.random()*80:70;met.t=0;met.chk=40;for(const s of streaks){s.t=0;s.m.visible=false}for(const s of fallen)S.remove(s.g);fallen.length=0;starT=5;P.sx=P.sz=0;pillars.forEach(p=>p.hit=false)}
 function runLake(dt){
   aur2.material.uniforms.t.value=clock;{const u=aur2.material.uniforms.a;u.value+=([.8,1.5,.16][tNow()]*(met.t>0?.3:1)-u.value)*Math.min(1,dt*2);iceM.emissive.setHSL(.5+.16*Math.sin(clock*.23)+.08*Math.sin(clock*.11+2),.75,.5).multiplyScalar(u.value*(.2+.07*Math.sin(clock*.7)))} // 氷にオーロラの色がうつる
   for(const p of pillars){if(p.t>0)p.t=Math.max(0,p.t-dt*.7);p.m.emissiveIntensity=.3+p.t*1.6;p.g.rotation.z=Math.sin(p.t*30)*.02*p.t;
@@ -1106,6 +1108,9 @@ const TRADE=[['beak','ペンギンのくちばし','はな',{waka:4}],['rod','�
 const DEERG=[['antler','シカのツノ','ぼうし'],['medal','雪合戦のメダル','くび']];
 [...GOODS,...METEOR,...TRADE,...DEERG].forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
 const PRICE=Object.fromEntries([...ITEMS.map(i=>[i[0],3]),...GOODS.map(g=>[g[0],g[3]])]);
+// 商人が買い取る値段。店の品は半分、魚や流星群の飾りは決まった値段。シカのごほうびは1回しかもらえないので売れない
+const SELL={...Object.fromEntries(ITEMS.map(i=>[i[0],1])),...Object.fromEntries(GOODS.map(g=>[g[0],Math.floor(g[3]/2)])),beak:3,rod:4,pail:5,fishcap:6,hood:8,pend:10,goggle:15,...Object.fromEntries(METEOR.map(m=>[m[0],15]))};
+const RARE=k=>[...METEOR,...TRADE].some(m=>m[0]===k);
 const worn=(s,slot)=>Object.keys(s.w).find(k=>s.w[k]&&SLOT[k]===slot),filled=(s,slot)=>worn(s,slot)||(slot==='目と口'&&worn(s,'目')&&worn(s,'口')),lacks=s=>ITEMS.map(i=>i[0]).filter(k=>!filled(s,SLOT[k])); // お店の目と口がそろえば、炭はなくてもよい
 const FACE=['目','口','はな','ほっぺ','ひげ','まゆ','メガネ'],KIND=[['顔の飾り',FACE],['ぼうし・くび・耳の飾り',['ぼうし','くび','みみ']],['体と手の飾り',['ボタン','うで','みぎて','ひだりて']]];
 const canAdd=s=>Object.keys(SLOT).some(k=>D.inv[k]>0&&!filled(s,SLOT[k]));
@@ -1216,12 +1221,26 @@ function pic(k){
 /* 画面 */
 let panel=null;
 const card=(k,on,sub,btn,dis)=>`<button class="card${on?' on':''}" data-k="${k}"${dis?' disabled':''}><img src="${pic(k)}" alt=""><b>${NAME[k]}</b><small>${sub}</small><i>${btn}</i></button>`;
+function drawSell(){
+  const o=[...new Set(Object.values(SLOT))],ks=Object.keys(SLOT).filter(k=>D.inv[k]>0).sort((a,b)=>o.indexOf(SLOT[a])-o.indexOf(SLOT[b])),nut=`<img src="${pic('nut')}" alt="どんぐり">`;
+  $('pTitle').textContent=panel.trade?'商人ペンギン':'どんぐり商店';$('pAuto').hidden=true;$('pNut').hidden=false;
+  $('pBody').innerHTML=`<p id="pSay" aria-live="polite">${panel.say||'いらない飾りを、どんぐりで買い取るよ'}</p>`+(ks.length?`<div class="cards">${ks.map(k=>card(k,panel.ask===k,`${SLOT[k]}・${D.inv[k]}こあり`,!SELL[k]?'売れない':panel.ask===k?`売る？${nut}${SELL[k]}`:nut+SELL[k],!SELL[k])).join('')}</div>`:'<p>手もとに売れる飾りがない。雪だるまに付けている飾りは、はずすと売れるよ</p>');
+}
+function sell(k){                            // 最後の1つと、めずらしい飾りは、もう一度押して売る
+  if(!SELL[k]||!(D.inv[k]>0))return;const n=performance.now();
+  if((D.inv[k]===1||RARE(k))&&panel.ask!==k){panel.ask=k;panel.askT=n;panel.say=`「${NAME[k]}」${D.inv[k]===1?'は最後の1つ':'はめずらしい飾り'}だよ。売るなら、もう一度押してね`;ping(520);draw();return}
+  if(panel.ask===k&&n-panel.askT<350)return;                                  // 続けて押してしまったぶんは数えない
+  panel.ask=null;D.inv[k]--;D.nut=(D.nut||0)+SELL[k];ping(988);panel.say=`「${NAME[k]}」をどんぐり${SELL[k]}こで売ったよ。ありがとう！`;draw();save();
+}
+const tab=v=>{if(!panel||!panel.shop||!!panel.sell===v)return;panel.sell=v;panel.ask=null;panel.say='';draw();$('pBody').scrollTop=0};
 function draw(){
+  $('pTab').hidden=!panel.shop;$('pBody').classList.toggle('sell',!!panel.sell);$('tBuy').setAttribute('aria-pressed',!panel.sell);$('tSell').setAttribute('aria-pressed',!!panel.sell);
+  if(panel.sell){const y=$('pBody').scrollTop;drawSell();$('pNut').innerHTML=`<img src="${pic('nut')}" alt="どんぐり">${D.nut||0}`;$('pBody').scrollTop=y;return}
   if(panel.trade){const y=$('pBody').scrollTop;drawTrade();$('pNut').innerHTML=`<img src="${pic('nut')}" alt="どんぐり">${D.nut||0}`;$('pBody').scrollTop=y;return}
   const y=$('pBody').scrollTop;$('pNut').innerHTML=`<img src="${pic('nut')}" alt="どんぐり">${D.nut||0}`;
   if(panel.shop){$('pTitle').textContent='どんぐり商店';$('pAuto').hidden=true;$('pNut').hidden=false;
     const c=k=>card(k,false,SLOT[k]+(D.inv[k]?`・${D.inv[k]}こあり`:''),`<img src="${pic('nut')}" alt="どんぐり">${PRICE[k]}`,(D.nut||0)<PRICE[k]);
-    $('pBody').innerHTML=`<p id="pSay">${panel.say}</p>${KIND.map(([t,l])=>`<h3>${t}</h3><div class="cards">${GOODS.filter(g=>l.includes(g[2])).sort((a,b)=>l.indexOf(a[2])-l.indexOf(b[2])).map(g=>c(g[0])).join('')}</div>`).join('')}<h3>いつもの飾り</h3><div class="cards">${ITEMS.map(i=>c(i[0])).join('')}</div>`}
+    $('pBody').innerHTML=`<p id="pSay">${panel.say||'どんぐりと飾りをこうかんするよ'}</p>${KIND.map(([t,l])=>`<h3>${t}</h3><div class="cards">${GOODS.filter(g=>l.includes(g[2])).sort((a,b)=>l.indexOf(a[2])-l.indexOf(b[2])).map(g=>c(g[0])).join('')}</div>`).join('')}<h3>いつもの飾り</h3><div class="cards">${ITEMS.map(i=>c(i[0])).join('')}</div>`}
   else{const s=panel.man,ks=Object.keys(SLOT).filter(k=>s.w[k]||D.inv[k]>0),o=[...new Set(Object.values(SLOT))];ks.sort((a,b)=>o.indexOf(SLOT[a])-o.indexOf(SLOT[b]));
     $('pTitle').textContent='きせかえ';$('pNut').hidden=true;$('pAuto').hidden=false;$('pAuto').disabled=!lacks(s).some(k=>D.inv[k]>0);
     const l=lacks(s);$('pBody').innerHTML=`<p id="pSay">${panel.say||(l.length?'まだない場所：'+l.map(k=>SLOT[k]).join('・'):'できあがり！ 好きな飾りに替えられる')}</p>`+(ks.length?`<div class="cards">${ks.map(k=>card(k,s.w[k],SLOT[k]+(D.inv[k]?`・のこり ${D.inv[k]}`:''),s.w[k]?'はずす':'つける')).join('')}</div>`:'<p>まだ飾りがない。雪の中からさがすか、森のお店でどんぐりと交換しよう</p>')}
@@ -1242,8 +1261,8 @@ function focusCam(){                         // 店や雪だるまを、画面�
   const g=ground(x,z),t=Math.tan(cam.fov*Math.PI/360),W1=panel.shop?3.6:H1*1.05,d=Math.max(H1/2/(t*fh/h),W1/2/(t*w/h*fw/w))*1.12+(panel.shop?.6:panel.man.b[0].r*.6);
   eye.set(x+Math.sin(a)*d,g+H1*.62,z+Math.cos(a)*d);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.7);tgt.set(x,g+H1*.5,z);cam.setViewOffset(w,h,side?q.width/2:0,side?0:q.height/2,w,h);
 }
-$('pBody').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!panel||b.disabled)return;const k=b.dataset.k;panel.trade?trade(+k):panel.shop?buy(k):(panel.say='',wearIt(panel.man,k));$('pBody').querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})});
-$('pClose').addEventListener('click',closePanel);$('pAuto').addEventListener('click',()=>panel&&auto());$('panel').addEventListener('click',e=>{if(e.target===$('panel'))closePanel()});
+$('pBody').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!panel||b.disabled)return;const k=b.dataset.k;panel.sell?sell(k):panel.trade?trade(+k):panel.shop?buy(k):(panel.say='',wearIt(panel.man,k));$('pBody').querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})});
+$('pClose').addEventListener('click',closePanel);$('tBuy').addEventListener('click',()=>tab(false));$('tSell').addEventListener('click',()=>tab(true));$('pAuto').addEventListener('click',()=>panel&&auto());$('panel').addEventListener('click',e=>{if(e.target===$('panel'))closePanel()});
 addEventListener('keydown',e=>{if(e.code==='Escape'&&panel)closePanel()});
 /* ---------- 湖の釣りと、商人ペンギン ---------- */
 // [キー, 名前, 出やすさ, 小さい, 大きい, あわせる時間, 引く回数]
@@ -1315,7 +1334,7 @@ function merCome(){
   if(!MER.g)buildMer();[MER.x,MER.z]=s;MER.ry=Math.atan2(0-MER.x,6-MER.z);MER.g.position.set(MER.x,ground(MER.x,MER.z)+.12,MER.z);MER.g.rotation.y=MER.ry;MER.g.visible=true;MER.t=120;MER.pop=0;carve(MER.x,MER.z,1.7,.12);
   MER.so={x:MER.x+Math.sin(MER.ry)*.45,z:MER.z+Math.cos(MER.ry)*.45,r:1.15};ST[4].solids.push(MER.so);D.merN=(D.merN||0)+1;puff(MER.x,ground(MER.x,MER.z)+.8,MER.z,30,2.2,.8);[1047,1319,1568].forEach((f,i)=>setTimeout(()=>bell(f,.09),i*150));say('商人ペンギンがやってきた！ 魚を飾りとこうかんしてくれる');sayT=5;save();
 }
-function merGo(q){if(MER.t<=0)return;MER.t=0;MER.next=130+Math.random()*150;MER.g.visible=false;const l=ST[4].solids,i=l.indexOf(MER.so);if(i>=0)l.splice(i,1);if(!q){puff(MER.x,ground(MER.x,MER.z)+.8,MER.z,26,2,.8);say('商人ペンギンは帰っていった')}}
+function merGo(q){if(MER.t<=0)return;MER.t=0;MER.next=90+Math.random()*100;MER.g.visible=false;const l=ST[4].solids,i=l.indexOf(MER.so);if(i>=0)l.splice(i,1);if(!q){puff(MER.x,ground(MER.x,MER.z)+.8,MER.z,26,2,.8);say('商人ペンギンは帰っていった')}}
 function runMer(dt){
   if(MER.t<=0){if((MER.next-=dt)<0)merCome();return}
   const d=Math.hypot(P.x-MER.x,P.z-MER.z);const o=MER.t;MER.t-=dt;if(o>20&&MER.t<=20)say('商人ペンギンが、もうすぐ帰りそう');if(MER.t<=0){MER.t=1;merGo();return}   // 近くにいても、時間がきたら帰る
@@ -1327,7 +1346,7 @@ const can=d=>Object.keys(d.c).every(k=>(D.fish[k]||0)>=d.c[k]);
 function drawTrade(){
   $('pTitle').textContent='商人ペンギン';$('pAuto').hidden=true;$('pNut').hidden=false;const im=k=>`<img src="${pic(k)}" alt="${NAME[k]}">`,cost=d=>Object.keys(d.c).map(k=>`<span class="fc">${im(k)}${d.c[k]}</span>`).join('');
   const c=(d,i)=>`<button class="card" data-k="${i}"${can(d)?'':' disabled'}><img src="${pic(d.k)}" alt=""><b>${d.k==='nut'?`どんぐり${d.n}こ`:NAME[d.k]}</b><small>${d.k==='nut'?'もちもの':SLOT[d.k]+(D.inv[d.k]?`・${D.inv[d.k]}こあり`:'')}</small><i>${cost(d)}</i></button>`;
-  $('pBody').innerHTML=`<p id="pSay">${panel.say}</p><h3>もっている魚</h3><ul class="fishes">${FISH.map(f=>`<li class="${D.fish[f[0]]?'':'no'}">${D.fgot[f[0]]||D.fish[f[0]]?im(f[0])+f[1]:'？？？'}<b>${D.fish[f[0]]||0}</b></li>`).join('')}</ul><h3>こうかんできるもの</h3><div class="cards">${DEAL.map(c).join('')}</div>`;
+  $('pBody').innerHTML=`<p id="pSay">${panel.say||'魚と飾りをこうかんするよ'}</p><h3>もっている魚</h3><ul class="fishes">${FISH.map(f=>`<li class="${D.fish[f[0]]?'':'no'}">${D.fgot[f[0]]||D.fish[f[0]]?im(f[0])+f[1]:'？？？'}<b>${D.fish[f[0]]||0}</b></li>`).join('')}</ul><h3>こうかんできるもの</h3><div class="cards">${DEAL.map(c).join('')}</div>`;
 }
 function trade(i){const d=DEAL[i];if(!d||!can(d))return;for(const k in d.c)D.fish[k]-=d.c[k];if(d.k==='nut'){D.nut=(D.nut||0)+d.n;D.nutAll=(D.nutAll||0)+d.n;if(D.nutAll>=10)done('nut10')}else D.inv[d.k]=(D.inv[d.k]||0)+1;bell(1568,.08);panel.say=`${d.k==='nut'?`どんぐり${d.n}こ`:`「${NAME[d.k]}」`}とこうかんしたよ。また来てね！`;done('trade');list();draw();save()}
 const fishList=()=>{const e=$('fi');if(!e)return;const on=!!D.open;$('fiH').hidden=e.hidden=!on;if(on){$('fiH').textContent=`つった魚 ${Object.keys(D.fgot).length} / ${FISH.length}`;e.innerHTML=FISH.map(f=>`<li class="${D.fgot[f[0]]?'ok':''}">${D.fgot[f[0]]||D.fbest[f[0]]?`${f[1]} ${D.fish[f[0]]||0}ひき（最大 ${D.fbest[f[0]]||0}cm）`:'？？？'}</li>`).join('')}};
@@ -1715,7 +1734,7 @@ function start(d){
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
