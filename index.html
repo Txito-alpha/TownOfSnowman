@@ -829,11 +829,11 @@ function man(){let r=null,bd=1.1;for(const s of stacks){if(s.b.length<2||s.b.som
 /* ---------- お店・着せかえ ---------- */
 // 飾りの付く場所。同じ場所には1つだけ付く
 const SLOT={coal:'目と口',carrot:'はな',twig:'うで',pine:'ボタン',scarf:'くび',bucket:'ぼうし'};
-const GOODS=[['knit','毛糸の帽子','ぼうし',5],['straw','麦わら帽子','ぼうし',6],['santa','サンタの帽子','ぼうし',8],['silk','シルクハット','ぼうし',10],['crown','王かん','ぼうし',20],
- ['stripe','しましまマフラー','くび',5],['bow','ちょうネクタイ','くび',6],['wreath','ヒイラギのリース','くび',8],['glass','まるメガネ','メガネ',8],['muff','ふわふわ耳あて','みみ',8],
- ['berry','赤い実','はな',3],['gem','ガラスのボタン','ボタン',6],['mitt','てぶくろの腕','うで',7],['broom','ほうき','みぎて',6],['lantern','ランタン','ひだりて',12]];
+const GOODS=[['knit','毛糸の帽子','ぼうし',8],['straw','麦わら帽子','ぼうし',10],['santa','サンタの帽子','ぼうし',14],['silk','シルクハット','ぼうし',18],['crown','王かん','ぼうし',40],
+ ['stripe','しましまマフラー','くび',8],['bow','ちょうネクタイ','くび',10],['wreath','ヒイラギのリース','くび',14],['glass','まるメガネ','メガネ',14],['muff','ふわふわ耳あて','みみ',14],
+ ['berry','赤い実','はな',5],['gem','ガラスのボタン','ボタン',10],['mitt','てぶくろの腕','うで',12],['broom','ほうき','みぎて',10],['lantern','ランタン','ひだりて',22]];
 GOODS.forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
-const PRICE=Object.fromEntries([...ITEMS.map(i=>[i[0],2]),...GOODS.map(g=>[g[0],g[3]])]);
+const PRICE=Object.fromEntries([...ITEMS.map(i=>[i[0],3]),...GOODS.map(g=>[g[0],g[3]])]);
 const worn=(s,slot)=>Object.keys(s.w).find(k=>s.w[k]&&SLOT[k]===slot),lacks=s=>ITEMS.map(i=>i[0]).filter(k=>!worn(s,SLOT[k]));
 const canAdd=s=>Object.keys(SLOT).some(k=>D.inv[k]>0&&!worn(s,SLOT[k]));
 const cBall=(p,m,x,y,z,a,b=a,c=a)=>{const o=add(p,gBit,m,x,y,z);o.scale.set(a,b,c);return o},gBit=new T.SphereGeometry(1,16,12),cyl=(a,b,h,n=20)=>new T.CylinderGeometry(a,b,h,n),ring=(r,t,n=28,arc=6.2832)=>new T.TorusGeometry(r,t,10,n,arc);
@@ -868,8 +868,8 @@ function scatterNut(){                       // 木のそばに多めに、見�
     if(Math.hypot(x,z)>24||Math.hypot(x-P.x,z-P.z)<3.5||solids.some(s=>!s.cow&&gap(s,x,z)<.75)||balls.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+.6)||items.some(i=>Math.hypot(i.x-x,i.z-z)<1.6)||(stage===1&&Math.abs(z-TRACK)<1.7))continue;
     return drop('nut',x,z)}
 }
-const nuts=()=>{for(let n=items.filter(i=>i.k==='nut').length;n<9;n++)scatterNut()};
-function nutFall(t){if(Math.hypot(t.x,t.z)>24||Math.random()>.55)return;for(let n=1+(Math.random()<.4);n--;){const a=Math.atan2(P.x-t.x,P.z-t.z)+(Math.random()-.5)*2;drop('nut',t.x+Math.sin(a)*1.7*t.s,t.z+Math.cos(a)*1.7*t.s,2.4*t.s)}}
+let nutOf=null;const nuts=()=>{const n=items.filter(i=>i.k==='nut').length,to=nutOf===items?Math.min(6,n+2):6;nutOf=items;for(let i=n;i<to;i++)scatterNut()}; // ステージに入ったとき6こ、そのあとは14秒ごとに2こまで増える
+function nutFall(t){if(Math.hypot(t.x,t.z)>24||Math.random()>.4)return;for(let n=1+(Math.random()<.4);n--;){const a=Math.atan2(P.x-t.x,P.z-t.z)+(Math.random()-.5)*2;drop('nut',t.x+Math.sin(a)*1.7*t.s,t.z+Math.cos(a)*1.7*t.s,2.4*t.s)}}
 function takeNut(i){items.splice(items.indexOf(i),1);S.remove(i.g,i.gl);D.nut=(D.nut||0)+1;D.nutAll=(D.nutAll||0)+1;ping(740);puff(i.x,ground(i.x,i.z)+.4,i.z,5,.8);say(`どんぐりをひろった（${D.nut}こ）`);if(D.nutAll>=10)done('nut10');bag();save()}
 /* 店 */
 const shopAt=()=>{if(stage!==0||held)return false;const x=P.x-SHOP.x,z=P.z-SHOP.z;return Math.hypot(x,z)<3.2&&x*Math.sin(SHOP.ry)+z*Math.cos(SHOP.ry)>.4};
