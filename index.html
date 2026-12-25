@@ -132,8 +132,6 @@ body.paneled :is(#hud,#left,#top,#size,#act,#how,#say){visibility:hidden}
         <div id="stages" role="group" aria-label="ステージ"><button id="st0" aria-pressed="true">森</button><button id="st1" aria-pressed="false">街</button><button id="st2" aria-pressed="false">牧場</button><button id="st3" aria-pressed="false">お宝</button><button id="st4" aria-pressed="false"></button></div>
         <h3>せってい</h3>
         <dl>
-          <dt>雪</dt><dd><button id="bSnow">ぼたん雪</button></dd>
-          <dt>時間</dt><dd><button id="bTime">夕暮れ</button></dd>
           <dt>音</dt><dd><button id="bSound" aria-pressed="true">音あり</button></dd>
           <dt>画質</dt><dd><button id="bQual">自動</button></dd>
           <dt id="dtVib">振動</dt><dd id="ddVib"><button id="bVib">あり</button></dd>
@@ -653,7 +651,7 @@ function ringPillar(p){
 }
 function leaveLake(){for(const s of fallen)S.remove(s.g);fallen.length=0;starT=5;P.sx=P.sz=0;pillars.forEach(p=>p.hit=false)}
 function runLake(dt){
-  aur2.material.uniforms.t.value=clock;{const u=aur2.material.uniforms.a;u.value+=([.8,1.5,.16][ti]-u.value)*Math.min(1,dt*2);iceM.emissive.setHSL(.5+.16*Math.sin(clock*.23)+.08*Math.sin(clock*.11+2),.75,.5).multiplyScalar(u.value*(.2+.07*Math.sin(clock*.7)))} // 氷にオーロラの色がうつる
+  aur2.material.uniforms.t.value=clock;{const u=aur2.material.uniforms.a;u.value+=([.8,1.5,.16][tNow()]-u.value)*Math.min(1,dt*2);iceM.emissive.setHSL(.5+.16*Math.sin(clock*.23)+.08*Math.sin(clock*.11+2),.75,.5).multiplyScalar(u.value*(.2+.07*Math.sin(clock*.7)))} // 氷にオーロラの色がうつる
   for(const p of pillars){if(p.t>0)p.t=Math.max(0,p.t-dt*.7);p.m.emissiveIntensity=.3+p.t*1.6;p.g.rotation.z=Math.sin(p.t*30)*.02*p.t;
     for(const s of shots)if(s.y>-5&&s.y<p.y+p.h+.2&&Math.hypot(s.x-p.x,s.z-p.z)<.75){ringPillar(p);s.y=-9}}
   if((starT-=dt)<0){starT=16+Math.random()*8;if(fallen.length<5)starFall()}
@@ -1142,9 +1140,19 @@ let lv=1;function quality(n){lv=n;const s=sun.shadow;if(s.mapSize.x!==QL[n][2]){
 const lampSet=()=>lamps.forEach((l,i)=>l.visible=i<QL[lv][3]);
 let acc=0,cnt=0,settleT=3;function pace(ms){             // 1.5秒ごとの平均で判断
   if(OPT.q||ms>250)return;if(settleT>0){settleT-=ms/1000;return}acc+=ms;cnt++;if(acc<1500)return;const a=acc/cnt;acc=cnt=0;if(a>23&&lv<QL.length-1){quality(lv+1);settleT=2}}
-function setTime(){const t=TM[ti];skyU.a.value.set(t[1]);skyU.b.value.set(t[2]);S.fog.color.set(t[2]);sun.color.set(t[3]);sun.intensity=t[4];hemi.color.set(t[6]);hemi.groundColor.set(t[7]);hemi.intensity=t[8];
-  lamps.forEach(l=>l.intensity=l.userData.i*t[9]);lampSet();$('bTime').textContent=t[0]}
-function setSnow(){flakes.geometry.setDrawRange(0,W[wi][1]*QL[lv][1]|0);$('bSnow').textContent=W[wi][0]}
+// 時間と天気は、遊んでいるあいだに自然に移り変わる（昼→夕暮れ→夜→昼）。湖はいつも夜
+const SKYLEN=[150,210,240],NEXT=[1,2,0],WXP=[.35,.36,.09,.2],tNow=()=>stage===4?1:ti,sunD=new T.Vector3(),cMix=new T.Color();
+let skyT=150,fadeA=0,fadeK=1,wxT=100,flN=W[1][1],lampK=1;
+function setTime(){const b=TM[tNow()],a=stage===4||fadeK>=1?b:TM[fadeA],k=fadeK*fadeK*(3-2*fadeK),c=(o,i)=>o.set(a[i]).lerp(cMix.set(b[i]),k),n=i=>lerp(a[i],b[i],k);
+  c(skyU.a.value,1);c(skyU.b.value,2);c(S.fog.color,2);c(sun.color,3);sun.intensity=n(4);c(hemi.color,6);c(hemi.groundColor,7);hemi.intensity=n(8);lampK=n(9);sunD.set(...a[5].map((v,i)=>lerp(v,b[5][i],k)));
+  lamps.forEach(l=>l.intensity=l.userData.i*lampK);lampSet();}
+function setSnow(){flakes.geometry.setDrawRange(0,Math.round(flN)*QL[lv][1]|0)}
+function runSky(dt){
+  if((skyT-=dt)<0){fadeA=ti;ti=NEXT[ti];fadeK=0;skyT=SKYLEN[ti]}
+  if(fadeK<1){fadeK=Math.min(1,fadeK+dt/30);if(stage!==4)setTime()}   // 30秒かけて変わる
+  if((wxT-=dt)<0){const o=wi;while(wi===o){let q=Math.random();wi=WXP.findIndex(p=>(q-=p)<0);if(wi<0)wi=0}wxT=wi===2?35+Math.random()*25:80+Math.random()*90}
+  const n=W[wi][1];if(Math.abs(flN-n)>1){flN+=clamp(n-flN,-dt*900,dt*900);setSnow()}
+}
 
 /* ---------- 操作 ---------- */
 const key={},joy={id:null,x:0,y:0,ox:0,oy:0};let yaw=P.h+.55,pitch=.42,zoom=6.2,drag=null,moved=false,orbT=0;
@@ -1212,7 +1220,6 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.de
 const on=(i,f)=>$(i).addEventListener('click',e=>{f();if(e.detail)cv.focus({preventScroll:true})});
 const tap=(i,f)=>{const b=$(i);b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled)return;b.classList.add('hit');f()});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{b.classList.remove('hit');wake()});b.addEventListener('click',e=>{if(!e.detail)f()})};
 tap('bAct',act);tap('bDive',dive);tap('bThrow',()=>toss());tap('clue',()=>clue(1));
-on('bSnow',()=>{wi=(wi+1)%W.length;setSnow();save()});on('bTime',()=>{ti=(ti+1)%TM.length;setTime();save()});
 on('bSound',()=>{OPT.mute=mute=!mute;optSave();soundL()});
 const soundL=()=>{$('bSound').textContent=mute?'なし':'あり';$('bSound').setAttribute('aria-pressed',!mute);if(mute)AC?.suspend?.();else wake()};
 let paused=false;const menu=o=>{$('goals').hidden=!o;$('bGoals').setAttribute('aria-expanded',o);paused=o;letGo();if(o){$('goals').scrollTop=0;save()}treLabel()};
@@ -1252,7 +1259,6 @@ function enter(n){                          // ステージに入る（置いて
   if(n===1&&!tram){outer();buildTown()}
   if(n===3&&!peds.length){outer();buildGal()}
   leaveLake();if(n===4&&!pens.length){outer();buildLake()}
-  if(n===4&&!D.lake){D.lake=1;ti=1} // はじめて来たときは夜。オーロラがいちばんきれい
   if(n===2&&!cows.length){outer();buildFarm()}
   fU.dome.value=n===3?1:0;relief();baseT.needsUpdate=true;if(t.depth)depth.set(t.depth);else fresh();bare.value.fromArray(BARE[n]);
   items.forEach(i=>S.remove(i.g,i.gl));items=[];spawnT=0;clueI=null;if(trophy){S.remove(trophy.g,trophy.gl);trophy=null}P.dive=0;hearts.forEach(h=>S.remove(h.s));hearts.length=0;shots.forEach(s=>S.remove(s.m));shots.length=0;
@@ -1316,7 +1322,7 @@ function step(dt){
     }
     b.shown+=(b.r-b.shown)*Math.min(1,dt*12);b.m.scale.setScalar(b.shown);b.m.position.set(b.x,b.y,b.z);
   }
-  pickups(dt);if(stage===0)runShop();if(stage===1)runTram(dt);if(stage===2)runFarm(dt);if(stage===3)runGal(dt);if(stage===4)runLake(dt);news(dt);
+  pickups(dt);if(stage===0)runShop();if(stage===1)runTram(dt);if(stage===2)runFarm(dt);if(stage===3)runGal(dt);if(stage===4)runLake(dt);news(dt);runSky(dt);
   // 投げた雪玉
   for(let i=shots.length;i--;){const s=shots[i];s.vy-=11*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.m.position.set(s.x,s.y,s.z);let end=false;
     const g=ground(s.x,s.z);if(s.y<g+snowAt(s.x,s.z)){end=true;pile(s.x,s.z,.32,.12)}
@@ -1335,7 +1341,7 @@ function step(dt){
   for(const t of trees){if(t.amt<1)t.amt=Math.min(1,t.amt+W[wi][2]*dt*2.5);const q=.72+.28*Math.sqrt(t.amt);t.snow.scale.set(q,1-.04*(1-t.amt),q);if(t.sh>0){t.sh-=dt*1.4;t.g.rotation.z=Math.sin(t.sh*28)*.04*Math.max(0,t.sh)}}
   for(let i=0;i<PN;i++)if(pl[i]>0){pl[i]-=dt;const k=i*3;pv[k+1]-=6*dt;pp[k]+=pv[k]*dt;pp[k+1]+=pv[k+1]*dt;pp[k+2]+=pv[k+2]*dt;if(pl[i]<=0||pp[k+1]<ground(pp[k],pp[k+2])+.2){pl[i]=0;pp[k+1]=-99}}
   pG.attributes.position.needsUpdate=true;
-  wind.lerp(wT.fromArray(W[wi][3]),Math.min(1,dt*1.2));fU.off.value.addScaledVector(wind,dt);fU.big.value=W[wi][4];
+  wind.lerp(wT.fromArray(W[wi][3]),Math.min(1,dt*1.2));fU.off.value.addScaledVector(wind,dt);fU.big.value+=(W[wi][4]-fU.big.value)*Math.min(1,dt*.6);
   S.fog.far+=(W[wi][5]-S.fog.far)*Math.min(1,dt*1.2);S.fog.near=S.fog.far*.2;
   // キツネの姿勢
   const fy=ground(P.x,P.z)+snowAt(P.x,P.z)*.35;fox.position.set(P.x,lerp(fox.position.y,fy,Math.min(1,dt*14)),P.z);fox.rotation.y=P.h;
@@ -1372,7 +1378,7 @@ function frame(dt){
   if(panel)focusCam();
   const k=first?1:1-Math.exp(-dt*(cut<1?14:7));first=false;cam.position.lerp(eye,k);look.lerp(tgt,k);cam.lookAt(look);
   sky.position.copy(cam.position);fU.eye.value.copy(cam.position);
-  const s=TM[ti][5],q=.5,sx=Math.round(P.x/q)*q,sz=Math.round(P.z/q)*q;sun.target.position.set(sx,1,sz);sun.position.set(sx+s[0]*1.4,1+s[1]*1.4,sz+s[2]*1.4);
+  const s=sunD.toArray(),q=.5,sx=Math.round(P.x/q)*q,sz=Math.round(P.z/q)*q;sun.target.position.set(sx,1,sz);sun.position.set(sx+s[0]*1.4,1+s[1]*1.4,sz+s[2]*1.4);
   R.render(S,cam);
 }
 let vw=0,vh=0;function size(){const w=innerWidth,h=innerHeight;if(!w||!h||(w===vw&&h===vh))return;vw=w;vh=h;R.setPixelRatio(Math.min(devicePixelRatio||1,QL[lv][0]));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?66:50;cam.updateProjectionMatrix();fU.px.value=R.domElement.height*1.05}
@@ -1385,7 +1391,7 @@ function start(d){
   try{if(d?.D){Object.assign(D,d.D);wi=d.snow%W.length||0;ti=d.time%TM.length||0;world[0]={balls:d.balls||[],st:d.st||[]};world[1]=d.town||null;world[2]=d.farm||null;world[3]=d.den||null;world[4]=d.lake||null;n=ST[d.stage]&&(d.stage!==4||D.open)?d.stage:0}}catch(e){}
   if(D.open)D.open=2;unlock();
   enter(n);if(!d?.D)held=ball(P.x+fx()*.7,P.z+fz()*.7,.2);
-  setTime();setSnow();list();size();
+  flN=W[wi][1];skyT=SKYLEN[ti]*.7;setTime();setSnow();list();size();
   quality([1,0,3][OPT.q]);soundL();qualL();vibL();
   window.claude?.hot?.snapshot?.(pack);const seen=!!d?.D;
   document.body.classList.add('title');$('bStart').textContent=seen?'つづける':'はじめる';
@@ -1396,7 +1402,7 @@ function start(d){
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},mode(w,t){wi=w;ti=t;setSnow();setTime()}};
+window.game={GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
