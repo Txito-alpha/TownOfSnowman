@@ -183,6 +183,8 @@ const pile=(x,z,rad,h)=>each(x,z,rad,(k,q)=>{depth[k]=Math.min(.75,depth[k]+h*(1
 /* ---------- シーン ---------- */
 const OPT={q:0,mute:false,vib:true};try{Object.assign(OPT,JSON.parse(localStorage.getItem('yukidama-app-opt')||'{}'))}catch(e){}
 const optSave=()=>{try{localStorage.setItem('yukidama-app-opt',JSON.stringify(OPT))}catch(e){}},APP=window.webkit?.messageHandlers?.haptic,buzz=ms=>{if(OPT.vib)try{APP?APP.postMessage([].concat(ms).pop()):navigator.vibrate?.(ms)}catch(e){}}; // APP：iPhoneアプリの中で動いているとき
+const trouble=m=>{const e=$('tRec');if(e&&!e.dataset.e){e.dataset.e=1;e.textContent='うまく表示できませんでした。この文を開発者に伝えてください\n'+String(m).slice(0,160)}};
+addEventListener('error',e=>trouble(e.message));R.debug.onShaderError=(gl,p,v,f)=>{const m=gl.getProgramInfoLog(p)||gl.getShaderInfoLog(v)||gl.getShaderInfoLog(f)||'shader';console.error(m);trouble(m)};
 R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
 const S=new T.Scene(), cam=new T.PerspectiveCamera(52,1,.1,220);
 S.fog=new T.Fog(0xffffff,20,90);
@@ -213,7 +215,7 @@ const bare={value:new T.Vector3(.36,.335,.225)},BARE=[[.36,.335,.225],[.13,.14,.
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       uniform highp sampler2D bT,dT;varying float vD;varying vec2 vW;
       float hh(ivec2 q){q=clamp(q,ivec2(0),ivec2(${N-1}));return texelFetch(bT,q,0).r+texelFetch(dT,q,0).r;}`)
-    .replace('#include <beginnormal_vertex>',`ivec2 q=ivec2(gl_VertexID%${N},gl_VertexID/${N});
+    .replace('#include <beginnormal_vertex>',`ivec2 q=ivec2(floor((position.xz+${H.toFixed(1)})/${C.toFixed(4)}+.5));
       vec3 objectNormal=normalize(vec3(hh(q-ivec2(1,0))-hh(q+ivec2(1,0)),${(2*C).toFixed(4)},hh(q-ivec2(0,1))-hh(q+ivec2(0,1))));`)
     .replace('#include <begin_vertex>','vD=texelFetch(dT,q,0).r;vW=position.xz;vec3 transformed=vec3(position.x,texelFetch(bT,q,0).r+vD,position.z);');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
