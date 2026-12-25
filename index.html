@@ -658,7 +658,7 @@ function meteor(){
 }
 function runMeteor(dt){
   bowM.emissive.setHSL(clock*.22%1,.85,.55);
-  if(met.t<=0){D.metT=(D.metT||0)+dt;if((met.chk-=dt)<0){met.chk=40;if(Math.random()<.1||D.metT>(D.metN?720:300))meteor()}}
+  if(met.t<=0){D.metT=(D.metT||0)+dt;if((met.chk-=dt)<0){met.chk=40;if(Math.random()<.03||D.metT>(D.metN?1800:600))meteor()}}
   else{met.t-=dt;if((met.next-=dt)<0&&met.t>1.2){met.next=.05+Math.random()*(Math.sin(met.t*.5)>.2?.07:.2);const s=streaks.find(s=>s.t<=0);if(s){const a=yaw+(Math.random()-.5)*(Math.random()<.8?(cam.aspect<1?1:1.9):6.2);s.x=Math.sin(a)*112-22;s.z=Math.cos(a)*112;s.y=36+Math.random()*52;s.t=s.l=1+Math.random()*.8;s.s=.6+Math.random()*.9;if(Math.random()<.07)bell(1400+Math.random()*900,.012)}}
     if(starT>5)starT=3+Math.random()*2.5;
     if(met.left&&met.t<75-met.n){if(starFall(true)){met.left--;met.n+=20}}                       // にじ色の星は、ひと晩に3つ
@@ -1256,7 +1256,7 @@ function merCome(){
 function merGo(q){if(MER.t<=0)return;MER.t=0;MER.next=130+Math.random()*150;MER.g.visible=false;const l=ST[4].solids,i=l.indexOf(MER.so);if(i>=0)l.splice(i,1);if(!q){puff(MER.x,ground(MER.x,MER.z)+.8,MER.z,26,2,.8);say('商人ペンギンは帰っていった')}}
 function runMer(dt){
   if(MER.t<=0){if((MER.next-=dt)<0)merCome();return}
-  const d=Math.hypot(P.x-MER.x,P.z-MER.z);if(d>5||MER.t>8)MER.t-=dt;if(MER.t<=0){MER.t=1;merGo();return}   // 近くにいるあいだは帰らない
+  const d=Math.hypot(P.x-MER.x,P.z-MER.z);const o=MER.t;MER.t-=dt;if(o>20&&MER.t<=20)say('商人ペンギンが、もうすぐ帰りそう');if(MER.t<=0){MER.t=1;merGo();return}   // 近くにいても、時間がきたら帰る
   MER.pop=Math.min(1,MER.pop+dt*3);MER.g.scale.setScalar(Math.max(.01,MER.pop*(1+Math.sin(MER.pop*Math.PI)*.25)));const w=wrap(Math.atan2(P.x-MER.x,P.z-MER.z)-MER.ry);MER.pen.rotation.y+=(clamp(w,-.9,.9)-MER.pen.rotation.y)*Math.min(1,dt*4);MER.pen.position.y=.18+Math.abs(Math.sin(clock*2.4))*.05;
   MER.arm[1].rotation.z=d<8?2.3+Math.sin(clock*8)*.35:.25;MER.arm[0].rotation.z=-.25-Math.sin(clock*2.4)*.06;
 }
