@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ゆきだま日和 スマホ版</title>
-<meta name="claude:search" content="キツネが雪玉を転がして雪だるまを作り、においをたどって隠れた飾りと宝ものを探す3Dゲームのスマホ版。森、街、牧場、お宝のかまくらの4か所を、左の親指で歩き、右の丸いボタンで雪玉や「さがす」を操作する。縦持ちと横持ちの両方に対応し、重いときは画質を自動で下げる。A mobile, touch-first 3D snowball rolling and snowman building game, katamari-like.">
+<meta name="claude:search" content="キツネが雪玉を転がして雪だるまを作り、においをたどって隠れた飾りと宝ものを探し、拾ったどんぐりを森のお店で飾りと交換する3Dゲームのスマホ版。森、街、牧場、お宝のかまくらの4か所を、左の親指で歩き、右の丸いボタンで雪玉や「さがす」を操作する。縦持ちと横持ちの両方に対応し、重いときは画質を自動で下げる。A mobile, touch-first 3D snowball rolling and snowman building game, katamari-like.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b78b8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,9 +83,27 @@ body.title #hud,body.title #act,body.title #how,body.title #say{visibility:hidde
   #title{padding-block:calc(var(--t) + 4vh) calc(var(--b) + 5vh)}#title h1{font-size:24vh}#title h1 br{display:none}#bStart{min-height:60px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:420px){#bag{padding:4px 2px}#bag li{padding:2px 3px;gap:2px;font-size:14px}#bag svg{width:21px;height:21px}}
 </style>
 </head>
 <body>
+<style>
+body.paneled :is(#hud,#left,#top,#size,#act,#how,#say){visibility:hidden}
+#panel{position:fixed;inset:0;z-index:4;touch-action:none}#panel[hidden],#panel [hidden]{display:none}
+#sheetP{position:absolute;left:0;right:0;bottom:0;height:54%;background:var(--snow);color:var(--ink);border-radius:22px 22px 0 0;display:flex;flex-direction:column;outline:none;box-shadow:0 -4px 24px #17304d40}
+#sheetP header{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}#sheetP h2{font-size:21px;font-weight:900;margin:0 auto 0 0;line-height:1.2}#sheetP h3{font-size:16px;font-weight:900;margin:14px 0 8px}
+#pNut{display:flex;align-items:center;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}#pNut img{width:36px;height:36px}
+#sheetP header button{background:var(--soft)}#sheetP #pClose{background:var(--red);color:#fff}
+#pBody{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom));flex:1;min-height:0;touch-action:pan-y;-webkit-overflow-scrolling:touch}#pBody *{touch-action:pan-y}#pBody p{margin:2px 0 10px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+#sheetP .card{display:flex;flex-direction:column;align-items:center;background:#e9f1f9;padding:6px 6px 8px;line-height:1.25;text-align:center}
+.card img{width:68px;height:68px}.card b{font-size:14px;font-weight:700}.card small{font-size:13px;opacity:.8;margin-bottom:5px}
+.card i{font-style:normal;font-size:16px;margin-top:auto;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;border-radius:12px;padding:2px 14px;min-height:30px}.card i img{width:25px;height:25px;margin-left:-6px}
+#sheetP .card.on{background:#ffe08a}.card.on i{background:#fff;color:var(--ink)}#sheetP .card[disabled]{opacity:.6}
+@media(orientation:landscape){#sheetP{left:auto;top:0;height:auto;width:min(48%,470px);border-radius:22px 0 0 22px;padding-right:env(safe-area-inset-right)}}
+</style>
+<section id="panel" hidden><div id="sheetP" tabindex="-1" role="dialog" aria-labelledby="pTitle"><header><h2 id="pTitle"></h2><span id="pNut"></span><button id="pAuto">おまかせ</button><button id="pClose">とじる</button></header><div id="pBody"></div></div></section>
 <canvas id="view" tabindex="0" aria-label="雪の広場。左側をなぞって移動、右側をなぞって見回す"></canvas>
 
 <div id="hud">
@@ -297,6 +315,34 @@ const ice=new T.MeshStandardMaterial({color:0xffe2b5,emissive:0xff9a3c,emissiveI
   solids.push({x,z,r:.32});
 });
 {const l=new T.PointLight(0xffb060,14,12,1.5);l.position.set(5.9,1.9,3.6);l.userData.i=9;G.add(l);lamps.push(l)}
+
+/* ---------- 森のお店 ---------- */
+const SHOP={x:-7.5,z:1.5,ry:1.3,sq:null};
+{
+  const g=new T.Group();g.position.set(SHOP.x,ground(SHOP.x,SHOP.z),SHOP.z);g.rotation.y=SHOP.ry;G.add(g);
+  const wood=mat(0x9a6a42),dark=mat(0x5a3b28),red=mat(0xcf2f2a),cream=mat(0xfff3df),fur=mat(0xa8622f),belly=mat(0xf6dfc0),blk=mat(0x2b2023),nut=mat(0xb0713a,{roughness:.5}),cap=mat(0x6b452b),sp=new T.SphereGeometry(1,18,12);
+  const el=(p,m,x,y,z,a,b,c)=>{const o=add(p,sp,m,x,y,z);o.scale.set(a,b,c);return o};
+  add(g,box(3,1,.8),wood,0,.75,.7);for(let i=0;i<7;i++)add(g,box(.04,.86,.04),dark,-1.26+i*.42,.75,1.11,false);add(g,box(3.2,.1,1),dark,0,1.28,.72);
+  for(const x of[-1.5,1.5])for(const z of[-.75,1.05])add(g,box(.13,2.9,.13),dark,x,1.45,z);
+  add(g,box(3,1.9,.1),wood,0,1.2,-.75);add(g,box(2.7,.08,.36),dark,0,1.75,-.55);
+  for(let i=0;i<8;i++){const a=add(g,box(.44,.08,2.5),i%2?cream:red,-1.54+i*.44,2.9,.25);a.rotation.x=.2;add(g,new T.CylinderGeometry(.22,.22,.08,14,1,false,0,Math.PI).rotateX(Math.PI/2).rotateZ(-Math.PI/2),i%2?cream:red,-1.54+i*.44,2.64,1.48)}
+  const sn=add(g,box(3.5,.24,2.1),white,0,3.08,.1);sn.rotation.x=.2;
+  const c=document.createElement('canvas');c.width=512;c.height=120;const q=c.getContext('2d');q.fillStyle='#5a3b28';q.fillRect(0,0,512,120);q.strokeStyle='#ffe2a6';q.lineWidth=7;q.strokeRect(9,9,494,102);q.fillStyle='#fff3cf';q.font='900 66px "Yuki Maru","Hiragino Maru Gothic ProN",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('どんぐり商店',256,64);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const sg=add(g,new T.PlaneGeometry(2.3,.54),new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.35,roughness:.9}),0,.78,1.14,false);sg.rotation.x=-.03;
+  const acorn=(x,y,z,s=1)=>{el(g,nut,x,y,z,.1*s,.13*s,.1*s);add(g,new T.SphereGeometry(.115*s,12,6,0,7,0,1.57),cap,x,y+.035*s,z)};
+  add(g,new T.CylinderGeometry(.34,.26,.2,16),mat(0xc99a5b),-1.02,1.43,.8);for(let i=0;i<8;i++)acorn(-1.02+Math.cos(i*.9)*(i?.17:0),1.56+(i?0:.08),.8+Math.sin(i*.9)*(i?.17:0));
+  for(const[x,m]of[[-1,red],[-.5,cream],[.05,mat(0x2f7f86)],[.55,mat(0xe2a13a)],[1.05,mat(0x27365f)]]){el(g,m,x,1.92,-.52,.19,.16,.17);add(g,new T.TorusGeometry(.17,.045,8,18).rotateX(1.57),cream,x,1.84,-.52)} // 棚の毛糸の帽子
+  add(g,new T.CylinderGeometry(.16,.16,.3,6),glow,1.12,2.28,1.1,false);add(g,new T.ConeGeometry(.24,.16,6),dark,1.12,2.5,1.1);
+  const l=new T.PointLight(0xffb866,1,10,1.5);l.position.set(0,2.2,1.9);l.userData.i=8;g.add(l);lamps.push(l);
+  const s=new T.Group(),h=new T.Group();s.position.set(.25,.42,.05);g.add(s);SHOP.sq=s;s.scale.setScalar(1.25); // 店番のりす
+  el(s,fur,0,.55,0,.27,.4,.25);el(s,belly,0,.52,.1,.19,.32,.18);h.position.set(0,1.05,.04);s.add(h);
+  el(h,fur,0,0,0,.27,.25,.25);el(h,belly,0,-.08,.13,.19,.14,.14);el(h,blk,0,-.03,.27,.04,.032,.03);
+  for(const k of[-1,1]){el(h,blk,k*.115,.04,.215,.035,.05,.025);el(h,cream,k*.105,.06,.236,.011,.014,.008);el(h,fur,k*.17,.25,-.02,.075,.13,.05);el(h,belly,k*.17,.24,.02,.04,.08,.03)}
+  const ta=new T.Group();ta.position.set(0,.3,-.25);s.add(ta);el(ta,fur,0,.25,-.12,.17,.36,.18);el(ta,fur,0,.66,-.16,.21,.3,.21);el(ta,belly,0,.86,-.05,.13,.14,.13);
+  const arm=new T.Group();arm.position.set(.22,.72,.08);arm.rotation.z=-.5;s.add(arm);el(arm,fur,0,-.17,0,.07,.2,.07);el(s,fur,-.2,.6,.16,.07,.16,.08).rotation.x=-.7;
+  add(s,new T.TorusGeometry(.2,.06,8,20).rotateX(1.45),red,0,.86,.03);s.userData={head:h,arm};
+  solids.push({x:SHOP.x,z:SHOP.z,r:1.75});
+}
 
 /* ---------- 街ステージ ---------- */
 const TRACK=-9;let tram=null;
@@ -674,7 +720,6 @@ const ITEMS=[['coal','炭（目と口）','<circle cx="10" cy="17" r="6"/><circl
  ['scarf','マフラー','<path d="M3 7q11 7 22 0v6q-11 7-22 0z"/><path d="M16 14h6v12h-6z"/>','#2f7f86'],
  ['bucket','バケツ','<path d="M5 10h18l-3 15H8z"/><path d="M6 10q8-13 16 0" fill="none" stroke="#7d8794" stroke-width="2"/>','#cf2f2a']];
 const NAME=Object.fromEntries(ITEMS.map(i=>[i[0],i[1].replace(/（.*/,'')]));
-const lacks=s=>ITEMS.map(i=>i[0]).filter(k=>!s.w[k]);
 function dress(s){                          // s.w にある飾りだけを付ける
   if(s.f)S.remove(s.f);const g=s.f=new T.Group();S.add(g);
   const w=s.w,top=s.b[s.b.length-1],r=top.r,by=topY(s),m=s.b[s.b.length-2],my=levelY(s,s.b.length-2);g.position.set(s.x,0,s.z);g.rotation.y=s.yaw;
@@ -688,6 +733,7 @@ function dress(s){                          // s.w にある飾りだけを付�
   if(w.scarf){const d=by-my,q=clamp((d*d+r*r-m.r*m.r)/(2*d),-r*.95,r*.95),n=Math.sqrt(r*r-q*q),y=by-q;
     add(g,new T.TorusGeometry(n+r*.03,r*.15,10,28).rotateX(Math.PI/2),wool,0,y,0);
     const e=add(g,box(r*.3,r*.8,r*.1),wool,n*.5,y-r*.42,n*.87+r*.22);e.rotation.set(-.35,.45,.12)}
+  wearAll(g,w,r,by,m.r,my);
 }
 /* ---------- 落としもの ---------- */
 let items=[];
@@ -695,7 +741,7 @@ let items=[];
 const TREAS=[[['acorn','金のどんぐり'],['key','古いカギ'],['marble','青いガラス玉']],[['coin','むかしのコイン'],['mitten','かたほうの手ぶくろ'],['box','オルゴール']],[['bell','カウベル'],['shoe','馬てい'],['star','星のかけら']]];
 const TALL=TREAS.flat();TALL.forEach(([k,n])=>NAME[k]=n);const isT=k=>TALL.some(t=>t[0]===k);
 // 目印：手がかりの文に使う。隠し場所はどれかの目印の近くになる
-const MARK=[[['小屋',8.5,5.5,3],['丘のてっぺん',-7,-15,.5],['丘のふもと',-3,-8,1],['広場のまんなか',0,1,1],['西の大きな木',-16,5,1],['東の大きな木',12,-9,1],['奥の木立',5,16,1]],
+const MARK=[[['小屋',8.5,5.5,3],['丘のてっぺん',-7,-15,.5],['丘のふもと',-3,-8,1],['広場のまんなか',0,1,1],['どんぐり商店',-7.5,1.5,2.4],['西の大きな木',-16,5,1],['東の大きな木',12,-9,1],['奥の木立',5,16,1]],
  [['ツリー',0,-1.6,2.5],['やおや',-8.8,-14,1],['パン屋',-2.2,-14,1],['喫茶こなゆき',4.4,-14,1],['花屋',11,-14,1],['ラーメン屋',17.6,-14,1],['くすり屋',21.5,-2.6,.6],['お風呂屋さん',8.3,10.5,.5],['坂の途中',0,15,1],['坂の上の時計塔',0,24,1]],
  [['大きい納屋',-10,-13.5,1],['小さい納屋',9.5,-15.5,1],['サイロ',-18.5,-12,1],['風車',17.5,-12,1.3],['えさ場',4,-7,1.8],['ストーブ',-3.5,-12.5,.8],['牧場の看板',5.6,1.2,1],['水おけ',-13,-3.5,1.6],['丘のてっぺん',14,13,.5],['手前の柵',0,23,.5]]];
 const SPOT=[[['アイスキャンドル',3.6,3.4,.3],['アイスキャンドル',4.6,7.6,.3],['アイスキャンドル',-2.6,-4.6,.3],['丘のアイスキャンドル',-10.5,-8.5,.3]],
@@ -703,6 +749,7 @@ const SPOT=[[['アイスキャンドル',3.6,3.4,.3],['アイスキャンドル'
  [['干し草ロール',-17,6,.85],['干し草ロール',-14.8,8.4,.85],['干し草ロール',8.5,13,.85],['干し草ロール',18.5,2,.85],['干し草ロール',-6,17.5,.85],['干し草ロール',-21.5,-3,.85],['牛乳缶',-5.1,-14.3,.5],['野菜の木箱',14.5,-14.6,1.1],['トラクター',-2.5,-15.8,1.3]]];
 function model(k){
   const g=new T.Group(),gold=()=>mat(0xf2b632,{roughness:.35,emissive:0x6a4200,emissiveIntensity:.5}),M=(c,o)=>mat(c,o);
+  if(k==='nut')return nutModel(g);
   if(k==='coal')[[-.1,0,.02,.11],[.1,0,-.04,.1],[.01,.05,.13,.08]].forEach(a=>add(g,gA,coal,a[0],a[1],a[2]).scale.setScalar(a[3]));
   if(k==='carrot'){add(g,new T.ConeGeometry(.09,.42,10).rotateX(Math.PI),carrot,0,-.05,0);for(let i=0;i<4;i++){const l=add(g,new T.ConeGeometry(.03,.26,5),leaf,Math.cos(i*1.6)*.05,.25,Math.sin(i*1.6)*.05);l.rotation.set(Math.sin(i*1.6)*.4,0,-Math.cos(i*1.6)*.4)}g.rotation.z=.35}
   if(k==='twig'){add(g,new T.CylinderGeometry(.025,.04,.95,6).rotateZ(1.5),twig,0,.06,0);add(g,new T.CylinderGeometry(.018,.025,.35,5).rotateZ(.75),twig,-.2,.16,.02);add(g,new T.CylinderGeometry(.018,.025,.3,5).rotateX(1),twig,.12,.1,.1)}
@@ -740,7 +787,7 @@ const mark=(x,z)=>MARK[stage].reduce((a,m)=>{const d=Math.hypot(m[1]-x,m[2]-z);r
 let spawnT=0,smell=0,scent=null,sniffT=0,trophy=null,clueI=null;
 const nearest=()=>{let r=null,b=99;for(const i of items)if(i.how){const d=i.how==='spot'?Math.max(0,Math.hypot(i.x-P.x,i.z-P.z)-i.s[3]-.4):i.how==='tree'?Math.max(0,Math.hypot(i.x-P.x,i.z-P.z)-.9):Math.hypot(i.x-P.x,i.z-P.z);if(d<b){b=d;r=i}}return[r,b]};
 function reveal(i,fall=0){i.how=null;i.g.visible=true;i.fall=fall;i.vy=0}
-function collect(i){buzz([25,40,45]);                        // みつけた：頭の上にかかげる
+function collect(i){buzz([25,40,45]);if(i.k==='nut'){takeNut(i);return}                        // みつけた：頭の上にかかげる
   items.splice(items.indexOf(i),1);S.remove(i.gl);if(trophy)S.remove(trophy.g,trophy.gl);i.g.visible=true;i.g.rotation.set(0,0,0);S.add(i.gl);trophy={g:i.g,gl:i.gl,t:0};
   if(isT(i.k)){D.tr[i.k]=1;chime();const n=Object.keys(D.tr).length;say(`宝もの「${NAME[i.k]}」をみつけた！（${n}/${TALL.length}）`);if(n>=3)done('tr3');if(n>=TALL.length)done('trall');list()}
   else{D.inv[i.k]=(D.inv[i.k]||0)+1;D.seen[i.k]=1;ping(880);say(`${NAME[i.k]}をみつけた！`);if(ITEMS.every(a=>D.seen[a[0]]))done('find')}
@@ -752,7 +799,7 @@ function clue(next){                        // 手がかり：持っていない
   const i=clueI;$('clueT').textContent=i?(isT(i.k)?'宝もの':NAME[i.k])+'：'+(i.how==='tree'?`${i.near}のほうの、木の上`:i.how==='spot'?`${i.near}のかげ`:`${i.near}の近く、雪の下`):stage===3?'氷の台に近づいて、見つけた宝ものを飾ろう':'いまは手がかりなし';
 }
 function dive(){                            // 雪に頭からとびこむ
-  wake();if(P.dive>0)return;if(held){say('先に雪玉をはなそう');return}P.dive=1.05;P.dug=false;
+  wake();if(P.dive>0||panel)return;if(held){say('先に雪玉をはなそう');return}P.dive=1.05;P.dug=false;
 }
 function dig(){
   buzz(16);P.dug=true;const x=P.x+fx()*.45,z=P.z+fz()*.45,g=ground(x,z);puff(x,g+.35,z,34,2.1,.3);crunch(steps,.62,.78,2600);
@@ -763,11 +810,11 @@ function dig(){
 }
 function pickups(dt){
   if((spawnT-=dt)<0&&stage===3){spawnT=14;clue()}
-  if(spawnT<0){spawnT=14;for(const[k]of ITEMS)if((D.inv[k]||0)<3)for(let n=items.filter(i=>i.k===k).length;n<(D.inv[k]?1:2);n++)scatter(k);for(const[k]of TREAS[stage])if(!D.tr[k]&&!items.some(i=>i.k===k))scatter(k);clue()}
+  if(spawnT<0){spawnT=14;nuts();for(const[k]of ITEMS)if((D.inv[k]||0)<3)for(let n=items.filter(i=>i.k===k).length;n<(D.inv[k]?1:2);n++)scatter(k);for(const[k]of TREAS[stage])if(!D.tr[k]&&!items.some(i=>i.k===k))scatter(k);clue()}
   for(let n=items.length;n--;){const i=items[n];
     if(i.how){if(i.how==='snow'&&snowAt(i.x,i.z)<.075){reveal(i);puff(i.x,ground(i.x,i.z)+.3,i.z,10,1);ping(660);say('雪の下からなにか出てきた')}else continue}
     const g=ground(i.x,i.z)+.3;if(i.fall>0){i.vy+=9*dt;i.fall-=i.vy*dt;if(i.fall<=0){i.fall=0;puff(i.x,g+.2,i.z,8,1)}}
-    i.g.position.set(i.x,g+i.fall,i.z);const tw=Math.sin(clock*2.6+i.p);i.gl.visible=tw>0;i.gl.position.set(i.x,g+.55+i.fall,i.z);i.gl.scale.setScalar(.42*Math.max(.01,tw));
+    i.g.position.set(i.x,g+i.fall+(i.k==='nut'?.08:0),i.z);const tw=Math.sin(clock*2.6+i.p);i.gl.visible=tw>0;i.gl.position.set(i.x,g+.55+i.fall,i.z);i.gl.scale.setScalar(.42*Math.max(.01,tw));
     if(i.fall<.6&&Math.hypot(i.x-P.x,i.z-P.z)<.8)collect(i);
   }
   if(trophy){const t=trophy;t.t+=dt;const y=fox.position.y+1.55+Math.min(.35,t.t*1.2),q=Math.min(1,t.t*6)*Math.min(1,Math.max(.01,(2.1-t.t)*5));t.g.position.set(P.x,y,P.z);t.g.rotation.y+=dt*3.2;t.g.scale.setScalar(1.35*q);t.gl.visible=true;t.gl.position.set(P.x,y+.12,P.z);t.gl.scale.setScalar(1.25*q*(.8+.2*Math.sin(t.t*9)));t.gl.renderOrder=-1;if(t.t>2.1){S.remove(t.g,t.gl);trophy=null}}
@@ -777,12 +824,100 @@ function pickups(dt){
 let noseS='';
 function nose(){const w=smell>=4&&scent?{snow:'足もとの雪',tree:'木の上',spot:scent.s?.[0]}[scent.how]:['においなし','かすかに','すこし','つよくなった'][smell]||'',h='<i></i>'.repeat(5).replace(/<i>/g,(m,p)=>`<i class="${p/7<smell?'on':''}">`)+`<span>${w}</span>`;if(h!==noseS)$('noseB').innerHTML=noseS=h}
 let bagS='';
-function bag(){const s=held?null:man(),h=ITEMS.map(([k,n,p,c])=>{const q=D.inv[k]||0;return`<li class="${q?'':'no'}${s&&!s.w[k]?' want':''}"><svg viewBox="0 0 28 28" fill="${c}">${p}</svg><span>${n}</span><b>${q}</b></li>`}).join('');if(h!==bagS)$('bag').innerHTML=bagS=h}
+function bag(){const s=held?null:man(),h=ITEMS.map(([k,n,p,c])=>{const q=D.inv[k]||0;return`<li class="${q?'':'no'}${s&&lacks(s).includes(k)?' want':''}"><svg viewBox="0 0 28 28" fill="${c}">${p}</svg><span>${n}</span><b>${q}</b></li>`}).join('')+`<li class="nut"><svg viewBox="0 0 28 28" fill="#b0713a"><path d="M6 13h16q0 9-8 13-8-4-8-13z"/><path d="M4 13q1-8 10-8t10 8z" fill="#6b452b"/><path d="M14 5V1" stroke="#6b452b" stroke-width="2.5"/></svg><span>どんぐり</span><b>${D.nut||0}</b></li>`;if(h!==bagS)$('bag').innerHTML=bagS=h}
 function man(){let r=null,bd=1.1;for(const s of stacks){if(s.b.length<2||s.b.some(b=>b.hop))continue;const d=Math.hypot(s.x-P.x,s.z-P.z)-s.b[0].r-.3;if(d<bd){bd=d;r=s}}return r}
-function adorn(s,k){
-  D.inv[k]--;s.w[k]=1;dress(s);P.h=Math.atan2(s.x-P.x,s.z-P.z);const y=topY(s);puff(s.x,y,s.z,14,1.4);const l=lacks(s);
-  if(l.length){ping(660);say(`${NAME[k]}をつけた。あと${l.length}つ`)}else{chime();say('雪だるまのできあがり！');done('deco')}bag();save();
+/* ---------- お店・着せかえ ---------- */
+// 飾りの付く場所。同じ場所には1つだけ付く
+const SLOT={coal:'目と口',carrot:'はな',twig:'うで',pine:'ボタン',scarf:'くび',bucket:'ぼうし'};
+const GOODS=[['knit','毛糸の帽子','ぼうし',5],['straw','麦わら帽子','ぼうし',6],['santa','サンタの帽子','ぼうし',8],['silk','シルクハット','ぼうし',10],['crown','王かん','ぼうし',20],
+ ['stripe','しましまマフラー','くび',5],['bow','ちょうネクタイ','くび',6],['wreath','ヒイラギのリース','くび',8],['glass','まるメガネ','メガネ',8],['muff','ふわふわ耳あて','みみ',8],
+ ['berry','赤い実','はな',3],['gem','ガラスのボタン','ボタン',6],['mitt','てぶくろの腕','うで',7],['broom','ほうき','みぎて',6],['lantern','ランタン','ひだりて',12]];
+GOODS.forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
+const PRICE=Object.fromEntries([...ITEMS.map(i=>[i[0],2]),...GOODS.map(g=>[g[0],g[3]])]);
+const worn=(s,slot)=>Object.keys(s.w).find(k=>s.w[k]&&SLOT[k]===slot),lacks=s=>ITEMS.map(i=>i[0]).filter(k=>!worn(s,SLOT[k]));
+const canAdd=s=>Object.keys(SLOT).some(k=>D.inv[k]>0&&!worn(s,SLOT[k]));
+const cBall=(p,m,x,y,z,a,b=a,c=a)=>{const o=add(p,gBit,m,x,y,z);o.scale.set(a,b,c);return o},gBit=new T.SphereGeometry(1,16,12),cyl=(a,b,h,n=20)=>new T.CylinderGeometry(a,b,h,n),ring=(r,t,n=28,arc=6.2832)=>new T.TorusGeometry(r,t,10,n,arc);
+const K={red:mat(0xcf2f2a),cream:mat(0xfff6ea),navy:mat(0x27365f),straw:mat(0xe3b95f),black:mat(0x23232c,{roughness:.6}),gold:mat(0xf2b632,{roughness:.3,emissive:0x6a4200,emissiveIntensity:.5}),green:mat(0x2f7a45),pink:mat(0xf09ab0),mus:mat(0xe2a13a),blue:mat(0x4aa8e0,{roughness:.15,emissive:0x12507a}),rose:mat(0xe85a88,{roughness:.15,emissive:0x70203c}),wood:mat(0x8a5c38),lamp:new T.MeshBasicMaterial({color:0xffd37a})};
+// 頭・首・胴の半径を1としたときの形。+z が顔の向き
+const WEAR={
+ knit(g){add(g,new T.SphereGeometry(.83,20,10,0,7,0,1.57),K.mus,0,.6,0);add(g,ring(.79,.14).rotateX(1.57),K.cream,0,.64,0);cBall(g,K.cream,0,1.5,0,.21)},
+ straw(g){add(g,cyl(1.3,1.34,.07,28),K.straw,0,.76,0);add(g,cyl(.54,.68,.56),K.straw,0,1.04,0);add(g,cyl(.68,.71,.16),K.red,0,.87,0);g.rotation.x=-.1},
+ santa(g){add(g,cyl(.36,.82,.75),K.red,0,.98,0);const t=add(g,new T.ConeGeometry(.37,.85,18).translate(0,.38,0),K.red,0,1.3,0);t.rotation.z=-.75;add(g,ring(.78,.17).rotateX(1.57),K.cream,0,.64,0);cBall(g,K.cream,.57,1.86,0,.19)},
+ silk(g){add(g,cyl(1.04,1.04,.08,28),K.black,0,.78,0);add(g,cyl(.7,.62,1),K.black,0,1.28,0);add(g,cyl(.64,.64,.2),K.red,0,.92,0);g.rotation.x=-.08},
+ crown(g){add(g,new T.CylinderGeometry(.62,.58,.36,24,1,true),K.goldD||(K.goldD=Object.assign(K.gold.clone(),{side:T.DoubleSide})),0,.98,0);for(let i=0;i<8;i++){const a=i*.7854,x=Math.sin(a)*.61,z=Math.cos(a)*.61;add(g,new T.ConeGeometry(.15,.36,8),K.gold,x,1.3,z);cBall(g,i%2?K.blue:K.rose,x*1.02,.98,z*1.02,.075);cBall(g,K.gold,x,1.5,z,.06)}},
+ glass(g){for(const k of[-1,1]){add(g,ring(.25,.04),K.black,k*.35,.24,1.02).rotation.y=k*.2;const a=add(g,cyl(.03,.03,.95,8).rotateX(1.57),K.black,k*.74,.26,.5);a.rotation.y=-k*.38}add(g,box(.2,.05,.05),K.black,0,.27,1.05)},
+ muff(g){add(g,ring(1.07,.06,30,Math.PI),K.cream,0,0,0);for(const k of[-1,1]){cBall(g,K.pink,k*1.05,0,0,.2,.34,.34);cBall(g,K.cream,k*.98,0,0,.14,.38,.38)}},
+ berry(g){cBall(g,K.red,0,0,1.08,.19);for(const k of[-1,1]){const l=cBall(g,K.green,k*.12,.17,1.05,.13,.05,.07);l.rotation.z=k*.5}},
+ stripe(g){for(let i=0;i<12;i++)add(g,ring(1.12,.25,5,.5236).rotateZ(i*.5236).rotateX(1.57),i%2?K.red:K.cream,0,0,0);const t=new T.Group();t.position.set(.55,-.12,1.32);t.rotation.set(-.38,.4,.1);g.add(t);for(let i=0;i<5;i++)add(t,box(.46,.24,.15),i%2?K.red:K.cream,0,-.1-i*.23,.08)},
+ bow(g){for(const k of[-1,1]){const c=add(g,new T.ConeGeometry(.27,.5,14).rotateZ(k*1.5708),K.navy,k*.25,-.08,1.17);c.scale.z=.5;cBall(g,K.cream,k*.34,-.02,1.3,.045);cBall(g,K.cream,k*.3,-.16,1.29,.045)}cBall(g,K.navy,0,-.08,1.2,.12);g.scale.setScalar(1.45);g.position.z=-.32},
+ wreath(g){for(let i=0;i<22;i++){const a=i/22*6.283,c=add(g,new T.ConeGeometry(.24,.58,6),i%2?K.green:leaf,Math.sin(a)*1.18,(i%2)*.14-.07,Math.cos(a)*1.18);c.rotation.set(1.57,0,-a-1.2,'YXZ')}add(g,ring(1.12,.19).rotateX(1.57),K.green,0,0,0);for(let i=0;i<9;i++){const a=i/9*6.283+.35;cBall(g,K.red,Math.sin(a)*1.36,.12,Math.cos(a)*1.36,.1)}},
+ gem(g){for(let i=0;i<3;i++){const o=add(g,new T.OctahedronGeometry(.12),[K.blue,K.gold,K.rose][i],0,.42-i*.33,[.95,1.03,1.02][i]);o.scale.z=.6}},
+ mitt(g){for(const k of[-1,1]){add(g,cyl(.035,.055,1.1,8),twig,k*1.32,.42,0).rotation.z=-k*.95;const h=new T.Group();h.position.set(k*1.85,.8,0);h.rotation.z=-k*.75;g.add(h);cBall(h,K.red,0,.12,0,.19,.25,.13);cBall(h,K.red,-k*.18,.05,0,.08,.13,.08);add(h,cyl(.15,.16,.14),K.cream,0,-.12,0)}},
+ broom(g){const b=new T.Group();b.position.set(1.72,.45,.12);b.rotation.z=-.08;g.add(b);add(b,cyl(.04,.04,2.1,8),K.wood,0,.15,0);add(b,cyl(.09,.3,.55,12),K.straw,0,-1.05,0);add(b,cyl(.11,.12,.1,12),K.red,0,-.78,0)},
+ lantern(g){const b=new T.Group();b.position.set(-1.74,.42,.1);g.add(b);add(b,ring(.13,.02,16),K.black,0,.36,0);add(b,new T.ConeGeometry(.24,.16,6),K.black,0,.22,0);add(b,cyl(.16,.16,.32,6),K.lamp,0,-.02,0);add(b,cyl(.21,.23,.07,6),K.black,0,-.2,0);for(let i=0;i<6;i++)add(b,box(.025,.34,.025),K.black,Math.sin(i*1.047)*.17,-.02,Math.cos(i*1.047)*.17)}
+};
+const HEAD=['ぼうし','メガネ','みみ','はな'];
+function wearAll(g,w,r,by,mr,my){             // お店の飾りを雪だるまの大きさに合わせて付ける
+  const d=by-my,q=clamp((d*d+r*r-mr*mr)/(2*d),-r*.95,r*.95),n=Math.sqrt(r*r-q*q);
+  for(const k in w)if(w[k]&&WEAR[k]){const o=new T.Group(),p=new T.Group(),s=SLOT[k],hd=HEAD.includes(s),nk=s==='くび';WEAR[k](p);o.add(p);o.position.y=hd?by:nk?by-q:my;o.scale.setScalar(hd?r:nk?n:mr);g.add(o)}
 }
+/* どんぐり */
+function nutModel(g){cBall(g,K.nut||(K.nut=mat(0xb0713a,{roughness:.5})),0,.1,0,.13,.18,.13);add(g,new T.SphereGeometry(.155,14,8,0,7,0,1.57),pine,0,.14,0);add(g,cyl(.02,.02,.1,6),pine,0,.32,0);g.rotation.z=.35;return g}
+function scatterNut(){                       // 木のそばに多めに、見える形で落ちている
+  const q=Math.random;for(let n=0;n<200;n++){let x,z;if(q()<.6&&n<120){const t=trees[q()*Math.min(10,trees.length)|0],a=q()*6.283,d=1.5*t.s+.3+q()*1.8;x=t.x+Math.cos(a)*d;z=t.z+Math.sin(a)*d}else{const a=q()*6.283,d=Math.sqrt(q())*23;x=Math.cos(a)*d;z=Math.sin(a)*d}
+    if(Math.hypot(x,z)>24||Math.hypot(x-P.x,z-P.z)<3.5||solids.some(s=>!s.cow&&gap(s,x,z)<.75)||balls.some(b=>Math.hypot(b.x-x,b.z-z)<b.r+.6)||items.some(i=>Math.hypot(i.x-x,i.z-z)<1.6)||(stage===1&&Math.abs(z-TRACK)<1.7))continue;
+    return drop('nut',x,z)}
+}
+const nuts=()=>{for(let n=items.filter(i=>i.k==='nut').length;n<9;n++)scatterNut()};
+function nutFall(t){if(Math.hypot(t.x,t.z)>24||Math.random()>.55)return;for(let n=1+(Math.random()<.4);n--;){const a=Math.atan2(P.x-t.x,P.z-t.z)+(Math.random()-.5)*2;drop('nut',t.x+Math.sin(a)*1.7*t.s,t.z+Math.cos(a)*1.7*t.s,2.4*t.s)}}
+function takeNut(i){items.splice(items.indexOf(i),1);S.remove(i.g,i.gl);D.nut=(D.nut||0)+1;D.nutAll=(D.nutAll||0)+1;ping(740);puff(i.x,ground(i.x,i.z)+.4,i.z,5,.8);say(`どんぐりをひろった（${D.nut}こ）`);if(D.nutAll>=10)done('nut10');bag();save()}
+/* 店 */
+const shopAt=()=>{if(stage!==0||held)return false;const x=P.x-SHOP.x,z=P.z-SHOP.z;return Math.hypot(x,z)<3.2&&x*Math.sin(SHOP.ry)+z*Math.cos(SHOP.ry)>.4};
+function clearShop(w){for(const a of[...w.st,...w.balls]){const x=a[0]-SHOP.x,z=a[1]-SHOP.z,d=Math.hypot(x,z)||.01,R1=3.4;if(d<R1){const t=d<.05?SHOP.ry:Math.atan2(x,z);a[0]=SHOP.x+Math.sin(t)*R1;a[1]=SHOP.z+Math.cos(t)*R1}}} // 前からあった雪だるまは店の外へよける
+function runShop(){const s=SHOP.sq;if(!s)return;s.position.y=.42+Math.abs(Math.sin(clock*2.2))*.04;const w=Math.atan2(P.x-SHOP.x,P.z-SHOP.z)-SHOP.ry,near=Math.hypot(P.x-SHOP.x,P.z-SHOP.z)<7;s.userData.head.rotation.y=near?clamp(wrap(w),-.8,.8):Math.sin(clock*.6)*.4;s.userData.arm.rotation.z=near?-2.3+Math.sin(clock*7)*.35:-.5}
+/* 品物の絵：3Dの形をそのまま小さく写す */
+const pics={};
+function pic(k){
+  if(pics[k])return pics[k];const z=112,g=new T.Group(),sc=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,50),rt=new T.WebGLRenderTarget(z,z,{samples:4});
+  if(k==='nut')nutModel(g);else if(WEAR[k]){WEAR[k](g);if(k==='mitt')g.children.splice(0,2)}else g.add(model(k));
+  const h=new T.HemisphereLight(0xffffff,0xb8c4dd,2.1),l=new T.DirectionalLight(0xffffff,2);l.position.set(2,4,5);sc.add(h,l,g);
+  const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius,d=r/Math.sin(.244)*.93;c.position.set(m.x+d*.28,m.y+d*.24,m.z+d*.93);c.lookAt(m);
+  const a=R.getClearAlpha(),px=new Uint8Array(z*z*4);R.setClearAlpha(0);R.setRenderTarget(rt);R.clear();R.render(sc,c);R.readRenderTargetPixels(rt,0,0,z,z,px);R.setRenderTarget(null);R.setClearAlpha(a);rt.dispose();
+  const v=document.createElement('canvas');v.width=v.height=z;const x=v.getContext('2d'),im=x.createImageData(z,z),f=u=>Math.round(255*(u<.0031308?u*12.92:1.055*Math.pow(u,1/2.4)-.055));
+  for(let j=0;j<z;j++)for(let i=0;i<z;i++){const s=((z-1-j)*z+i)*4,t=(j*z+i)*4,al=px[s+3]/255;for(let n=0;n<3;n++)im.data[t+n]=al?f(Math.min(1,px[s+n]/255/al)):0;im.data[t+3]=px[s+3]}
+  x.putImageData(im,0,0);return pics[k]=v.toDataURL();
+}
+/* 画面 */
+let panel=null;
+const card=(k,on,sub,btn,dis)=>`<button class="card${on?' on':''}" data-k="${k}"${dis?' disabled':''}><img src="${pic(k)}" alt=""><b>${NAME[k]}</b><small>${sub}</small><i>${btn}</i></button>`;
+function draw(){
+  const y=$('pBody').scrollTop;$('pNut').innerHTML=`<img src="${pic('nut')}" alt="どんぐり">${D.nut||0}`;
+  if(panel.shop){$('pTitle').textContent='どんぐり商店';$('pAuto').hidden=true;$('pNut').hidden=false;
+    const c=k=>card(k,false,SLOT[k]+(D.inv[k]?`・${D.inv[k]}こあり`:''),`<img src="${pic('nut')}" alt="どんぐり">${PRICE[k]}`,(D.nut||0)<PRICE[k]);
+    $('pBody').innerHTML=`<p id="pSay">${panel.say}</p><h3>お店だけの飾り</h3><div class="cards">${GOODS.map(g=>c(g[0])).join('')}</div><h3>いつもの飾り</h3><div class="cards">${ITEMS.map(i=>c(i[0])).join('')}</div>`}
+  else{const s=panel.man,ks=Object.keys(SLOT).filter(k=>s.w[k]||D.inv[k]>0),o=[...new Set(Object.values(SLOT))];ks.sort((a,b)=>o.indexOf(SLOT[a])-o.indexOf(SLOT[b]));
+    $('pTitle').textContent='きせかえ';$('pNut').hidden=true;$('pAuto').hidden=false;$('pAuto').disabled=!lacks(s).some(k=>D.inv[k]>0);
+    const l=lacks(s);$('pBody').innerHTML=`<p id="pSay">${panel.say||(l.length?'まだない場所：'+l.map(k=>SLOT[k]).join('・'):'できあがり！ 好きな飾りに替えられる')}</p>`+(ks.length?`<div class="cards">${ks.map(k=>card(k,s.w[k],SLOT[k]+(D.inv[k]?`・のこり ${D.inv[k]}`:''),s.w[k]?'はずす':'つける')).join('')}</div>`:'<p>まだ飾りがない。雪の中からさがすか、森のお店でどんぐりと交換しよう</p>')}
+  $('pBody').scrollTop=y;
+}
+function openPanel(p){panel=p;p.say=p.say||'';for(const k in key)key[k]=0;joy.id=null;joy.x=joy.y=0;$('stick').hidden=true;P.v=0;fox.visible=false;first=true;$('panel').hidden=false;document.body.classList.add('paneled');draw();$('pBody').scrollTop=0;$('sheetP').focus({preventScroll:true})}
+function closePanel(){if(!panel)return;panel=null;fox.visible=true;first=true;cam.clearViewOffset();$('panel').hidden=true;document.body.classList.remove('paneled');save();bag();cv.focus({preventScroll:true})}
+function buy(k){if((D.nut||0)<PRICE[k])return;D.nut-=PRICE[k];D.inv[k]=(D.inv[k]||0)+1;if(ITEMS.some(i=>i[0]===k))D.seen[k]=1;ping(880);panel.say=`「${NAME[k]}」とこうかんしたよ。まいどあり！`;done('shop');if(ITEMS.every(a=>D.seen[a[0]]))done('find');draw();save()}
+function wearIt(s,k,quiet){                 // つける・はずす・取りかえる。外した飾りは手もとに戻る
+  const had=!lacks(s).length;if(s.w[k]){delete s.w[k];D.inv[k]=(D.inv[k]||0)+1}else{if(!(D.inv[k]>0))return;const o=worn(s,SLOT[k]);if(o){delete s.w[o];D.inv[o]=(D.inv[o]||0)+1}D.inv[k]--;s.w[k]=1}
+  dress(s);if(quiet)return;after(s,had);
+}
+function after(s,had){const l=lacks(s).length;if(!l&&!had){chime();done('deco')}else ping(660);if(GOODS.filter(g=>s.w[g[0]]).length>=3)done('fancy');draw();save()}
+function auto(){const s=panel.man,had=!lacks(s).length;for(const k of lacks(s))if(D.inv[k]>0)wearIt(s,k,true);after(s,had)}
+function focusCam(){                         // 店や雪だるまを、画面のあいている側に大きく写す
+  const w=innerWidth,h=innerHeight,q=$('sheetP').getBoundingClientRect(),side=q.height>h*.9,fw=side?w-q.width:w,fh=side?h:h-q.height;let x,z,a,H1;
+  if(panel.shop){x=SHOP.x;z=SHOP.z;a=SHOP.ry;H1=3.1}else{const s=panel.man;x=s.x;z=s.z;a=s.yaw;H1=(tall(s)/100)*1.22}
+  const g=ground(x,z),t=Math.tan(cam.fov*Math.PI/360),W1=panel.shop?3.6:H1*1.05,d=Math.max(H1/2/(t*fh/h),W1/2/(t*w/h*fw/w))*1.12+(panel.shop?.6:panel.man.b[0].r*.6);
+  eye.set(x+Math.sin(a)*d,g+H1*.62,z+Math.cos(a)*d);eye.y=Math.max(eye.y,ground(eye.x,eye.z)+.7);tgt.set(x,g+H1*.5,z);cam.setViewOffset(w,h,side?q.width/2:0,side?0:q.height/2,w,h);
+}
+$('pBody').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!panel||b.disabled)return;const k=b.dataset.k;panel.shop?buy(k):(panel.say='',wearIt(panel.man,k));$('pBody').querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true})});
+$('pClose').addEventListener('click',closePanel);$('pAuto').addEventListener('click',()=>panel&&auto());$('panel').addEventListener('click',e=>{if(e.target===$('panel'))closePanel()});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&panel)closePanel()});
 function levelY(s,n){let y=ground(s.x,s.z)+.02+s.b[0].r*.97+lift(s.b[0].r);for(let i=1;i<=n;i++)y+=(s.b[i-1].r+s.b[i].r)*.86;return y}
 const topY=s=>levelY(s,s.b.length-1);
 const tall=s=>Math.round((topY(s)+s.b[s.b.length-1].r-ground(s.x,s.z))*100);
@@ -817,7 +952,7 @@ function puff(x,y,z,n,s,w=.2){for(let i=0;i<n;i++){const k=pi++%PN,a=Math.random
 const shots=[],gS=new T.SphereGeometry(.13,12,10);
 function shake(t){
   if(t.g&&!t.cow)for(const i of items)if(i.t===t&&i.how==='tree'){const a=Math.atan2(P.x-t.x,P.z-t.z)+(Math.random()-.5);i.x=t.x+Math.sin(a)*1.7*t.s;i.z=t.z+Math.cos(a)*1.7*t.s;reveal(i,2.6*t.s);say('木の上からなにか落ちてきた');ping(660)}
-  if(!t.g||t.amt<.35)return;buzz(22);t.amt=0;t.sh=1;const y=t.g.position.y;
+  if(!t.g||t.amt<.35)return;buzz(22);t.amt=0;t.sh=1;nutFall(t);const y=t.g.position.y;
   for(let i=0;i<5;i++)puff(t.x,y+(1+i*.8)*t.s,t.z,34,.9,(1.5-i*.25)*t.s*.7);
   pile(t.x,t.z,1.9*t.s,.22);noise(.5,500,.25);done('tree');
 }
@@ -864,8 +999,8 @@ function ping(f){if(!AC||mute)return;const o=AC.createOscillator(),g=AC.createGa
 function chime(){if(!AC||mute)return;[523,659,784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.65)})}
 
 /* ---------- 記録 ---------- */
-const GOALS=[['m1','直径100cmの雪玉をつくる'],['man','雪だるまをつくる'],['three','3段の雪だるまにする'],['town','街で雪だるまをつくる'],['farm','牧場で雪だるまをつくる'],['crowd','仕上げた雪だるまに牛を3頭あつめる'],['pet','牛を5頭なでる'],['find','飾りを6種類みつける'],['tr3','宝ものを3つみつける'],['trall','宝ものを全部みつける'],['show1','かまくらに宝ものを飾る'],['show9','宝ものを全部飾って花火を見る'],['deco','雪だるまを全部の飾りで仕上げる'],['tree','木の雪を落とす'],['hill','はなした雪玉を12m転がす'],['m2','直径250cmの雪玉をつくる']];
-const D={best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
+const GOALS=[['m1','直径100cmの雪玉をつくる'],['man','雪だるまをつくる'],['three','3段の雪だるまにする'],['town','街で雪だるまをつくる'],['farm','牧場で雪だるまをつくる'],['crowd','仕上げた雪だるまに牛を3頭あつめる'],['pet','牛を5頭なでる'],['find','飾りを6種類みつける'],['tr3','宝ものを3つみつける'],['trall','宝ものを全部みつける'],['show1','かまくらに宝ものを飾る'],['show9','宝ものを全部飾って花火を見る'],['deco','雪だるまを全部の飾りで仕上げる'],['nut10','どんぐりを10こひろう'],['shop','森のお店でどんぐりを交換する'],['fancy','お店の飾りを3つ付けた雪だるまをつくる'],['tree','木の雪を落とす'],['hill','はなした雪玉を12m転がす'],['m2','直径250cmの雪玉をつくる']];
+const D={nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
 const world=[null,null,null,null],serial=()=>({balls:balls.filter(b=>!b.st&&!b.hop).map(b=>[b.x,b.z,b.r]),st:stacks.filter(s=>s.b.length>1&&!s.b.some(b=>b.hop)).map(s=>[s.x,s.z,s.yaw,s.b.map(b=>b.r),s.w])}),pack=()=>{world[stage]=serial();return{D,snow:wi,time:ti,stage,...world[0],town:world[1],farm:world[2],den:world[3]}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}};
 const list=()=>{$('list').innerHTML=GOALS.map(([k,t])=>`<li class="${D.ok[k]?'ok':''}">${t}</li>`).join('');$('treH').textContent=`宝もの ${Object.keys(D.tr).length} / ${TALL.length}`;$('tre').innerHTML=TALL.map(([k,n])=>`<li class="${D.tr[k]?'ok':''}">${D.tr[k]?n:'？？？'}</li>`).join('');treLabel()};
@@ -896,7 +1031,7 @@ function near(){                            // 手の届く雪玉・土台
 }
 function fits(b){const s=b.st;if(s&&s.b.length>=3)return'この雪だるまはもう3段';const t=s?s.b[s.b.length-1]:b;return held.r>t.r*1.05?'土台より小さい雪玉ならのせられる':''}
 function act(){
-  wake();if(P.dive>0)return;const n=near();
+  wake();if(P.dive>0||panel)return;const n=near();
   if(held){
     if(n){const no=fits(n);if(no){say(no);return}
       const b=held;held=null;let s=n.st;if(!s){s={x:n.x,z:n.z,yaw:0,b:[n],f:null,w:{}};n.st=s;n.vx=n.vz=0;stacks.push(s)}
@@ -904,16 +1039,18 @@ function act(){
     held.vx=fx()*P.v*1.35;held.vz=fz()*P.v*1.35;held.run=0;held=null;save();return;
   }
   if(n){held=n;n.vx=n.vz=0;P.h=Math.atan2(n.x-P.x,n.z-P.z);return}
-  const m=man(),k=m&&lacks(m).find(k=>D.inv[k]>0);if(k){adorn(m,k);return}
+  if(shopAt()){openPanel({shop:true,say:'いらっしゃい！ どんぐりと飾りをこうかんするよ'});return}
+  const m=man();if(m&&canAdd(m)){openPanel({man:m});return}
   const pd=pedAt();if(pd>=0){setPed(pd);return}
   const c=petting();if(c){pet(c);return}
+  if(m){openPanel({man:m});return}
   const x=P.x+fx()*.62,z=P.z+fz()*.62;
   if(snowAt(x,z)<.09){say('ここは雪が足りない');return}
   if(balls.length>=40){say('雪玉がいっぱい。「メニュー」からまっさらにできる');return}
   buzz(12);carve(x,z,.45,.05);held=ball(x,z,.17);puff(x,ground(x,z)+.4,z,10,1);crunch(packs,.4,1.1);
 }
 function toss(dir){
-  wake();if(P.dive>0)return;if(held){say('先に雪玉をはなそう');return}if(P.throwT>0||shots.length>20)return;
+  wake();if(P.dive>0||panel)return;if(held){say('先に雪玉をはなそう');return}if(P.throwT>0||shots.length>20)return;
   if(dir!==undefined)P.h=dir;P.throwT=.35;const m=new T.Mesh(gS,white);m.castShadow=true;S.add(m);
   shots.push({m,x:P.x+fx()*.5,y:ground(P.x,P.z)+1.15,z:P.z+fz()*.5,vx:fx()*12,vy:4.2,vz:fz()*12});noise(.14,1800,.1);
 }
@@ -967,7 +1104,7 @@ on('bTre',()=>{if(!trst){trst=1;$('bTre').textContent='見つけた記録と展�
   for(let n=items.length;n--;)if(isT(items[n].k)){S.remove(items[n].g,items[n].gl);items.splice(n,1)}
   clueI=null;spawnT=0;list();say('宝ものがまたどこかに隠れた');save()});
 let rst=0;on('bReset',()=>{if(!rst){rst=1;$('bReset').textContent='雪だるまは消えて、飾りは手もとに戻ります。もう一度押す';return}
-  rst=0;$('bReset').textContent='雪原をまっさらにする';let back=0;for(const s of stacks)for(const[k]of ITEMS)if(s.w[k]){D.inv[k]=(D.inv[k]||0)+1;D.seen[k]=1;back++}
+  rst=0;$('bReset').textContent='雪原をまっさらにする';let back=0;for(const s of stacks)for(const k in s.w)if(s.w[k]){D.inv[k]=(D.inv[k]||0)+1;D.seen[k]=1;back++}
   for(let n=items.length;n--;)if(!isT(items[n].k)){S.remove(items[n].g,items[n].gl);items.splice(n,1)}
   clear();fresh();clueI=null;spawnT=0;bag();menu(false);say(back?`まっさらな雪になった。飾り${back}つが手もとに戻った`:'まっさらな雪になった');save()});
 const START=[[-1,4,Math.PI*1.12],[1.5,6.2,Math.PI*1.04],[-1.5,5,Math.PI*1.08],[0,5.5,Math.PI]],SAMPLE=[[2.6,1.2,-2.2,[.62,.42],{coal:1,twig:1}],[-3.4,.4,.35,[.6,.42],{coal:1,scarf:1}],[-4.6,1.6,.7,[.6,.42],{coal:1,pine:1}]];
@@ -981,7 +1118,7 @@ function enter(n){                          // ステージに入る（置いて
   fU.dome.value=n===3?1:0;relief();baseT.needsUpdate=true;if(t.depth)depth.set(t.depth);else fresh();bare.value.fromArray(BARE[n]);
   items.forEach(i=>S.remove(i.g,i.gl));items=[];spawnT=0;clueI=null;if(trophy){S.remove(trophy.g,trophy.gl);trophy=null}P.dive=0;hearts.forEach(h=>S.remove(h.s));hearts.length=0;shots.forEach(s=>S.remove(s.m));shots.length=0;
   [P.x,P.z,P.h]=START[n];P.v=0;yaw=P.h+(n===3?0:n?.12:.55);orbT=0;first=true;settleT=3;const w=world[n];
-  try{if(w){w.st.forEach(s=>put(...s));w.balls.forEach(b=>{ball(...b).shown=b[2]})}else if(SAMPLE[n])put(...SAMPLE[n])}catch(e){}
+  try{if(w){if(n===0)clearShop(w);w.st.forEach(s=>put(...s));w.balls.forEach(b=>{ball(...b).shown=b[2]})}else if(SAMPLE[n])put(...SAMPLE[n])}catch(e){}
   hit(P,.3);fox.position.y=ground(P.x,P.z);setTime();document.querySelectorAll('#stages button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
 }
 let going=false;
@@ -997,6 +1134,7 @@ function clear(){balls.forEach(b=>S.remove(b.m));stacks.forEach(s=>s.f&&S.remove
 /* ---------- 1コマ進める ---------- */
 let sweep=0,clock=0,uiT=0;
 function step(dt){
+  if(panel)return;
   clock+=dt;
   // 移動
   let ix=(key.r?1:0)-(key.l?1:0)+joy.x,iy=(key.u?1:0)-(key.d?1:0)-joy.y;let mag=Math.min(1,Math.hypot(ix,iy));if(P.dive>0){mag=0;P.dive-=dt;P.v=P.dive>.62?2.7:0;if(P.dive<.6&&!P.dug)dig()}
@@ -1038,7 +1176,7 @@ function step(dt){
     }
     b.shown+=(b.r-b.shown)*Math.min(1,dt*12);b.m.scale.setScalar(b.shown);b.m.position.set(b.x,b.y,b.z);
   }
-  pickups(dt);if(stage===1)runTram(dt);if(stage===2)runFarm(dt);if(stage===3)runGal(dt);
+  pickups(dt);if(stage===0)runShop();if(stage===1)runTram(dt);if(stage===2)runFarm(dt);if(stage===3)runGal(dt);
   // 投げた雪玉
   for(let i=shots.length;i--;){const s=shots[i];s.vy-=11*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.m.position.set(s.x,s.y,s.z);let end=false;
     const g=ground(s.x,s.z);if(s.y<g+snowAt(s.x,s.z)){end=true;pile(s.x,s.z,.32,.12)}
@@ -1070,7 +1208,7 @@ function step(dt){
     if(t>.43){legs.forEach((l,i)=>l.rotation.x=Math.sin(clock*26+i)*.5);tail.rotation.y=Math.sin(clock*22)*.5}}
   // 表示
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
-  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':m&&lacks(m).some(k=>D.inv[k]>0)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
+  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
     $('cm').textContent=held?Math.round(held.r*200):0;$('rec').textContent=`最大 ${D.best} cm　雪だるま ${D.made} 体`}
   coach();
 }
@@ -1091,6 +1229,7 @@ function frame(dt){
   for(let i=1;i<9;i++){const t=i/10,g=ground(lerp(P.x,eye.x,t),lerp(P.z,eye.z,t))+.6,a=gy+.9;eye.y=Math.max(eye.y,a+(g-a)/t)} // 丘で隠れないように持ち上げる
   let cut=1;for(let i=4;i<=20&&cut===1;i++){const t=i/20,x=lerp(P.x,eye.x,t),z=lerp(P.z,eye.z,t),y=lerp(gy+.9,eye.y,t);if(stage===3&&inDome(P.x,P.z,7.2)&&z<DOME.z&&Math.hypot(x-DOME.x,y,z-DOME.z)>6.7){cut=Math.max(.2,t-.05);break}for(const s of solids)if(s.hw?s.h>2&&gap(s,x,z)<.35&&y<ground(s.x,s.z)+s.h+.6:s.r>2?gap(s,x,z)<.35&&y<ground(s.x,s.z)+4.9:s.s>1.6&&Math.hypot(s.x-P.x,s.z-P.z)>2.6&&Math.hypot(s.x-x,s.z-z)<1.75*s.s*(1-(y-ground(s.x,s.z)-s.s)/(5*s.s))){cut=Math.max(.2,t-.05);break}}
   if(cut<1)eye.set(lerp(P.x,eye.x,cut),lerp(gy+1.5,eye.y,cut)+(1-cut)*3,lerp(P.z,eye.z,cut)); // 建物の手前でカメラを止める
+  if(panel)focusCam();
   const k=first?1:1-Math.exp(-dt*(cut<1?14:7));first=false;cam.position.lerp(eye,k);look.lerp(tgt,k);cam.lookAt(look);
   sky.position.copy(cam.position);fU.eye.value.copy(cam.position);
   const s=TM[ti][5],q=.5,sx=Math.round(P.x/q)*q,sz=Math.round(P.z/q)*q;sun.target.position.set(sx,1,sz);sun.position.set(sx+s[0]*1.4,1+s[1]*1.4,sz+s[2]*1.4);
@@ -1116,7 +1255,7 @@ function start(d){
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},mode(w,t){wi=w;ti=t;setSnow();setTime()}};
+window.game={quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},mode(w,t){wi=w;ti=t;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
