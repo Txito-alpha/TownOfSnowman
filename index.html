@@ -1085,9 +1085,9 @@ $('pBody').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b|
 $('pClose').addEventListener('click',closePanel);$('pAuto').addEventListener('click',()=>panel&&auto());$('panel').addEventListener('click',e=>{if(e.target===$('panel'))closePanel()});
 addEventListener('keydown',e=>{if(e.code==='Escape'&&panel)closePanel()});
 /* ---------- 湖の釣りと、商人ペンギン ---------- */
-// [キー, 名前, 出やすさ, 小さい, 大きい, あわせる時間]
-const FISH=[['waka','ワカサギ',46,7,15,1.25],['masu','ニジマス',26,24,48,1.1],['iwana','イワナ',16,20,42,1],['kori','こおりウオ',9,15,30,.9],['hoshi','ホシウオ',3,30,66,.85]];FISH.forEach(f=>NAME[f[0]]=f[1]);
-const HOLE={x:3.4,z:-3.4},fish={on:false,ph:0,t:0,nib:0,rod:null,line:null,bob:null,ex:null},FMat={};
+// [キー, 名前, 出やすさ, 小さい, 大きい, あわせる時間, 引く回数]
+const FISH=[['waka','ワカサギ',46,7,15,.85,1],['masu','ニジマス',26,24,48,.75,2],['iwana','イワナ',16,20,42,.68,2],['kori','こおりウオ',9,15,30,.62,3],['hoshi','ホシウオ',3,30,66,.56,3]];FISH.forEach(f=>NAME[f[0]]=f[1]);
+const HOLE={x:3.4,z:-3.4},fish={on:false,ph:0,t:0,fk:0,nt:0,hit:0,lk:0,rod:null,line:null,bob:null,ex:null},FMat={};
 function fishModel(g,k,s=1){                 // 頭が +x を向く
   const m=(n,c,o)=>FMat[n]||(FMat[n]=mat(c,o)),B={waka:[m('w1',0xc9d8e4,{roughness:.25,metalness:.3}),m('w2',0x8fa9bd),.62,.15],masu:[m('m1',0x9db58a,{roughness:.35}),m('m2',0xe07a7e),.72,.24],iwana:[m('i1',0x6d6350,{roughness:.4}),m('i2',0xe8b45c),.72,.22],kori:[m('k1',0xaee6ff,{emissive:0x3a9fd8,emissiveIntensity:.55,roughness:.08}),m('k2',0xe6f9ff,{emissive:0x7fd4ff,emissiveIntensity:.5}),.68,.25],hoshi:[m('h1',0x2c2468,{emissive:0x2a1c80,emissiveIntensity:.8,roughness:.2}),K.star,.8,.3]}[k],[a,b,l,h]=B,o=new T.Group();o.scale.setScalar(s);g.add(o);
   cBall(o,a,0,0,0,l,h,h*.55);const t=new T.Shape();t.moveTo(0,0);t.lineTo(-.34,.26);t.lineTo(-.24,0);t.lineTo(-.34,-.26);t.closePath();add(o,slab(t,.03),b,-l*.86,0,-.015);
@@ -1105,11 +1105,16 @@ function startFish(){
     fish.ex=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false}));fish.ex.renderOrder=5;S.add(fish.rod,fish.line,fish.bob,fish.ex)}
   P.h=Math.atan2(HOLE.x-P.x,HOLE.z-P.z);P.v=P.sx=P.sz=0;fish.on=true;fish.ph=0;cast();for(const m of[fish.rod,fish.line,fish.bob])m.visible=true;fish.st.forEach(m=>m.visible=false);say('糸をたらした。「！」が出たらひこう');puff(HOLE.x,ground(HOLE.x,HOLE.z)+.15,HOLE.z,6,.7);noise(.15,900,.08);uiT=0;
 }
-const cast=()=>{fish.ph=0;fish.t=2.2+Math.random()*5;fish.nib=Math.random()<.55?.9+Math.random()*1.2:0};
+// ph 0:待つ 1:つついているだけ 2:「！」 3:かかった魚と引っぱりあい
+const cast=(more=0)=>{fish.ph=0;fish.hit=0;fish.t=1.8+Math.random()*3.4+more;fish.fk=Math.floor(Math.random()*4)};   // fk: にせのあたりの回数
+const bite=y=>{fish.ph=2;fish.t=fish.k[5];ping(1320);noise(.2,1100,.14);puff(HOLE.x,y+.1,HOLE.z,10,1);if(typeof buzz==='function')buzz(60);uiT=0};
 function endFish(){if(!fish.on)return;fish.on=false;for(const m of[fish.rod,fish.line,fish.bob,fish.ex])m.visible=false;fish.st.forEach(m=>m.visible=true);uiT=0}
 function reel(){                             // ボタンを押したとき
+  if(fish.lk>0)return;                       // 続けて押してしまったぶんは数えない
   if(fish.ph===0){endFish();say('さおを上げた');return}
-  if(fish.ph===1){say('はやすぎた！ まだつついているだけ');cast();return}
+  if(fish.ph===1){say('はやすぎた！ 魚がおどろいてはなれた');cast(2);fish.lk=.6;return}
+  if(fish.ph===3){say('引くのがはやい！ にげられた…');puff(HOLE.x,ground(HOLE.x,HOLE.z)+.1,HOLE.z,8,.8);cast(1);fish.lk=.6;uiT=0;return}
+  if(++fish.hit<fish.k[6]){fish.ph=3;fish.t=.6+Math.random()*1.3;fish.lk=.25;say(`かかった！ 「！」であと${fish.k[6]-fish.hit}回ひこう`);puff(HOLE.x,ground(HOLE.x,HOLE.z)+.1,HOLE.z,14,1.4);noise(.2,800,.14);if(typeof buzz==='function')buzz(30);uiT=0;return}
   const f=fish.k,cm=Math.round(f[3]+(f[4]-f[3])*Math.random()**1.5),k=f[0];endFish();D.fish[k]=(D.fish[k]||0)+1;const nw=!D.fgot[k],rec=cm>(D.fbest[k]||0);D.fgot[k]=1;if(rec)D.fbest[k]=cm;
   const y=ground(HOLE.x,HOLE.z)+.2;puff(HOLE.x,y,HOLE.z,26,2.2);noise(.35,700,.2);k==='waka'?ping(880):chime();if(typeof buzz==='function')buzz([25,40,45]);
   say(`${f[1]} ${cm}cm をつった！（${D.fish[k]}ひき）`+(nw?' はじめての魚':rec?' いちばんの大きさ':''));sayT=3.2;done('fish');if(FISH.every(q=>D.fgot[q[0]]))done('fish5');if(!D.merN)MER.next=Math.min(MER.next,15);
@@ -1118,12 +1123,13 @@ function reel(){                             // ボタンを押したとき
 function runFish(dt){
   if(!fish.on)return;
   if(Math.hypot(joy.x,joy.y)>.45||key.u||key.d||key.l||key.r){endFish();say('つりをやめた');return}
-  P.v=P.sx=P.sz=0;const y=ground(HOLE.x,HOLE.z)+.07,sn=Math.sin(P.h),cs=Math.cos(P.h);let dip=Math.sin(clock*2.2)*.012;fish.t-=dt;
-  if(fish.ph===0){if(fish.nib&&fish.t<fish.nib){fish.ph=1;fish.nt=.5}else if(fish.t<0){
-      fish.ph=2;const w=FISH.map(f=>f[2]*(f[0]==='hoshi'&&met.t>0?8:1));let q=Math.random()*w.reduce((a,b)=>a+b);fish.k=FISH[w.findIndex(v=>(q-=v)<0)]||FISH[0];fish.t=fish.k[5];ping(1320);noise(.2,1100,.14);puff(HOLE.x,y+.1,HOLE.z,10,1);if(typeof buzz==='function')buzz(60);uiT=0}}
-  else if(fish.ph===1){dip=-Math.abs(Math.sin(fish.nt*13))*.05;if((fish.nt-=dt)<0){fish.ph=0;fish.nib=0}}
-  else{dip=-.16+Math.sin(clock*32)*.03;if(fish.t<0){say('にげられた…');puff(HOLE.x,y,HOLE.z,8,.8);cast();uiT=0}}
-  const a=new T.Vector3(P.x+sn*.42,ground(P.x,P.z)+.62,P.z+cs*.42),pull=fish.ph===2?.22:0,b=new T.Vector3(HOLE.x-sn*.05,y+1.35-pull,HOLE.z-cs*.05),c=new T.Vector3(HOLE.x,y+dip,HOLE.z);seg(fish.rod,a,b);fish.bob.position.copy(c);seg(fish.line,b,c.clone().setY(c.y+.06));
+  P.v=P.sx=P.sz=0;const y=ground(HOLE.x,HOLE.z)+.07,sn=Math.sin(P.h),cs=Math.cos(P.h);let dip=Math.sin(clock*2.2)*.012;fish.t-=dt;fish.lk-=dt;
+  if(fish.ph===0){if(fish.t<0){if(fish.fk>0){fish.fk--;fish.ph=1;fish.nt=.3+Math.random()*.35}else{
+      const w=FISH.map(f=>f[2]*(f[0]==='hoshi'&&met.t>0?8:1));let q=Math.random()*w.reduce((a,b)=>a+b);fish.k=FISH[w.findIndex(v=>(q-=v)<0)]||FISH[0];bite(y)}}}
+  else if(fish.ph===1){dip=-Math.abs(Math.sin(fish.nt*13))*.05;if((fish.nt-=dt)<0){fish.ph=0;fish.t=.35+Math.random()*1.5}}
+  else if(fish.ph===3){dip=-.1+Math.sin(clock*9)*.04;if(fish.t<0)bite(y)}
+  else{dip=-.16+Math.sin(clock*32)*.03;if(fish.t<0){say('にげられた…');puff(HOLE.x,y,HOLE.z,8,.8);cast();fish.lk=.6;uiT=0}}
+  const a=new T.Vector3(P.x+sn*.42,ground(P.x,P.z)+.62,P.z+cs*.42),pull=fish.ph===2?.22:fish.ph===3?.14+Math.sin(clock*9)*.05:0,b=new T.Vector3(HOLE.x-sn*.05,y+1.35-pull,HOLE.z-cs*.05),c=new T.Vector3(HOLE.x,y+dip,HOLE.z);seg(fish.rod,a,b);fish.bob.position.copy(c);seg(fish.line,b,c.clone().setY(c.y+.06));
   fish.ex.visible=fish.ph===2;if(fish.ph===2){fish.ex.position.set(P.x,fox.position.y+1.75,P.z);fish.ex.scale.setScalar(.62+.08*Math.sin(clock*22))}
 }
 /* 商人ペンギン：湖にたまに来て、しばらくすると帰る */
@@ -1479,7 +1485,7 @@ function step(dt){
     if(t>.43){legs.forEach((l,i)=>l.rotation.x=Math.sin(clock*26+i)*.5);tail.rotation.y=Math.sin(clock*22)*.5}}
   // 表示
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
-  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=fish.on?(fish.ph===2?'いまだ！':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':merAt()?'交換':holeAt()?'つる':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
+  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=fish.on?(fish.ph===2?'いまだ！':fish.ph===3?'まって':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':merAt()?'交換':holeAt()?'つる':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
     $('cm').textContent=held?Math.round(held.r*200):0;$('rec').textContent=`最大 ${D.best} cm　雪だるま ${D.made} 体`}
   coach();
 }
