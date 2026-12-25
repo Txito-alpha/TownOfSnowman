@@ -1063,6 +1063,98 @@ function buildRides(){
     const f=gates[0],s=signTex('ドーナツくぐり','#d6517d',512,112,62);add(f.g,box(2.5,.56,.1),[K.cream,K.cream,K.cream,K.cream,s,s],0,2.35,0);
     arrow=add(G,merge([new T.ConeGeometry(.42,.7,4).rotateX(Math.PI).translate(0,0,0),box(.26,.6,.26).translate(0,.6,0)]),mat(0xff5f8f,{emissive:0xff3f7f,emissiveIntensity:.7}),0,0,0,false)}
 }
+/* ---------- 場所ごとのBGM ---------- */
+// 曲は楽譜から作る。1小節を | で区切り、1文字分が八分音符。- はのばす、. は休む。[和音の名前, メロディー]
+// k:楽器 s:はずみ（裏拍のおくれ） v:音量
+const BGM=[
+  {n:'森',bpm:100,st:6,k:'waltz',v:.9,f:'ABCB',p:{
+    A:['D Bm G A D F#m G A','F#5 - - - A5 - | F#5 - - - D5 - | B4 - D5 - G5 - | E5 - - - - . | F#5 - A5 - D6 - | C#6 - - - A5 - | B5 - A5 - G5 - | E5 - - - - .'],
+    B:['D Bm G A D F#m A D','F#5 - - - A5 - | F#5 - - - D5 - | B4 - D5 - G5 - | E5 - - - - . | F#5 - A5 - D6 - | C#6 - - - A5 - | G5 - - F#5 E5 - | D5 - - - - .'],
+    C:['G A F#m Bm Em A D D','B5 - - - D6 - | C#6 - - - A5 - | A5 - F#5 - C#5 - | D5 - - - F#5 - | G5 - - F#5 E5 - | E5 - C#5 - E5 - | F#5 - A5 - F#5 - | D5 - - - - .']}},
+  {n:'街',bpm:112,st:8,k:'jazz',s:.3,v:.95,f:'ACB',p:{
+    A:['Fmaj7 Dm7 Gm7 C7 Am7 D7 Gm7 C7','A5 - C6 A5 - G5 F5 - | A5 - - - F5 - D5 - | Bb5 - A5 G5 - F5 D5 - | E5 - - - G5 - . . | C6 - C6 A5 - G5 E5 - | F#5 - - - A5 - C6 - | Bb5 - A5 Bb5 - G5 - - | E5 - G5 - C5 - . .'],
+    B:['Fmaj7 Dm7 Gm7 C7 Am7 D7 C7 F6','A5 - C6 A5 - G5 F5 - | A5 - - - F5 - D5 - | Bb5 - A5 G5 - F5 D5 - | E5 - - - G5 - . . | C6 - C6 A5 - G5 E5 - | F#5 - - - A5 - C6 - | E5 - G5 - Bb5 - G5 - | A5 - F5 - - - . .'],
+    C:['Bbmaj7 Bbm6 Am7 D7 Gm7 C7 Fmaj7 C7','D6 - - - Bb5 - A5 - | Db6 - - - Bb5 - G5 - | C6 - - - A5 - E5 - | F#5 - A5 - - - . . | G5 - Bb5 D6 - - Bb5 - | G5 - E5 - Bb5 - G5 - | A5 - C6 - A5 - F5 - | G5 - - - - - . .']}},
+  {n:'牧場',bpm:116,st:8,k:'farm',s:.08,v:.9,f:'ACB',p:{
+    A:['G G C G D D C G','D5 - G5 A5 B5 - G5 - | B5 - A5 G5 D5 - - - | E5 - G5 - E5 - C5 - | D5 - - - - - . . | F#5 - A5 - F#5 - D5 - | A5 - B5 A5 F#5 - - - | E5 - G5 - C6 - G5 - | B5 - - - - - . .'],
+    B:['G G C G D G D G','D5 - G5 A5 B5 - G5 - | B5 - A5 G5 D5 - - - | E5 - G5 - E5 - C5 - | D5 - - - - - . . | F#5 - A5 - C6 - A5 - | B5 - G5 - D5 - - - | F#5 - E5 - A5 - F#5 - | G5 - - - - - . .'],
+    C:['Em C G D Em C D D','B5 - - - G5 - E5 - | C6 - B5 - G5 - - - | B5 - A5 G5 D5 - G5 - | A5 - - - - - . . | B5 - - - G5 - E5 - | E5 - G5 - C6 - E6 - | D6 - C6 - A5 - F#5 - | A5 - - - - - . .']}},
+  {n:'お宝',bpm:76,st:8,k:'cave',v:.85,f:'AB',p:{
+    A:['Am F Dm E Am F E Am','E5 - - - A5 - B5 - | C6 - - - A5 - - - | F5 - - - A5 - D6 - | B5 - - - G#5 - - - | C6 - - - B5 - A5 - | A5 - - - F5 - C5 - | E5 - - - G#5 - B5 - | A5 - - - - - . .'],
+    B:['C G Am F Dm F E E','G5 - - - E5 - G5 - | D6 - - - B5 - - - | C6 - - - E6 - C6 - | A5 - - - - - . . | D6 - - - A5 - F5 - | C6 - - - A5 - F5 - | G#5 - - - B5 - E6 - | B5 - - - - - . .']}},
+  {n:'星ふる湖',bpm:66,st:8,k:'lake',v:.85,f:'AB',p:{
+    A:['Ebmaj7 Cm7 Abmaj7 Bb Ebmaj7 Gm7 Abmaj7 Abm6','G5 - - - Bb5 - - - | G5 - - - - - Eb5 - | C5 - - - Eb5 - - - | D5 - - - - - . . | G5 - - - Bb5 - - - | D6 - - - - - Bb5 - | C6 - - - Eb6 - - - | B5 - - - - - . .'],
+    B:['Eb Bb Cm7 Abmaj7 Fm7 Abmaj7 Bb Bb','Bb5 - - - G5 - - - | F5 - - - D5 - - - | Eb5 - - - G5 - - - | C5 - - - - - . . | Ab5 - - - C6 - - - | Eb6 - - - C6 - Ab5 - | Bb5 - - - F5 - - - | D5 - - - - - . .']}},
+  {n:'雪合戦場',bpm:150,st:8,k:'duel',v:1,f:'ACB',p:{
+    A:['Am Am F G Am Am F E','A5 - A5 C6 - B5 A5 - | E5 - A5 - E5 - . . | F5 - A5 C6 - A5 F5 - | G5 - B5 - D6 - B5 - | C6 - C6 E6 - D6 C6 - | A5 - C6 - E5 - . . | F5 - A5 - C6 - A5 - | B5 - G#5 - E5 - . .'],
+    B:['Am Am F G Am F E Am','A5 - A5 C6 - B5 A5 - | E5 - A5 - E5 - . . | F5 - A5 C6 - A5 F5 - | G5 - B5 - D6 - B5 - | C6 - C6 E6 - D6 C6 - | A5 - C6 - F5 - A5 - | B5 - C6 B5 - G#5 E5 - | A5 - - - A5 - . .'],
+    C:['C G Am F C G F E','G5 - C6 - E6 - C6 - | D6 - B5 - G5 - - - | C6 - A5 - E6 - C6 - | A5 - - - C6 - . . | E6 - C6 - G5 - C6 - | B5 - D6 - G6 - D6 - | C6 - A5 - F5 - A5 - | G#5 - B5 - E6 - . .']}},
+  {n:'おかしの国',bpm:126,st:8,k:'candy',s:.12,v:.9,f:'ACB',p:{
+    A:['C C Dm G C Am Dm G','G5 . E5 . G5 C6 - . | E6 . C6 . G5 - - . | A5 . F5 . A5 D6 - . | B5 . G5 . D5 - - . | E5 F5 G5 . C6 . G5 . | A5 . C6 . E6 - C6 . | D6 . A5 . F5 . A5 . | G5 - - . B5 . D6 .'],
+    B:['C C Dm G C Dm G C','G5 . E5 . G5 C6 - . | E6 . C6 . G5 - - . | A5 . F5 . A5 D6 - . | B5 . G5 . D5 - - . | E5 F5 G5 . C6 . G5 . | F5 . A5 . D6 . A5 . | B5 . G5 . F5 . D5 . | C5 . E5 . C6 - - .'],
+    C:['F Fm C A7 Dm G C G','A5 - C6 - F6 - C6 - | Ab5 - C6 - F6 - - - | E6 - C6 - G5 - E5 - | C#6 - - - E6 - A5 - | F5 . A5 . D6 . F6 . | D6 . B5 . G5 . B5 . | C6 . G5 . E5 . G5 . | D6 - - - . . . .']}}];
+const BNOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11},bPc=s=>BNOTE[s[0]]+(s[1]==='#'?1:s[1]==='b'?-1:0),bHz=m=>440*2**((m-69)/12);
+const BCH={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],6:[0,4,7,9],m6:[0,3,7,9]};
+const bChord=s=>{const r=s[1]==='#'||s[1]==='b'?2:1;return{r:bPc(s),t:BCH[s.slice(r)]}};
+const bMidi=s=>bPc(s)+12*(+s.at(-1)+1);
+function bgmBars(b){                         // 楽譜を、小節ごとの和音と音の並びに直す
+  return[...b.f].flatMap(k=>{const[c,m]=b.p[k],q=m.split('|').map(x=>x.trim().split(/\s+/));return c.split(' ').map((x,i)=>{const n=[];q[i].forEach((y,j)=>{if(y==='-'){if(n.length)n.at(-1).d++}else if(y!=='.')n.push({i:j,m:bMidi(y),d:1})});return{c:bChord(x),n,len:q[i].length}})});
+}
+// 楽器。w:重ねる音 [高さの倍率, 大きさ] a:立ち上がり r:余韻 hold:のばすか vib:ゆれ
+const bWave=(ty,n,cut,v=1,r=1)=>f=>{const l=[];for(let k=1;k<=n;k++){if(ty!=='saw'&&k%2===0)continue;const h=k*r*f;l.push([k*r,v*(ty==='tri'?(k%4===1?1:-1)*.81/(k*k):ty==='sq'?1.27/k:.64/k)/Math.sqrt(1+(h/cut)**4)])}return l},bMix=(...q)=>f=>q.flatMap(w=>w(f)),bSin=(...l)=>()=>l;
+const BV={box:{w:bSin([1,1],[4,.22]),a:.004,r:1.3},glock:{w:bSin([1,1],[2.76,.18],[5.4,.06]),a:.003,r:1.6},vib:{w:bSin([1,1],[4,.12]),a:.008,r:1.1},toy:{w:bMix(bWave('tri',5,9e3,.8),bSin([3,.2],[6.2,.05])),a:.003,r:.42},marim:{w:bMix(bWave('tri',5,9e3,.25),bSin([1,1],[3.9,.28])),a:.003,r:.38},
+  harp:{w:bWave('tri',7,1800),a:.005,r:.9},banjo:{w:bMix(bWave('saw',10,2200,.5),bWave('tri',3,2200,.3,2)),a:.003,r:.26},pizz:{w:bMix(bWave('tri',7,1500),bSin([2,.2])),a:.004,r:.2},acc:{w:bMix(bWave('sq',7,1700,.32),bWave('sq',7,1700,.3,1.006),bWave('saw',4,1700,.1,2)),a:.04,r:.12,hold:1},flute:{w:bSin([1,1],[2,.08],[3,.03]),a:.12,r:.5,hold:1,vib:4.6},reed:{w:bMix(bWave('sq',7,2000,.4),bWave('tri',5,2000,.5)),a:.015,r:.1,hold:1},
+  pad:{w:bMix(bWave('tri',5,900,.6),bWave('tri',5,900,.6,1.004)),a:.7,r:1.4,hold:1},bass:{w:bMix(bWave('tri',7,700),bSin([2,.25])),a:.01,r:.16,hold:1}};
+const BSR=24000;
+function bTone(k,m,d){                       // 音ひとつの波
+  const q=BV[k],f=bHz(m),n=((q.hold?Math.max(d,q.a)+q.r:q.r+.1)*BSR)|0,o=new Float32Array(n),A=q.a*BSR,D=Math.max(d,q.a)*BSR,R=q.r*BSR;
+  for(const[r,a]of q.w(f)){const w=6.283185*f*r/BSR;if(w>2.9)continue;
+    if(q.vib&&d>.8){let p=0;for(let i=0;i<n;i++){p+=w*(1+.005*Math.min(1,i/BSR/.9)*Math.sin(6.283*q.vib*i/BSR));o[i]+=Math.sin(p)*a}}
+    else{const c=2*Math.cos(w);let y1=0,y2=-Math.sin(w);for(let i=0;i<n;i++){o[i]+=y1*a;const y=c*y1-y2;y2=y1;y1=y}}}
+  const e=Math.exp(-9.2/R);let g=1;for(let i=0;i<n;i++){let v;if(i<A)v=i/A;else if(q.hold)v=i<D?1:Math.max(0,1-(i-D)/R);else{g*=e;v=g}if(n-i<200)v*=(n-i)/200;o[i]*=v}
+  return o;
+}
+function bHit(f,d,ty){                       // シャカシャカ、カッという音
+  const n=(d+.01)*BSR|0,o=new Float32Array(n),w=6.283185*f/BSR,s=Math.sin(w)/(ty==='hi'?1.41:2),c=Math.cos(w),a0=1+s,b=ty==='hi'?[(1+c)/2,-1-c,(1+c)/2]:[s,0,-s];let x1=0,x2=0,y1=0,y2=0;
+  for(let i=0;i<n;i++){const x=Math.random()*2-1,y=(b[0]*x+b[1]*x1+b[2]*x2+2*c*y1-(1-s)*y2)/a0;x2=x1;x1=x;y2=y1;y1=y;o[i]=y*Math.exp(-7*i/BSR/d)}return o;
+}
+function bDrum(f,d){const n=d*BSR|0,o=new Float32Array(n);let p=0;for(let i=0;i<n;i++){const t=i/BSR;p+=6.283185*f*(1+1.2*Math.exp(-t*40))/BSR;o[i]=Math.sin(p)*Math.exp(-7*t/d)*Math.min(1,(n-i)/100)}return o}
+async function bgmMake(b){                   // 1曲を先に音へ直しておく。画面が止まらないよう、少しずつ進める
+  let t0=performance.now();const rest=async()=>{if(performance.now()-t0>5){await new Promise(r=>setTimeout(r,8));t0=performance.now()}};
+  const bars=bgmBars(b),e=30/b.bpm,L=bars.length*b.st*e,F=Math.round(L*BSR),X=[new Float32Array(F),new Float32Array(F)],W=new Float32Array(F),memo=new Map(),ev=[],far=b.k==='cave'||b.k==='lake',PAN={l:[1.15,.7],c:[1,1],r:[.7,1.15]};
+  const play=(k,m,t,d,v,p='c',s=.25)=>ev.push([k+m+(BV[k].hold?'/'+d.toFixed(3):''),()=>bTone(k,m,d),t,k==='bass'?v*.5:v,p,s]),hit=(t,f,d,v,ty='mid',p='c')=>ev.push(['h'+f+ty+d,()=>bHit(f,d,ty),t,v*1.6,p,0]),drum=(t,f,d,v)=>ev.push(['d'+f,()=>bDrum(f,d),t,v*.6,'c',0]),bells=(t,v)=>{hit(t,7200,.09,v,'hi','r');hit(t+.03,8800,.06,v*.6,'hi','r')};
+  const near=(pc,lo)=>lo+((pc-lo)%12+12)%12;   // lo から上で、いちばん近い高さ
+  bars.forEach(({c,n},bi)=>{
+    const T=bi*b.st*e,at=i=>T+(i+(i%2?b.s||0:0))*e,R=near(c.r,38),ch=c.t.map(y=>near(c.r+y,55)).sort((a,z)=>a-z),up=[...ch,...ch.map(y=>y+12)],half=bi>=bars.length/3&&bi<bars.length*2/3;
+    const mel=(k,v,o=0,p='c',s=.3)=>n.forEach(y=>play(k,y.m+o,at(y.i),y.d*e*.94,v*(y.i?.9:1),p,s)),pad=v=>ch.forEach(y=>play('pad',y,T,b.st*e-.3,v,'l',.1));
+    if(b.k==='waltz'){mel('box',.3);if(half)mel('flute',.07,-12,'l');play('bass',R,at(0),e*1.6,.2,'c',0);[up[0],up[1],up[2],up[3],up[2],up[1]].forEach((y,i)=>i&&play('harp',y,at(i),e,.085,i%2?'l':'r'));pad(.018);if(bi%2===0)bells(at(0),.012)}
+    if(b.k==='jazz'){mel('vib',.26);const w=[R,R+c.t[1],R+c.t[2],R+c.t.at(-1)];w.forEach((y,i)=>play('bass',y,at(i*2),e*1.5,.24,'c',0));for(const i of[3,6])ch.forEach(y=>play('harp',y,at(i),e,.05,'l',.1));for(let i=0;i<8;i++)if(i%2===0||i===3||i===7)hit(at(i),6500,i%4===2?.11:.05,i%4===2?.035:.018,'hi','r')}
+    if(b.k==='farm'){mel('acc',.11,0,'c',.15);play('bass',R,at(0),e*1.2,.24,'c',0);play('bass',near(c.r+7,36),at(4),e*1.2,.21,'c',0);[0,1,2,1,2,1,2,1].forEach((y,i)=>i%4&&play('banjo',up[y+(i>4?1:0)],at(i),e,.09,'l',.05));for(const i of[2,6]){hit(at(i),2100,.05,.07);hit(at(i),5200,.04,.03,'hi')}if(bi%2)play('marim',ch[2]+12,at(7),e,.05,'r')}
+    if(b.k==='cave'){mel('glock',.2,0,'c',.5);pad(.035);play('bass',R,T,e*6,.13,'c',0);[4,2,3,1].forEach((y,i)=>play('box',up[Math.min(y,up.length-1)]+12,at(i*2+1),e,.035,i%2?'l':'r',.5));if(bi%4===3)[0,1,2].forEach(i=>play('glock',up[i]+24,at(6)+i*.13,e,.02,'r',.6))}
+    if(b.k==='lake'){mel('flute',.17,0,'c',.45);pad(.04);play('bass',R,T,e*7,.12,'c',0);[0,2,3,4,5,4,3,2].forEach((y,i)=>play('box',up[Math.min(y,up.length-1)]+12,at(i),e,.05-(i%2)*.015,i%2?'l':'r',.5))}
+    if(b.k==='duel'){mel('marim',.26,0,'c',.1);mel('reed',half?.09:.05,half?0:-12,'l',.05);for(let i=0;i<8;i++)play('bass',i%4===3?R+12:R,at(i),e*.6,.2,'c',0);for(const i of[0,3,4])drum(at(i),52,.16,i===3?.2:.32);for(const i of[2,6]){hit(at(i),1700,.12,.13);hit(at(i),5200,.09,.05,'hi')}for(let i=0;i<8;i++)hit(at(i),7500,.035,i%2?.022:.035,'hi','r');for(const i of[1,5])ch.forEach(y=>play('pizz',y,at(i),e,.05,'r',0))}
+    if(b.k==='candy'){mel('toy',.27,0,'c',.2);if(half)mel('glock',.05,12,'r');play('pizz',R+12,at(0),e,.26,'c',0);play('pizz',near(c.r+7,43),at(4),e,.22,'c',0);for(const i of[2,6])ch.forEach(y=>play('pizz',y+12,at(i),e,.065,'l',.05));for(const i of[3,7])hit(at(i),3200,.03,.05,'mid','r');if(bi%2===0)bells(at(0),.02);if(bi%8===7)[0,1,2,3].forEach(i=>play('glock',up[i]+12,at(4)+i*e*.5,e,.06,'r',.3))}
+  });
+  for(const[key,mk,t,v,p,s]of ev){            // つぎつぎに重ねる。曲の終わりをこえた余韻は、頭にもどす
+    let o=memo.get(key);if(!o)memo.set(key,o=mk());const[l,r]=PAN[p],a=v*l,c=v*r,w=v*s,at=((t*BSR|0)%F+F)%F,A=X[0],B=X[1];
+    for(let i=0,j=at;i<o.length;i++){const y=o[i];A[j]+=y*a;B[j]+=y*c;W[j]+=y*w;if(++j===F)j=0}await rest();
+  }
+  {const n=(far?e*1.5:e)*BSR|0,fb=far?.42:.2,h=new Float32Array(n);let z=0;   // やまびこ。2周まわして、頭にも響きを残す
+    for(let q=0;q<2;q++)for(let i=0,j=0;i<F;i++){const y=h[j];z+=(y-z)*.44;h[j]=W[i]+z*fb;if(q){X[0][i]+=z;X[1][i]+=z}if(++j===n)j=0;if(!(i&32767))await rest()}}
+  let sum=0,pk=0;for(const d of X){for(let i=0;i<F;i++){sum+=d[i]*d[i];const y=Math.abs(d[i]);if(y>pk)pk=y}await rest()}
+  const k=Math.min(.085/Math.sqrt(sum/F/2),.8/pk)*b.v,u=AC.createBuffer(2,F,BSR);for(let c=0;c<2;c++){const d=u.getChannelData(c),x=X[c];for(let i=0;i<F;i++)d[i]=x[i]*k;await rest()}return u;
+}
+const bgm={i:-1,now:null,made:new Map(),bad:0,vol:.55};
+function bgmFade(q,s){const t=AC.currentTime,g=q.g.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+s);q.s.stop(t+s+.05);setTimeout(()=>{q.s.disconnect();q.g.disconnect()},(s+.3)*1000)}
+function bgmTick(){                          // いまの場所の曲に合わせる。音なしのあいだは止める
+  if(!AC||AC.state!=='running')return;const want=mute||document.hidden?-1:stage;if(want===bgm.i)return;
+  bgm.i=want;if(bgm.now){bgmFade(bgm.now,want<0?.2:.8);bgm.now=null}if(want<0||bgm.bad>3)return;
+  let p=bgm.made.get(want);if(p)bgm.made.delete(want);else p=bgmMake(BGM[want]);bgm.made.set(want,p);while(bgm.made.size>2)bgm.made.delete(bgm.made.keys().next().value);   // 覚えておくのは2曲まで
+  p.then(u=>{if(bgm.i!==want||bgm.now||!AC)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime+.05;s.buffer=u;s.loop=true;g.gain.value=0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(bgm.vol,t+1.6);s.connect(g).connect(AC.destination);s.start(t);bgm.now={s,g,k:want}})
+    .catch(()=>{bgm.bad++;bgm.made.delete(want);if(bgm.i===want)bgm.i=-1});
+}
+setInterval(bgmTick,250);
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(!mute)AC.resume().catch(()=>{})});   // 画面を閉じたら、曲も止める
 /* ---------- お宝のかまくら ---------- */
 const DOME={x:0,z:-7,r:7.5},peds=[];let aurora=null;
 const inDome=(x,z,r=DOME.r)=>z<DOME.z+.3&&Math.hypot(x-DOME.x,z-DOME.z)<r;
@@ -2005,7 +2097,7 @@ function start(d){
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
