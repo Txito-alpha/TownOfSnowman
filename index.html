@@ -2370,8 +2370,8 @@ function pof(sr){
     a[i]=(l2*2.6+Math.sin(ph)*.17)*bo+(h2-h3)*1.25*fu;a[i]*=Math.min(1,(len-t)/.05);mx=Math.max(mx,Math.abs(a[i]))}
   for(let i=0;i<n;i++)a[i]=Math.tanh(a[i]/mx*1.5)*.9;return a;
 }
-// 雪を踏む音「ザクッ」：雪の粒がまとまってくずれる歯ごたえと、足が沈む低い音。きしみ（ギュッ）は入れない（creak:0）
-const ZAKU=()=>({len:.29+Math.random()*.04,grains:95+(Math.random()*30|0),lo:650,hi:3000,res:600,rate:200,creak:0,body:.5,thump:.09}),snowStep=sr=>snowSound(sr,ZAKU());
+// 雪を踏む音「モフッ」：深い新雪に足が沈む、低くてやわらかいこもった音。きしみ（ギュッ）は入れない（creak:0）
+const MOFU=()=>({len:.36,grains:22,lo:180,hi:800,res:600,rate:200,creak:0,body:2.4,thump:.3}),snowStep=sr=>snowSound(sr,MOFU());
 // 氷を踏む音「コツッ、キン」：かたい面に爪が当たる短い音と、氷の下へひびく澄んだ余韻
 function iceStep(sr){
   const len=.42,n=Math.floor(sr*len),a=new Float32Array(n),q=Math.random,b=.94+q()*.12,hit=(at,v)=>{const i0=Math.floor(at*sr);
@@ -2384,7 +2384,7 @@ function iceStep(sr){
 const floorOf=()=>stage===7?'hut':noSnow(P.x,P.z)&&snowAt(P.x,P.z)<.08?'ice':'snow';   // 足もと：小屋の床・氷・雪
 function stepSnd(){                          // 足が着く瞬間に鳴らす
   const d=clamp(snowAt(P.x,P.z)/FULL,0,1),v=(held?.75:1)*clamp(.55+P.v*.12,0,1),f=floorOf();
-  if(f==='ice')crunch(ices,.2*v,1,9000);else if(f==='hut')crunch(softs,.3*v,1.18,3200);else crunch(steps,(.32+.16*d)*v,lerp(1.14,.94,d),lerp(4600,3000,d));   // 深い雪ほど低くこもる
+  if(f==='ice')crunch(ices,.2*v,1,9000);else if(f==='hut')crunch(softs,.3*v,1.18,3200);else crunch(steps,(.42+.18*d)*v,lerp(1.1,.97,d),lerp(1700,1300,d));   // 深い雪ほど低くこもる
 }
 function crunch(set,v,rate,cut=6000){       // set から1つ選び、毎回すこし変えて鳴らす
   if(!AC||mute||!set.length)return;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();
