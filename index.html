@@ -1265,17 +1265,17 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 // お題：[名前, ヒント, かたち, 合う飾りと合い具合（3:ぴったり 2:よく合う 1:すこし合う）]。どのお題も、店の飾りといつもの飾りだけで満点がとれる
 const THEMES={
  classic:['むかしながらの雪だるま','絵本に出てくるような、いつもの飾りの雪だるま','two',{coal:3,carrot:3,twig:3,pine:3,scarf:3,bucket:3,broom:3,mitt:2,stripe:2,knit:1,berry:1,gem:1}],
- xmas:['クリスマス','赤と白と、緑の葉っぱ。プレゼントをくばるあの人','big',{santa:3,beard:3,wreath:3,antler:3,berry:3,cane:3,lantern:2,mitt:2,bear:1,scarf:1,stripe:1,pine:1,gem:1,laugh:2,niko:2,blush:1,cheek:1,spark:1,twig:1,cake:1,bow:1}],
- smile:['にこにこ','見た人まで笑顔になる、あかるい顔','big',{niko:3,laugh:3,blush:3,pero:2,love:2,cheek:2,spark:1,bow:2,stripe:1,berry:1,pig:1,straw:1,muff:1,lolly:2,macaron:1,donut:1}],
- animal:['森のどうぶつ','はなや耳が、どうぶつみたい。木の実や枝もすき','small',{bear:3,pig:3,antler:3,beak:3,hood:3,fishcap:2,muff:3,pine:3,twig:2,berry:1,pero:2,wreath:2,blush:1,spark:1,ooh:1,donut:1,cookie:1,carrot:1}],
+ xmas:['クリスマス','赤と白と、緑の葉っぱ。プレゼントをくばるあの人','big',{santa:3,beard:3,wreath:3,antler:3,deerear:2,muff:1,berry:3,cane:3,lantern:2,mitt:2,bear:1,scarf:1,stripe:1,pine:1,gem:1,laugh:2,niko:2,blush:1,cheek:1,spark:1,twig:1,cake:1,bow:1}],
+ smile:['にこにこ','見た人まで笑顔になる、あかるい顔','big',{niko:3,laugh:3,blush:3,pero:2,love:2,cheek:2,spark:1,bow:2,stripe:1,berry:1,pig:1,straw:1,muff:1,bunny:1,dogear:1,lolly:2,macaron:1,donut:1}],
+ animal:['森のどうぶつ','はなや耳が、どうぶつみたい。木の実や枝もすき','small',{bear:3,pig:3,antler:3,beak:3,hood:3,fishcap:2,bunny:3,cat:3,bearear:3,foxear:3,dogear:3,deerear:3,muff:2,pine:3,twig:2,berry:1,pero:2,wreath:2,blush:1,spark:1,ooh:1,donut:1,cookie:1,carrot:1}],
  gent:['おしゃれな紳士','パーティーに出かける、きちんとした身なり','three',{silk:3,bow:3,glass:3,curl:3,gem:2,brow:2,mitt:2,cane:3,beard:1,lantern:1,medal:2,pend:1,wand:1,zodiac:1,shade:1}],
  sleep:['おやすみなさい','ねむたい目に、あったかいかっこう。夜のあかり','small',{suya:3,knit:3,muff:3,moon:3,lantern:3,ooh:2,scarf:2,stripe:2,galaxy:2,mitt:2,blush:2,donut:1,hood:2,santa:1,comet:1}],
  king:['お城の王さま','いちばんえらい人。きらきらの宝石と、りっぱなひげ','big',{crown:3,gem:3,beard:3,curl:3,brow:3,wand:3,cane:2,pend:3,medal:3,macaron:1,zodiac:2,bow:2,lantern:2,moon:1,silk:1,spark:1}],
- love:['だいすき','ハートとももいろ。すきな気もちをとどけたい','small',{love:3,shade:3,blush:3,bow:2,berry:2,laugh:2,pig:2,gem:1,cake:2,macaron:2,donut:2,lolly:2,cookie:1,pero:1,cane:1,crown:1,straw:1}],
+ love:['だいすき','ハートとももいろ。すきな気もちをとどけたい','small',{love:3,shade:3,blush:3,bow:2,berry:2,laugh:2,pig:2,gem:1,cake:2,macaron:2,donut:2,lolly:2,cookie:1,pero:1,cane:1,crown:1,bunny:2,straw:1}],
  sweet:['あまいおかし','カラフルで、食べたくなっちゃう。ほっぺもおちそう','small',{cake:3,donut:3,macaron:3,cookie:3,cane:3,lolly:3,pero:3,berry:3,gem:2,stripe:2,blush:2,laugh:1,love:1,knit:1}],
  sea:['海とさかな','ペンギンや、つり人の気分。波のしましまも合いそう','small',{beak:3,rod:3,pail:3,fishcap:3,hood:3,pend:3,goggle:3,bucket:2,stripe:3,straw:2,gem:2,ooh:2,spark:1,shade:1,twig:1}],
  summer:['まなつのバカンス','まぶしい日ざし。麦わら帽子で、つめたいものを食べたい','big',{straw:3,shade:3,pero:3,laugh:2,rod:3,pail:3,goggle:2,fishcap:2,lolly:3,blush:2,berry:2,gem:1,pend:2,niko:1,bow:1}],
- magic:['まほうつかい','三角の帽子や、ほうき。ふしぎなあかりと長いひげ','three',{broom:3,comet:3,wand:3,beard:3,moon:3,lantern:3,silk:2,glass:2,brow:2,gem:1,spark:1,cosmos:3,galaxy:3,zodiac:3,pend:2,curl:1,bow:1}],
+ magic:['まほうつかい','三角の帽子や、ほうき。ふしぎなあかりと長いひげ','three',{broom:3,comet:3,wand:3,beard:3,cat:2,moon:3,lantern:3,silk:2,glass:2,brow:2,gem:1,spark:1,cosmos:3,galaxy:3,zodiac:3,pend:2,curl:1,bow:1}],
  star:['きらめく星空','星と流れ星。目もほっぺも、きらきら','three',{comet:3,cosmos:3,galaxy:3,zodiac:3,wand:3,moon:3,spark:3,cheek:3,lantern:2,gem:2,goggle:2,pend:2,suya:1,crown:1,silk:1,stripe:1}],
 },THK=Object.keys(THEMES);
 const SHAPE={two:['玉を2つ重ねる','玉を2つにする',n=>n===2?1:.4],three:['玉を3つ以上重ねる','玉を3つ以上重ねる',n=>n>2?1:.4],big:['180cm以上の大きさ','180cm以上にする',(n,h)=>clamp((h-60)/120,.2,1)],small:['130cm以下の小ささ','130cm以下にする',(n,h)=>clamp((250-h)/120,.2,1)]},FITV=[0,.5,1.5,3];
@@ -1621,7 +1621,9 @@ const GOODS=[['knit','毛糸の帽子','ぼうし',8],['straw','麦わら帽子'
  ['berry','赤い実','はな',5],['gem','ガラスのボタン','ボタン',10],['mitt','てぶくろの腕','うで',12],['broom','ほうき','みぎて',10],['lantern','ランタン','ひだりて',22],
  ['spark','きらきらの目','目',12],['niko','にっこりの目','目',8],['suya','すやすやの目','目',8],['love','ハートの目','目',16],
  ['laugh','わらった口','口',12],['pero','ぺろっと舌','口',10],['ooh','びっくりの口','口',8],['pig','ぶたのはな','はな',10],['bear','くまのはな','はな',10],
- ['blush','ももいろほっぺ','ほっぺ',8],['cheek','星のほっぺ','ほっぺ',14],['curl','くるんとひげ','ひげ',12],['beard','サンタのひげ','ひげ',18],['brow','きりっとまゆ','まゆ',8],['shade','ハートのサングラス','メガネ',20]];
+ ['blush','ももいろほっぺ','ほっぺ',8],['cheek','星のほっぺ','ほっぺ',14],['curl','くるんとひげ','ひげ',12],['beard','サンタのひげ','ひげ',18],['brow','きりっとまゆ','まゆ',8],['shade','ハートのサングラス','メガネ',20],
+ ['bunny','うさぎの耳','みみ',12],['cat','ねこの耳','みみ',12],['bearear','くまの耳','みみ',10],['foxear','きつねの耳','みみ',14],['dogear','いぬのたれ耳','みみ',12],['deerear','シカの耳','みみ',14]];
+const EARS=['bunny','cat','bearear','foxear','dogear','deerear'];
 // 流星群の夜にだけ手に入る飾り。お店には並ばない
 const METEOR=[['comet','ほうき星の帽子','ぼうし'],['cosmos','星空のひとみ','目'],['galaxy','天の川のマフラー','くび'],['zodiac','星座のボタン','ボタン'],['wand','流れ星のステッキ','みぎて'],['moon','三日月のランプ','ひだりて']];
 // 商人ペンギンが魚とこうかんしてくれる飾り
@@ -1652,6 +1654,7 @@ Object.assign(K,{sponge:mat(0xffe3a8),mint:mat(0x8fe0cf),lemon:mat(0xfff0a0),cho
 const NECK={scarf:.21,stripe:.25,galaxy:.25,wreath:.27,bow:.2,medal:.09,pend:.07,macaron:.2};
 const hangAt=(o,yc,q)=>{const[a,u,w]=o.userData.h,t=Math.atan2(1.12,-yc)+u/q,e=q+w;o.position.set(e*Math.sin(t)*Math.sin(a),yc+e*Math.cos(t),e*Math.sin(t)*Math.cos(a));o.rotation.set(t-Math.PI/2,a,0,'YXZ')};
 const hang=(g,a,u,w=.03)=>{const o=new T.Group();o.userData.h=[a,u,w];hangAt(o,-1.25,1.6);g.add(o);return o};
+const ear2=(g,a,f)=>{for(const k of[-1,1]){const o=new T.Group();o.userData.a=[a,k];earAt(o,a);g.add(o);f(o,k)}},earAt=(o,a)=>{const k=o.userData.a[1];o.position.set(k*Math.sin(a)*.95,Math.cos(a)*.95,0);o.rotation.z=-k*a},earTri=(o,m,r,h,z)=>{const s=new T.Shape();s.moveTo(-r,-.12);s.quadraticCurveTo(-r*.75,h*.6,-r*.14,h*.96);s.quadraticCurveTo(0,h*1.06,r*.14,h*.96);s.quadraticCurveTo(r*.75,h*.6,r,-.12);s.closePath();return add(o,slab(s,.07),m,0,0,z-.035)};
 const WEAR={
  scarf(g){add(g,ring(1.12,NECK.scarf,40).rotateX(1.57),wool,0,0,0);for(let i=0;i<5;i++)add(hang(g,.42,.2+i*.2),box(.44,.23,.14),wool,0,0,.03);const e=hang(g,.42,1.12);for(let i=0;i<4;i++)add(e,box(.07,.14,.08),wool,-.165+i*.11,0,.03)},
  knit(g){add(g,new T.SphereGeometry(.83,20,10,0,7,0,1.57),K.mus,0,.6,0);add(g,ring(.79,.14).rotateX(1.57),K.cream,0,.64,0);cBall(g,K.cream,0,1.5,0,.21)},
@@ -1690,7 +1693,14 @@ const WEAR={
  pail(g){const b=new T.Group();b.position.set(-1.74,.1,.12);g.add(b);add(b,cyl(.34,.25,.5,20),K.blue2,0,0,0);add(b,ring(.34,.03).rotateX(1.57),K.cream,0,.25,0);add(b,ring(.33,.018,20,Math.PI),K.black,0,.25,0);[['waka',-.12,.5,1.3],['masu',.1,.46,1.75],['iwana',0,.4,1.5]].forEach(([k,x,s,r],i)=>{const f=new T.Group();fishModel(f,k,s);f.position.set(x,.36,(i-1)*.12);f.rotation.set(0,i*.7,-r);b.add(f)})},
  fishcap(g){add(g,new T.SphereGeometry(.8,22,10,0,7,0,1.4),K.blue2,0,.52,0);add(g,ring(.79,.1).rotateX(1.57),K.cream,0,.66,0);const f=new T.Group();fishModel(f,'masu',1.45);f.position.set(0,1.55,.02);f.rotation.set(0,-.5,.12);g.add(f)},
  hood(g){const h=add(g,new T.SphereGeometry(1.1,34,18,0,6.2832,0,1.32),K.navy,0,.03,-.05);h.rotation.x=-.52;const r=add(g,ring(1.066,.06,40).rotateX(1.57),K.cream,0,.28,-.18);r.rotation.x=-.52;r.position.set(0,.03+.27*Math.cos(.52),-.05-.27*Math.sin(.52));for(const k of[-1,1]){cBall(g,K.white,k*.3,.98,.55,.15,.16,.09);cBall(g,K.black,k*.28,1,.635,.065,.08,.03)}const b=add(g,new T.ConeGeometry(.24,.5,16).rotateX(1.5708),K.org,0,.7,1.06);b.scale.y=.5},
- antler(g){add(g,ring(1.0,.05,40).rotateX(1.57),K.wood,0,.36,0);const b=(a,c,r)=>{const o=add(g,cyl(r*.62,r,1,9),K.straw,0,0,0);seg(o,new T.Vector3(...a),new T.Vector3(...c));cBall(g,K.straw,...c,r*.66)};for(const s of[-1,1]){const p=[s*.4,.8,0],q=[s*.72,1.3,-.08],u=[s*1.08,1.75,0],v=[s*1.02,2.25,.2];b(p,q,.11);b(q,u,.095);b(u,v,.075);b(q,[s*.62,1.72,.3],.07);b(u,[s*1.5,2.05,-.05],.065);const e=cBall(g,K.wood,s*.78,.72,.05,.3,.13,.1);e.rotation.z=s*.35;const i=cBall(g,K.pink,s*.79,.72,.12,.2,.07,.06);i.rotation.z=s*.35}},
+ antler(g){const b=(a,c,r)=>{const o=add(g,cyl(r*.62,r,1,9),K.straw,0,0,0);seg(o,new T.Vector3(...a),new T.Vector3(...c));cBall(g,K.straw,...c,r*.66)};for(const s of[-1,1]){const p=[s*.4,.8,0],q=[s*.72,1.3,-.08],u=[s*1.08,1.75,0],v=[s*1.02,2.25,.2];b(p,q,.11);b(q,u,.095);b(u,v,.075);b(q,[s*.62,1.72,.3],.07);b(u,[s*1.5,2.05,-.05],.065);const e=cBall(g,K.wood,s*.78,.72,.05,.3,.13,.1);e.rotation.z=s*.35;e.userData.ear=1;const i=cBall(g,K.pink,s*.79,.72,.12,.2,.07,.06);i.rotation.z=s*.35;i.userData.ear=1}},
+ // 動物の耳。ear は、頭のてっぺんから角度 a だけ横に、外を向けて置く台。帽子をかぶるときは耳を横へずらす
+ bunny(g){ear2(g,.34,(o,k)=>{cBall(o,K.cream,0,.52,0,.2,.68,.12);cBall(o,K.pink,0,.52,.07,.115,.52,.075)})},
+ cat(g){ear2(g,.62,o=>{earTri(o,K.black,.33,.62,0);earTri(o,K.pink,.2,.4,.09)})},
+ bearear(g){ear2(g,.74,o=>{cBall(o,K.wood,0,.16,0,.32,.32,.16);cBall(o,K.peach,0,.17,.1,.19,.19,.09)})},
+ foxear(g){ear2(g,.58,o=>{earTri(o,K.org2,.37,.82,0);earTri(o,K.cream,.19,.44,.11);cBall(o,K.black,0,.7,0,.1,.17,.07)})},
+ dogear(g){ear2(g,1.02,(o,k)=>{const b=new T.Group();b.rotation.z=k*1.02;o.add(b);cBall(b,K.wood,k*.08,.02,0,.2,.13,.2);const e=cBall(b,K.wood,k*.2,-.36,.04,.11,.46,.26);e.rotation.z=k*.16;const i=cBall(b,K.choco,k*.27,-.42,.06,.06,.32,.17);i.rotation.z=k*.16})},
+ deerear(g){ear2(g,.98,(o,k)=>{o.rotateZ(-k*.12);const b=cBall(o,K.wood,0,.3,0,.17,.42,.1);cBall(o,K.cream,0,.29,.055,.1,.3,.065);cBall(o,K.pink,0,.24,.085,.055,.19,.045)})},
  medal(g){add(g,ring(1.12,NECK.medal,40).rotateX(1.57),K.blue2,0,0,0);const b=hang(g,0,.24);for(const k of[-1,1])add(b,box(.14,.52,.05),K.blue2,k*.09,0,.03).rotation.z=k*.28;const o=hang(g,0,.68,.05);add(o,cyl(.32,.32,.08,32).rotateX(1.5708),K.gold,0,0,.04);add(o,ring(.31,.04,32),K.gold,0,0,.08);for(let i=0;i<3;i++)add(o,box(.42,.06,.04),K.white,0,0,.09).rotation.z=i*1.0472},
  cake(g){add(g,cyl(.8,.8,.5,32),K.sponge,0,.98,0);add(g,ring(.805,.045,36).rotateX(1.57),K.pink,0,.98,0);add(g,cyl(.82,.82,.12,32),K.cream,0,1.24,0);for(let i=0;i<14;i++){const a=i*.4488;cBall(g,K.cream,Math.sin(a)*.8,1.16-i%2*.08,Math.cos(a)*.8,.12,.17,.08);if(i%2)cBall(g,K.cream,Math.sin(a)*.62,1.36,Math.cos(a)*.62,.13,.11,.13)}cBall(g,K.red,0,1.52,0,.25,.3,.25);add(g,new T.ConeGeometry(.18,.1,6),K.green,0,1.82,0);g.rotation.x=-.1},
  donut(g){add(g,ring(1.07,.06,30,Math.PI),K.cream,0,0,0);for(const k of[-1,1]){add(g,ring(.27,.15,26).rotateY(1.5708),K.dough,k*1.05,0,0);add(g,ring(.27,.14,26).rotateY(1.5708),k>0?K.pink:K.mint,k*1.1,0,0);for(let i=0;i<9;i++){const a=i*.698,q=.27+(i%3-1)*.06,b=add(g,box(.03,.09,.035),[K.lemon,K.white,K.blue2][i%3],k*1.235,Math.sin(a)*q,Math.cos(a)*q);b.rotation.x=i*1.1}}},
@@ -1716,6 +1726,9 @@ function neckFit(r,mr,d,t){                   // 太さ t の輪が、2つの玉
 function wearAll(g,w,r,by,mr,my){             // 飾りを雪だるまの大きさに合わせて付ける
   const d=by-my,nk=Object.keys(NECK).find(k=>w[k]),nf=nk&&neckFit(r,mr,d,NECK[nk]);
   for(const k in w)if(w[k]&&WEAR[k]){const o=new T.Group(),p=new T.Group(),s=SLOT[k],hd=HEAD.includes(s);WEAR[k](p);o.add(p);g.add(o);
+    if(EARS.includes(k)){const h=worn({w},'ぼうし');if(h&&h!=='antler'&&k!=='dogear')for(const c of p.children)earAt(c,Math.max(c.userData.a[0],1.1))}   // 帽子の外に耳を出す
+    if(k==='antler'&&EARS.some(e=>w[e]))p.children=p.children.filter(c=>!c.userData.ear);                                        // ツノについている耳は、別の耳を付けたらはずす
+   
     if(s==='くび'){const[n,q]=neckFit(r,mr,d,NECK[k]);o.position.y=by-q;o.scale.setScalar(n);for(const c of p.children)if(c.userData.h)hangAt(c,(q-d)/n,mr*1.015/n);continue}
     o.position.y=hd?by:my;o.scale.setScalar(hd?r:mr);
     if(FACE.includes(s))for(const c of p.children){const y=c.position.y+d/r,b=mr/r+(c.isMesh?c.scale.z*.45:.03),z=b*b-y*y-c.position.x**2;if(y>0&&z>0&&c.position.z>0&&c.position.z**2<z)c.position.z=Math.sqrt(z);
@@ -1739,7 +1752,7 @@ function runShop(){const s=SHOP.sq;if(!s)return;s.position.y=.42+Math.abs(Math.s
 /* 品物の絵：3Dの形をそのまま小さく写す */
 const pics={};
 function pic(k){
-  if(pics[k])return pics[k];const face=FACE.includes(SLOT[k])&&WEAR[k];const z=112,g=new T.Group(),sc=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,50),rt=new T.WebGLRenderTarget(z,z,{samples:4});
+  if(pics[k])return pics[k];const face=(FACE.includes(SLOT[k])||k==='antler'||EARS.includes(k))&&WEAR[k];const z=112,g=new T.Group(),sc=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,50),rt=new T.WebGLRenderTarget(z,z,{samples:4});
   if(auMan[k]){g.add(auMan[k]());delete auMan[k]}else if(k.startsWith('sk_'))g.add(skPic(k.slice(3)));else if(k==='nut')nutModel(g);else if(FISH.some(f=>f[0]===k))fishModel(g,k);else if(WEAR[k]){WEAR[k](g);if(k==='mitt')g.children.splice(0,2)}else g.add(model(k));
   const h=new T.HemisphereLight(0xffffff,0xb8c4dd,2.1),l=new T.DirectionalLight(0xffffff,2);l.position.set(2,4,5);sc.add(h,l,g);
   const b=new T.Box3().setFromObject(g),m=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius,d=(face?Math.max(r,.36):r)/Math.sin(.244)*(k.startsWith('sk_')?.8:.93);c.position.set(m.x+d*(face?.06:.28),m.y+d*(face?.05:.24),m.z+d*(face?1:.93));c.lookAt(m);
