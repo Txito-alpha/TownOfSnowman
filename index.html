@@ -1945,7 +1945,7 @@ function dive(){                            // 雪に頭からとびこむ
   wake();if(P.dive>0||panel||stage>4)return;endFish();if(held){say('先に雪玉をはなそう');return}P.dive=1.05;P.dug=false;
 }
 function dig(){
-  buzz(16);P.dug=true;const x=P.x+fx()*.45,z=P.z+fz()*.45,g=ground(x,z);puff(x,g+.35,z,34,2.1,.3);crunch(steps,.62,.78,2600);
+  buzz(16);P.dug=true;const x=P.x+fx()*.45,z=P.z+fz()*.45,g=ground(x,z);puff(x,g+.35,z,34,2.1,.3);crunch(softs,.62,.78,2600);
   const i=items.filter(i=>i.how==='snow'?Math.hypot(i.x-x,i.z-z)<1.3:i.how==='spot'&&Math.hypot(i.x-x,i.z-z)<i.s[3]+1.35)[0];carve(x,z,.7,.05);
   if(i){collect(i);return}
   const t=items.find(i=>i.how==='tree'&&Math.hypot(i.x-x,i.z-z)<1.9);if(t){say('木の上からにおう。雪玉を当ててみよう');return}
@@ -2343,7 +2343,7 @@ function shake(t){
 }
 
 /* ---------- 音 ---------- */
-let AC=null,nb,mute=OPT.mute,stepN=0,rollT=0,steps=[],rolls=[],packs=[];
+let AC=null,nb,mute=OPT.mute,stepN=0,rollT=0,steps=[],rolls=[],packs=[],ices=[],softs=[];
 // 雪を踏む音：粒が砕ける細かな音＋押し固まるときのきしみ＋やわらかい沈み込み
 function snowSound(sr,o){
   const n=Math.floor(sr*o.len),a=new Float32Array(n),q=Math.random,bump=(t,c,w)=>Math.exp(-(((t-c)/w)**2));
@@ -2370,13 +2370,38 @@ function pof(sr){
     a[i]=(l2*2.6+Math.sin(ph)*.17)*bo+(h2-h3)*1.25*fu;a[i]*=Math.min(1,(len-t)/.05);mx=Math.max(mx,Math.abs(a[i]))}
   for(let i=0;i<n;i++)a[i]=Math.tanh(a[i]/mx*1.5)*.9;return a;
 }
+// 足音「サフッ」：かかと→つま先の2段で、ふわふわの粉雪がくずれる。きしみ（ギュッ）は入れない
+function snowStep(sr){
+  const len=.36,n=Math.floor(sr*len),a=new Float32Array(n),q=Math.random,k=f=>1-Math.exp(-6.2832*f/sr),t2=.085+q()*.025,g2=.62+q()*.2;
+  const env=t=>(1-Math.exp(-t/.012))*Math.exp(-t/.05)+(t>t2?g2*(1-Math.exp(-(t-t2)/.018))*Math.exp(-(t-t2)/.062):0);
+  for(let j=0;j<150;j++){let t,c=0;do{t=q()*len*.8;c++}while(q()>env(t)&&c<50);const i0=Math.floor(t*sr),m=Math.min(n-i0,Math.floor(sr*(.004+q()*.007))),v=(.25+q()**3)*.5;let l=0,h=0;const f=k(900+q()*1300);   // 雪の粒：角のない小さな音の集まり
+    for(let i=0;i<m;i++){l+=(q()*2-1-l)*f;h+=(l-h)*k(420);a[i0+i]+=(l-h)*v*Math.sin(Math.PI*i/m)}}
+  let l1=0,l2=0,h1=0,ph=0,b1=0,b2=0,mx=0;const f0=118+q()*22;
+  for(let i=0;i<n;i++){const t=i/sr,w=q()*2-1,e=env(t);l1+=(w-l1)*k(1500-1700*Math.min(.4,t));l2+=(l1-l2)*k(1500);h1+=(l2-h1)*k(480);b1+=(w-b1)*k(260);b2+=(b1-b2)*k(260);
+    ph+=6.2832*(f0*.6+f0*.5*Math.exp(-t/.04))/sr;a[i]+=(l2-h1)*.85*e+(b2*1.5+Math.sin(ph)*.13)*(1-Math.exp(-t/.006))*Math.exp(-t/.055);a[i]*=Math.min(1,(len-t)/.06);mx=Math.max(mx,Math.abs(a[i]))}
+  for(let i=0;i<n;i++)a[i]=Math.tanh(a[i]/mx*1.4)*.9;return a;
+}
+// 氷を踏む音「コツッ、キン」：かたい面に爪が当たる短い音と、氷の下へひびく澄んだ余韻
+function iceStep(sr){
+  const len=.42,n=Math.floor(sr*len),a=new Float32Array(n),q=Math.random,b=.94+q()*.12,hit=(at,v)=>{const i0=Math.floor(at*sr);
+    for(const[f,d,g]of[[310,.022,.75],[905,.03,.5],[1480,.045,.42],[2390,.085,.36],[3720,.06,.13],[5150,.035,.07]]){const w=6.2832*f*b*(.985+q()*.03)/sr,p=q()*.6,gg=g*v*(.75+q()*.5);for(let i=0;i<n-i0;i++)a[i0+i]+=gg*Math.exp(-i/(d*sr))*Math.min(1,i/(.0009*sr))*Math.sin(w*i+p)}
+    let l=0;for(let i=0,m=Math.floor(.006*sr);i<m&&i0+i<n;i++){const w=q()*2-1;l+=(w-l)*.35;a[i0+i]+=(w-l)*v*.5*(1-i/m)}};
+  hit(0,1);hit(.045+q()*.02,.4);                // 2本の爪が、少しずれて当たる
+  let l=0,h=0,mx=0;for(let i=0;i<n;i++){const t=i/sr;l+=(q()*2-1-l)*(1-Math.exp(-6.2832*4200/sr));h+=(l-h)*(1-Math.exp(-6.2832*1700/sr));a[i]+=(l-h)*.07*Math.exp(-(((t-.1)/.05)**2));a[i]*=Math.min(1,(len-t)/.08);mx=Math.max(mx,Math.abs(a[i]))}   // つるっと少しすべる
+  for(let i=0;i<n;i++)a[i]=Math.tanh(a[i]/mx*1.2)*.9;return a;
+}
+const floorOf=()=>stage===7?'hut':noSnow(P.x,P.z)&&snowAt(P.x,P.z)<.08?'ice':'snow';   // 足もと：小屋の床・氷・雪
+function stepSnd(){                          // 足が着く瞬間に鳴らす
+  const d=clamp(snowAt(P.x,P.z)/FULL,0,1),v=(held?.75:1)*clamp(.55+P.v*.12,0,1),f=floorOf();
+  if(f==='ice')crunch(ices,.2*v,1,9000);else if(f==='hut')crunch(softs,.3*v,1.18,3200);else crunch(steps,(.32+.16*d)*v,lerp(1.16,.92,d),lerp(4200,2400,d));   // 深い雪ほど低くこもる
+}
 function crunch(set,v,rate,cut=6000){       // set から1つ選び、毎回すこし変えて鳴らす
   if(!AC||mute||!set.length)return;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();
   const i=Math.random()*(set.length-1)|0;s.buffer=set[i];set.push(set.splice(i,1)[0]);   // 直前と同じ音は続けない
   s.playbackRate.value=rate*(.93+Math.random()*.14);b.type='lowpass';b.frequency.value=cut;g.gain.value=v*(.8+Math.random()*.35);s.connect(b).connect(g).connect(AC.destination);s.start();
 }
 function wake(){if(mute)return;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    let k=0;const mk=()=>{const w=k%3,a=w===0?pof(AC.sampleRate):snowSound(AC.sampleRate,w===1?ROLL():STEP()),u=AC.createBuffer(1,a.length,AC.sampleRate);u.getChannelData(0).set(a);[steps,rolls,packs][w].push(u);if(++k<21)setTimeout(mk,30)};mk()} // 1つずつ作って引っかかりを防ぐ
+    let k=0;const mk=()=>{const w=k%5,a=w===0?snowStep(AC.sampleRate):w===3?iceStep(AC.sampleRate):w===4?pof(AC.sampleRate):snowSound(AC.sampleRate,w===1?ROLL():STEP()),u=AC.createBuffer(1,a.length,AC.sampleRate);u.getChannelData(0).set(a);[steps,rolls,packs,ices,softs][w].push(u);if(++k<40)setTimeout(mk,30)};mk()} // 1つずつ作って引っかかりを防ぐ
   if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){AC=null}}
 function noise(len,f,v){if(!AC||mute)return;const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=.8;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b).connect(g).connect(AC.destination);s.start(t,Math.random()*.4,len)}
@@ -2651,8 +2676,8 @@ function step(dt){
   }
   if(!ride.k)hit(P,.3,held);if(stage===4)glided(ox,oz,dt);
   const mv=Math.hypot(P.x-ox,P.z-oz);P.walk+=mv*5.2;P.foot+=mv;if(P.foot>.14){P.foot=0;carve(P.x,P.z,.24,snowAt(P.x,P.z)*.55)}
-  const sn=Math.floor(P.walk/(Math.PI*2)+.5);if(sn!==stepN){stepN=sn;if(P.v>.35){       // 足が着く瞬間に鳴らす。深い雪ほど低くこもる
-    const d=clamp(snowAt(P.x,P.z)/FULL,0,1);crunch(steps,(.3+.16*d)*(held?.75:1)*clamp(.55+P.v*.12,0,1),lerp(1.18,.92,d),lerp(3200,2000,d))}}
+  const sn=Math.floor(P.walk/(Math.PI*2)+.5);if(sn!==stepN){stepN=sn;if(P.v>.35){
+    stepSnd()}}
   if(held&&mv>.003&&(rollT-=dt)<0){rollT=.3;crunch(rolls,.13*clamp(P.v/2,.3,1)*clamp(.6+held.r*.5,0,1.2),lerp(1.15,.7,clamp(held.r/1.5,0,1)),lerp(4200,2200,clamp(held.r/1.5,0,1)))}
   // 雪玉
   for(const b of balls){
@@ -2761,7 +2786,7 @@ function start(d){D0=JSON.stringify(D);
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={ang,angCome,angOff,angD,ANGELG,anFree,ANGN,gap,HID,hid,hidN,iniAll,pet,skHat,mz,MZD,MZN,MZS,MZC,mzX,mzZ,mzGo,mzLeave,mzAt,mzD,mzBuild,MAZEG,mzLoc,HUT,DOG,mk,mcow,milkD,milkT,milkTap,MDEAL,MILKG,hutAt,dogAt,milkAt,hutGo,hutLeave,EARS,skHas,CSK,skSnow,THEMES,THK,AUD,judge,thNeed,audAt,openAud,audMen,audD,manH,PRICE_:PRICE,mal,wheel,slide,pudg,BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={floorOf,stepSnd,snds:()=>({steps,rolls,packs,ices,softs}),ang,angCome,angOff,angD,ANGELG,anFree,ANGN,gap,HID,hid,hidN,iniAll,pet,skHat,mz,MZD,MZN,MZS,MZC,mzX,mzZ,mzGo,mzLeave,mzAt,mzD,mzBuild,MAZEG,mzLoc,HUT,DOG,mk,mcow,milkD,milkT,milkTap,MDEAL,MILKG,hutAt,dogAt,milkAt,hutGo,hutLeave,EARS,skHas,CSK,skSnow,THEMES,THK,AUD,judge,thNeed,audAt,openAud,audMen,audD,manH,PRICE_:PRICE,mal,wheel,slide,pudg,BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
