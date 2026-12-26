@@ -85,6 +85,7 @@ body.title #hud,body.title #act,body.title #how,body.title #say{visibility:hidde
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 @media(max-width:420px){#bag{padding:4px 2px}#bag li{padding:2px 3px;gap:2px;font-size:14px}#bag svg{width:21px;height:21px}}
+#anH{position:fixed;right:12px;top:84px;display:flex;align-items:center;gap:10px;background:var(--snow);color:var(--ink);border-radius:18px;padding:7px 16px 7px 12px;pointer-events:none;white-space:nowrap;font-size:14px;line-height:1.35}#anH[hidden]{display:none}#anH b,#anH span{display:block}#anH span{font-variant-numeric:tabular-nums}#anH.hot span{color:#b3231f;font-weight:900}.angel #clue,.angel #how,.paneled #anH{visibility:hidden}@media(orientation:landscape) and (max-height:560px){#anH{right:auto;left:12px;top:calc(var(--t,12px) + 112px)}}@media(max-width:560px){#anH{right:auto;left:12px;top:calc(var(--t,12px) + 112px)}}
 #goals #hid{list-style:none;margin:0 0 14px;padding:0}#goals #hid li{padding:5px 0 5px 30px;position:relative;line-height:1.35}#goals #hid li::before{content:"";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:var(--soft)}#goals #hid li.ok::before{background:#ffc62e;box-shadow:inset 0 0 0 4px var(--snow),0 0 0 2px #d99a00}#hid small{display:block;font-size:14px}#iniBox{margin-top:18px;padding-top:12px;border-top:2px solid var(--soft)}#iniBox p{margin:0;font-size:14px}#rstBox #rAll{background:var(--snow);color:#b3231f;box-shadow:inset 0 0 0 2.5px #cf2f2a}
 #mzH{position:fixed;right:12px;top:84px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;color:var(--ink);font-size:14px;line-height:1.35}#mzH[hidden]{display:none}#mzT{background:var(--snow);border-radius:18px;padding:7px 14px;text-align:right;white-space:nowrap}#mzT b,#mzT span{display:block}#mzT span{font-variant-numeric:tabular-nums}#mzM{width:124px;height:124px;border-radius:50%;background:#17304dcc;overflow:hidden}#mzM canvas{position:static;width:124px;height:124px;display:block}.maze #how,.maze #clue,.maze #nose,.maze #bDive,.paneled #mzH{visibility:hidden}@media(max-width:560px){#mzH{left:12px;top:calc(var(--t,12px) + 112px);flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}#mzM,#mzM canvas{width:112px;height:112px}.maze #say{top:calc(var(--t,12px) + 234px);bottom:auto}}@media(orientation:landscape) and (max-height:560px){#mzH{left:12px;top:calc(var(--t,12px) + 54px);flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}#mzM,#mzM canvas{width:96px;height:96px}}
 #milkH{position:fixed;left:50%;top:84px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--snow);color:var(--ink);border-radius:18px;padding:9px 16px;pointer-events:none;white-space:nowrap;font-size:14px;line-height:1.35}#milkH[hidden]{display:none}#milkH span{display:flex;gap:5px}#milkH i{width:14px;height:14px;border-radius:50%;background:#c3d4e5}#milkH i.on{background:#ef8a2b}#milkH i.no{background:#7b8ca0}.hut #how,.hut #clue,.hut #nose,.hut #bDive,.hut #bThrow,.paneled #milkH{visibility:hidden}@media(max-width:560px){#milkH{top:calc(var(--t,12px) + 116px)}}@media(orientation:landscape) and (max-height:560px){#milkH{top:calc(var(--t,12px) + 50px)}.hut #say{top:calc(var(--t,12px) + 104px);bottom:auto}}
@@ -1275,18 +1276,18 @@ document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidd
 // お題：[名前, ヒント, かたち, 合う飾りと合い具合（3:ぴったり 2:よく合う 1:すこし合う）]。どのお題も、店の飾りといつもの飾りだけで満点がとれる
 const THEMES={
  classic:['むかしながらの雪だるま','絵本に出てくるような、いつもの飾りの雪だるま','two',{stmitt:2,flag:1,snowbtn:1,coal:3,carrot:3,twig:3,pine:3,scarf:3,bucket:3,broom:3,fork:2,cowbell:1,mitt:2,stripe:2,knit:1,berry:1,gem:1}],
- xmas:['クリスマス','赤と白と、緑の葉っぱ。プレゼントをくばるあの人','big',{present:3,angel:2,teddy:2,stmitt:2,cape:1,snowbtn:2,starjar:1,santa:3,beard:3,wreath:3,antler:3,deerear:2,cowbell:2,muff:1,berry:3,cane:3,lantern:2,mitt:2,bear:1,scarf:1,stripe:1,pine:1,gem:1,laugh:2,niko:2,blush:1,cheek:1,spark:1,twig:1,cake:1,bow:1}],
+ xmas:['クリスマス','赤と白と、緑の葉っぱ。プレゼントをくばるあの人','big',{halo:1,lyre:1,arch:1,present:3,angel:2,teddy:2,stmitt:2,cape:1,snowbtn:2,starjar:1,santa:3,beard:3,wreath:3,antler:3,deerear:2,cowbell:2,muff:1,berry:3,cane:3,lantern:2,mitt:2,bear:1,scarf:1,stripe:1,pine:1,gem:1,laugh:2,niko:2,blush:1,cheek:1,spark:1,twig:1,cake:1,bow:1}],
  smile:['にこにこ','見た人まで笑顔になる、あかるい顔','big',{balloon:3,soft:1,butter:2,flag:2,paw:1,bouquet:1,niko:3,laugh:3,blush:3,pero:2,love:2,cowear:1,cheek:2,spark:1,bow:2,stripe:1,berry:1,pig:1,straw:1,muff:1,bunny:1,dogear:1,lolly:2,macaron:1,donut:1}],
  animal:['森のどうぶつ','はなや耳が、どうぶつみたい。木の実や枝もすき','small',{paw:3,turtle:3,butter:2,teddy:3,net:1,bear:3,pig:3,antler:3,beak:3,hood:3,fishcap:2,bunny:3,cat:3,bearear:3,foxear:3,dogear:3,deerear:3,cowear:3,cowbell:2,cowbtn:2,muff:2,pine:3,twig:2,berry:1,pero:2,wreath:2,blush:1,spark:1,ooh:1,donut:1,cookie:1,carrot:1}],
- gent:['おしゃれな紳士','パーティーに出かける、きちんとした身なり','three',{umb:2,bouquet:2,cape:2,icekey:1,silk:3,bow:3,glass:3,curl:3,gem:2,brow:2,mitt:2,cane:3,beard:1,lantern:1,medal:2,pend:1,wand:1,zodiac:1,shade:1}],
- sleep:['おやすみなさい','ねむたい目に、あったかいかっこう。夜のあかり','small',{teddy:3,angel:2,stmitt:1,starjar:2,stole:1,suya:3,knit:3,muff:3,moon:3,lantern:3,ooh:2,scarf:2,stripe:2,galaxy:2,mitt:2,blush:2,donut:1,bottle:2,hood:2,santa:1,comet:1}],
- king:['お城の王さま','いちばんえらい人。きらきらの宝石と、りっぱなひげ','big',{cape:3,flag:2,bouquet:1,tiara:2,icekey:2,stole:1,crown:3,gem:3,beard:3,curl:3,brow:3,wand:3,cane:2,pend:3,medal:3,macaron:1,zodiac:2,bow:2,lantern:2,moon:1,silk:1,spark:1}],
- love:['だいすき','ハートとももいろ。すきな気もちをとどけたい','small',{bouquet:3,angel:3,teddy:2,balloon:2,present:2,wing:1,love:3,shade:3,blush:3,bow:2,berry:2,laugh:2,pig:2,gem:1,cake:2,macaron:2,donut:2,lolly:2,cookie:1,pero:1,cane:1,crown:1,bunny:2,straw:1}],
+ gent:['おしゃれな紳士','パーティーに出かける、きちんとした身なり','three',{plume:1,umb:2,bouquet:2,cape:2,icekey:1,silk:3,bow:3,glass:3,curl:3,gem:2,brow:2,mitt:2,cane:3,beard:1,lantern:1,medal:2,pend:1,wand:1,zodiac:1,shade:1}],
+ sleep:['おやすみなさい','ねむたい目に、あったかいかっこう。夜のあかり','small',{halo:1,lyre:2,arch:1,plume:2,teddy:3,angel:2,stmitt:1,starjar:2,stole:1,suya:3,knit:3,muff:3,moon:3,lantern:3,ooh:2,scarf:2,stripe:2,galaxy:2,mitt:2,blush:2,donut:1,bottle:2,hood:2,santa:1,comet:1}],
+ king:['お城の王さま','いちばんえらい人。きらきらの宝石と、りっぱなひげ','big',{lyre:2,halo:1,cape:3,flag:2,bouquet:1,tiara:2,icekey:2,stole:1,crown:3,gem:3,beard:3,curl:3,brow:3,wand:3,cane:2,pend:3,medal:3,macaron:1,zodiac:2,bow:2,lantern:2,moon:1,silk:1,spark:1}],
+ love:['だいすき','ハートとももいろ。すきな気もちをとどけたい','small',{cupid:3,wheart:3,arch:3,halo:2,plume:2,lyre:1,bouquet:3,angel:3,teddy:2,balloon:2,present:2,wing:1,love:3,shade:3,blush:3,bow:2,berry:2,laugh:2,pig:2,gem:1,cake:2,macaron:2,donut:2,lolly:2,cookie:1,pero:1,cane:1,crown:1,bunny:2,straw:1}],
  sweet:['あまいおかし','カラフルで、食べたくなっちゃう。ほっぺもおちそう','small',{soft:3,present:1,balloon:1,cake:3,donut:3,macaron:3,cookie:3,cane:3,lolly:3,milkcap:2,bottle:2,pero:3,berry:3,gem:2,stripe:2,blush:2,laugh:1,love:1,knit:1}],
  sea:['海とさかな','ペンギンや、つり人の気分。波のしましまも合いそう','small',{turtle:3,net:2,umb:1,tiara:1,beak:3,rod:3,pail:3,fishcap:3,hood:3,pend:3,goggle:3,bucket:2,stripe:3,straw:2,gem:2,ooh:2,spark:1,shade:1,twig:1}],
  summer:['まなつのバカンス','まぶしい日ざし。麦わら帽子で、つめたいものを食べたい','big',{net:3,soft:3,umb:2,butter:2,pack:2,balloon:1,straw:3,shade:3,pero:3,laugh:2,rod:3,pail:3,goggle:2,fishcap:2,lolly:3,blush:2,berry:2,gem:1,pend:2,niko:1,bow:1}],
- magic:['まほうつかい','三角の帽子や、ほうき。ふしぎなあかりと長いひげ','three',{cape:3,butter:1,brush:1,windup:1,icekey:2,starjar:3,wing:2,stole:2,tiara:1,broom:3,comet:3,wand:3,beard:3,cat:2,moon:3,lantern:3,silk:2,glass:2,brow:2,gem:1,spark:1,cosmos:3,galaxy:3,zodiac:3,pend:2,curl:1,bow:1}],
- star:['きらめく星空','星と流れ星。目もほっぺも、きらきら','three',{jet:3,angel:1,flag:1,starjar:3,stole:2,tiara:1,wing:1,snowbtn:1,comet:3,cosmos:3,galaxy:3,zodiac:3,wand:3,moon:3,spark:3,cheek:3,lantern:2,gem:2,goggle:2,pend:2,suya:1,crown:1,silk:1,stripe:1}],
+ magic:['まほうつかい','三角の帽子や、ほうき。ふしぎなあかりと長いひげ','three',{halo:1,cape:3,butter:1,brush:1,windup:1,icekey:2,starjar:3,wing:2,stole:2,tiara:1,broom:3,comet:3,wand:3,beard:3,cat:2,moon:3,lantern:3,silk:2,glass:2,brow:2,gem:1,spark:1,cosmos:3,galaxy:3,zodiac:3,pend:2,curl:1,bow:1}],
+ star:['きらめく星空','星と流れ星。目もほっぺも、きらきら','three',{halo:2,lyre:1,jet:3,angel:1,flag:1,starjar:3,stole:2,tiara:1,wing:1,snowbtn:1,comet:3,cosmos:3,galaxy:3,zodiac:3,wand:3,moon:3,spark:3,cheek:3,lantern:2,gem:2,goggle:2,pend:2,suya:1,crown:1,silk:1,stripe:1}],
 },THK=Object.keys(THEMES);
 const SHAPE={two:['玉を2つ重ねる','玉を2つにする',n=>n===2?1:.4],three:['玉を3つ以上重ねる','玉を3つ以上重ねる',n=>n>2?1:.4],big:['180cm以上の大きさ','180cm以上にする',(n,h)=>clamp((h-60)/120,.2,1)],small:['130cm以下の小ささ','130cm以下にする',(n,h)=>clamp((250-h)/120,.2,1)]},FITV=[0,.5,1.5,3];
 const RANK=[[90,'金賞',15,'#ffcf3f'],[70,'銀賞',8,'#c9d6e4'],[50,'銅賞',4,'#e6a56c'],[0,'がんばったで賞',1,'#dbe8f4']],rankOf=v=>RANK.findIndex(r=>v>=r[0]);
@@ -1648,7 +1649,7 @@ function iniAsk(){
     rstShow('本当に、全部消しますか？',['このゲームで集めたもの・作ったもの・記録の全部'],'何も残りません（音や画質などの設定はそのまま）。はじめて遊ぶときの状態から始まります','全部消す',iniAll));
 }
 function iniAll(){
-  closePanel();clear();for(const k in D)delete D[k];Object.assign(D,JSON.parse(D0));world.fill(null);for(const s of ST)s.depth=null;
+  closePanel();angOff();clear();for(const k in D)delete D[k];Object.assign(D,JSON.parse(D0));world.fill(null);for(const s of ST)s.depth=null;
   for(const c of[...cows,...pens])c.pets=0;for(const c of mcow)c.rest=0;
   Object.assign(hid,{c:null,n:0,t:0,chk:1});Object.assign(met,{t:0,chk:40,next:0,left:0,n:0});Object.assign(trm,{on:false,done:false,dwell:0,app:false});if(trm.deco)trm.deco.visible=false;Object.assign(trip,{n:0,got:0,back:null});hutB.back=mz.back=null;
   if(MZD.plug)MZD.plug.children.forEach(o=>o.position.y=o.userData.y??o.position.y);MZD.n=MZD.near=0;mzShow();peds.forEach((p,i)=>showPed(i));audHi=4;newsT=0;
@@ -1656,6 +1657,67 @@ function iniAll(){
   enter(0);MER.next=70;held=ball(P.x+fx()*.7,P.z+fz()*.7,.2);setTime();setSnow();bag();list();
   if($('title')){menu(false);OPT.tip=0;optSave();tipN=tipX=trav=turned=0;$('tRec').textContent='';$('bStart').textContent='はじめる';$('title').hidden=false;document.body.classList.add('title')}else if(!$('goals').hidden)$('bGoals').click();
   say('データを初期化したよ');sayT=5;save();
+}
+/* ---------- 天使のはしご（森・街・牧場にときどき起きるイベント）。羽根を集めて、まいごの天使に届ける ---------- */
+const ANGN=10,ANGT=70,ANGB=30,ang={ph:0,t:0,n:0,got:0,x:0,z:0,ry:0,g:null,chk:10,tip:0,a:0,fs:[],arm:[],w:[],hud:''},angD=()=>D.angs||(D.angs={}),angW=[];
+const anFree=(x,z,r)=>Math.hypot(x,z)<LIM-3&&!solids.some(s=>gap(s,x,z)<r)&&(stage!==1||Math.abs(z-TRACK)>3.2);
+const feaSh=(l,w)=>{const s=new T.Shape();s.moveTo(0,-l*.5);s.bezierCurveTo(w*1.1,-l*.3,w*1.15,l*.25,w*.1,l*.5);s.bezierCurveTo(-w*.9,l*.3,-w*1.1,-l*.2,0,-l*.5);return s};   // 羽根の形
+const feaG=(p,l,w,m=K.white)=>{const g=new T.Group();add(g,slab(feaSh(l,w),l*.03),m,0,0,-l*.015);add(g,cyl(l*.018,l*.026,l*1.12,6),K.gold,0,-l*.09,l*.02);p.add(g);return g};
+// 左右の羽のつばさ。rows:[枚数,長さ,幅,奥行き,はじめの角度,間の角度]、tip:先の色
+const feaWing=(p,k,rows,tip)=>{for(const[n,l,q,z,a0,st]of rows)for(let i=0;i<n;i++){const o=new T.Group(),e=l*(1-i*.055);o.rotation.z=-k*(a0+i*st);p.add(o);cBall(o,i%2?K.feaB||(K.feaB=mat(0xdfe8f7,{emissive:0x5a6478})):K.white,0,e*.52,z-(i%2)*l*.022,q,e*.5,l*.028);if(tip)cBall(o,tip,0,e*.955,z-(i%2)*l*.022,q*.4,e*.075,l*.026)}};
+function angMake(){                          // 光のはしごと、うさぎの天使
+  const g=ang.g=new T.Group(),c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),h=x.createLinearGradient(0,0,0,256);h.addColorStop(0,'#fff0');h.addColorStop(.25,'#fff6');h.addColorStop(.92,'#fffd');h.addColorStop(1,'#fff3');x.fillStyle=h;x.fillRect(0,0,4,256);
+  const tx=new T.CanvasTexture(c);ang.bm=[];for(const[a,b,q]of[[1.1,2.7,.2],[.75,1.9,.24],[.4,1.15,.3]]){const m=new T.MeshBasicMaterial({color:0xffe7a0,map:tx,transparent:true,opacity:0,depthWrite:false,fog:false,side:T.DoubleSide});m.userData.q=q;ang.bm.push(m);const o=add(g,new T.CylinderGeometry(a,b,46,36,1,true).translate(0,22.6,0),m,0,0,0,false);o.frustumCulled=false;o.renderOrder=3}
+  const r=ang.r=new T.Group();g.add(r);const w=K.white,pk=K.peach;cBall(r,mat(0x9fcdf5,{emissive:0x21405e}),0,.42,0,.3,.36,.27);cBall(r,w,0,.72,.03,.24,.08,.23);cBall(r,w,0,1.0,.02,.32,.3,.29);
+  for(const s of[-1,1]){const e=new T.Group();e.position.set(s*.13,1.24,-.02);e.rotation.z=-s*.2;r.add(e);cBall(e,w,0,.22,0,.085,.27,.06);cBall(e,pk,0,.22,.035,.045,.19,.035);
+    cBall(r,K.black,s*.125,1.03,.285,.036,.05,.025);cBall(r,w,s*.112,1.05,.308,.012);cBall(r,pk,s*.2,.94,.255,.055,.036,.025);cBall(r,w,s*.13,.1,.1,.1,.075,.15);
+    const a=new T.Group();a.position.set(s*.24,.6,.05);r.add(a);cBall(a,w,s*.03,-.12,.05,.07,.15,.07);ang.arm.push(a);const q=new T.Group();q.position.set(s*.1,.6,-.24);q.rotation.y=s*.25;r.add(q);feaWing(q,s,[[6,.82,.085,-.02,.5,.24],[4,.52,.075,.03,.6,.3]]);ang.w.push(q)}
+  cBall(r,pk,0,.98,.31,.03,.022,.02);cBall(r,w,0,.32,-.28,.1);add(r,ring(.2,.028,28).rotateX(1.45),K.star,0,1.68,-.02,false);
+}
+function anReach(){                         // いまの場所から歩いて行ける所。建物のすきまなど、行けない所には置かない
+  const C=.5,N=112,X=i=>(i-N/2)*C,I=v=>Math.round(v/C+N/2),seen=new Uint8Array(N*N),l=solids.filter(s=>!s.cow),q=[I(P.z)*N+I(P.x)];seen[q[0]]=1;
+  for(const c of q)for(const d of[1,-1,N,-N]){const e=c+d,x=X(e%N),z=X(e/N|0);if(e<0||e>=N*N||seen[e]||Math.hypot(x,z)>LIM-.5||l.some(s=>gap(s,x,z)<.4))continue;seen[e]=1;q.push(e)}
+  return(x,z)=>!!seen[I(z)*N+I(x)];
+}
+function angCome(){                          // はじまり。場所が空いていなければ、あとでもう一度
+  const go=anReach();let s=null;for(let i=0;i<120&&!s;i++){const a=yaw+(Math.random()-.5)*(i<60?1.6:6.3),d=6+Math.random()*5,x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(Math.hypot(x,z)<LIM-6&&anFree(x,z,1.5)&&go(x,z)&&!stacks.some(q=>Math.hypot(q.x-x,q.z-z)<2.6))s=[x,z]}if(!s)return false;
+  const l=[];for(let i=0;i<900&&l.length<ANGN;i++){const a=Math.random()*6.283,d=5+Math.random()*14,x=s[0]+Math.sin(a)*d,z=s[1]+Math.cos(a)*d;if(anFree(x,z,1)&&go(x,z)&&!l.some(q=>Math.hypot(q[0]-x,q[1]-z)<(i<600?4:2.5)))l.push([x,z])}if(l.length<ANGN)return false;
+  if(!ang.g)angMake();Object.assign(ang,{ph:1,t:ANGT,got:0,x:s[0],z:s[1],a:0,tip:5});ang.g.position.set(ang.x,ground(ang.x,ang.z),ang.z);ang.g.visible=true;S.add(ang.g);
+  for(const[x,z]of l){const g=new T.Group(),f=feaG(g,.62,.13),gl=new T.Sprite(mGl.clone()),lt=add(g,new T.CylinderGeometry(.05,.16,5,10,1,true).translate(0,2.5,0),ang.lm||(ang.lm=new T.MeshBasicMaterial({color:0xffdc70,transparent:true,opacity:.42,depthWrite:false,fog:false,side:T.DoubleSide})),0,-.7,0,false);lt.renderOrder=2;gl.material.opacity=.6;gl.scale.setScalar(1.25);g.add(gl);S.add(g);ang.fs.push({g,f,x,z,x0:x,z0:z,p:Math.random()*6.3,t:0})}
+  D.anT=0;D.anN=(D.anN||0)+1;wi=3;wxT=Math.max(wxT,100);chime();say('天使のはしごがおりてきた！ 光の中に、だれかいる');sayT=5;document.body.classList.add('angel');save();return true;
+}
+function angOff(){                           // すぐに片づける（場所を移ったときなど）
+  if(ang.ph===1)D.anT=200;for(const f of ang.fs)S.remove(f.g);ang.fs=[];if(ang.g)S.remove(ang.g);ang.ph=0;ang.chk=10;angH();document.body.classList.remove('angel');
+}
+const anE=document.createElement('div');anE.id='anH';anE.hidden=true;anE.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2 19 20l-7-4-7 4z" fill="#ef8a2b"/></svg><div><b></b><span></span></div>';document.body.append(anE);
+function angH(){
+  const on=ang.ph===1;if(anE.hidden!==!on)anE.hidden=!on;if(!on)return;let x=ang.x,z=ang.z,b=1e9;for(const f of ang.fs){const d=Math.hypot(f.x-P.x,f.z-P.z);if(d<b){b=d;x=f.x;z=f.z}}
+  anE.firstChild.style.transform=`rotate(${(yaw-Math.atan2(x-P.x,z-P.z)).toFixed(2)}rad)`;const h=ang.got<ANGN?`天使の羽根 ${ang.got}/${ANGN}`:'天使に届けよう',s=`のこり ${Math.ceil(ang.t)}秒`;if(ang.hud!==h+s){ang.hud=h+s;anE.querySelector('b').textContent=h;anE.querySelector('span').textContent=s;anE.classList.toggle('hot',ang.t<15)}
+}
+function angGift(){                          // 羽根がそろった。飾りを1つ（早ければ2つ）
+  const fast=ang.t>=ANGB,d=angD(),o=[];for(let i=0;i<(fast?2:1);i++){const l=ANGELG.filter(m=>!d[m[0]]),q=l.length?l:ANGELG,k=q[Math.random()*q.length|0][0];d[k]=1;D.inv[k]=(D.inv[k]||0)+1;o.push(k)}
+  const n=Object.keys(d).length;ang.ph=2;ang.t=5.5;angH();chime();puff(ang.x,ground(ang.x,ang.z)+1.2,ang.z,44,3);if(typeof buzz==='function')buzz(30);
+  say(`${fast?'はやい！ ':''}天使の飾り「${o.map(k=>NAME[k]).join('」「')}」をもらった！（${n}/${ANGELG.length}）`);sayT=5;done('ang');if(n>=ANGELG.length)done('angall');setTimeout(skNews,5600);bag();save();
+  if(trophy)S.remove(trophy.g,trophy.gl);const g=new T.Group(),p=new T.Group();WEAR[o[0]](p);const b=new T.Box3().setFromObject(p),c=b.getCenter(new T.Vector3()),r=b.getBoundingSphere(new T.Sphere()).radius;p.position.copy(c).multiplyScalar(-1);const h=new T.Group();h.add(p);h.scale.setScalar(.42/r);g.add(h);const gl=new T.Sprite(mGl);S.add(g,gl);trophy={g,gl,t:0};
+}
+const angSkin=()=>!skHas('tenshi')&&Object.keys(angD()).length>=ANGELG.length&&skGive('tenshi');
+const angNote=()=>skHas('tenshi')?'':`。「天使」は、天使のはしごのイベントで飾りを全部集めるともらえる（${Object.keys(angD()).length}/${ANGELG.length}）`;
+function runAng(dt){
+  if(D.skin==='tenshi')for(const w of angW)w.rotation.y=w.userData.k*(.3+Math.sin(clock*(P.v>1.6?9:2.4))*(P.v>1.6?.3:.12));
+  if(document.body.classList.contains('title')||going)return;
+  if(!ang.ph){if(stage>2||panel||stage===1&&trm.on&&!trm.done)return;D.anT=(D.anT||0)+dt;if((ang.chk-=dt)>0)return;ang.chk=10;const a=D.anN?240:80;if(sayT<=0&&(D.anT>a*1.75||D.anT>a&&Math.random()<.2))angCome();return}
+  const g=ang.g,r=ang.r,y=clock*2;
+  if(ang.ph===1){ang.a=Math.min(1,ang.a+dt*.8);if(!panel)ang.t-=dt;if(ang.tip>0&&(ang.tip-=dt)<=0){say(`まいごの天使が、羽根をなくして帰れないみたい。${ANGN}まい集めて届けよう`);sayT=5}}
+  else{ang.t-=dt;if(ang.t<2.6)ang.a=Math.max(0,ang.t/2.6)}
+  const up=ang.ph===1?(1-ang.a)**2*9:Math.max(0,3.4-ang.t)**2*1.5;r.position.y=.35+up+Math.sin(y)*.09;r.visible=ang.ph!==2||ang.t>.3;
+  const d=Math.hypot(P.x-ang.x,P.z-ang.z),w=Math.atan2(P.x-ang.x,P.z-ang.z);ang.ry+=wrap(w-ang.ry)*Math.min(1,dt*4);r.rotation.y=ang.ry+(ang.ph===2&&ang.t>3.2?(5.5-ang.t)*5.5:0);ang.w.forEach((q,i)=>q.rotation.y=(i?1:-1)*(.25+Math.sin(clock*(ang.ph===2?14:5))*.3));ang.arm.forEach((q,i)=>q.rotation.z=(i?1:-1)*(ang.ph===2||d<7&&i?2.3+Math.sin(clock*9)*.35:.35));
+  ang.bm.forEach((m,i)=>m.opacity=m.userData.q*ang.a*(1+.12*Math.sin(clock*1.3+i*2)));
+  if(Math.random()<dt*5)puff(ang.x+(Math.random()-.5)*3,ground(ang.x,ang.z)+.3+Math.random()*3,ang.z+(Math.random()-.5)*3,1,.3);
+  for(let i=ang.fs.length;i--;){const f=ang.fs[i];f.t+=dt;f.x=f.x0+Math.sin(clock*.7+f.p)*.55;f.z=f.z0+Math.cos(clock*.55+f.p)*.55;const e=Math.min(1,f.t/2.2);f.g.position.set(f.x,ground(f.x,f.z)+.85+(1-e)**2*7+Math.sin(clock*1.7+f.p)*.14,f.z);f.f.rotation.set(Math.sin(clock*1.3+f.p)*.5,clock*.9+f.p,.6+Math.sin(clock*1.1+f.p)*.5);
+    if(ang.ph===1&&e>=1&&!panel&&Math.hypot(f.x-P.x,f.z-P.z)<(held?held.r+.5:.95)){S.remove(f.g);ang.fs.splice(i,1);ang.got++;bell([1047,1175,1319,1397,1568,1760,1976,2093,2349,2637][ang.got-1]||2637,.09);puff(f.x,ground(f.x,f.z)+.9,f.z,14,1.5);if(typeof buzz==='function')buzz(15);if(ang.got>=ANGN){ang.t=Math.max(ang.t,12);say('羽根がそろった！ 光の中の天使に届けよう');sayT=4}}}
+  if(ang.ph===1){angH();if(ang.got>=ANGN&&d<(held?held.r+1.6:2.1)&&!panel)angGift();
+    else if(ang.t<=0){for(const f of ang.fs){puff(f.x,ground(f.x,f.z)+.9,f.z,6,.8);S.remove(f.g)}ang.fs=[];ang.ph=2;ang.t=3.3;D.anT=150;angH();document.body.classList.remove('angel');say('まにあわなかった…。天使はまた来るみたい');sayT=4;save()}}
+  else if(ang.t<=0){angOff()}
 }
 /* ---------- お宝のかまくら ---------- */
 const DOME={x:0,z:-7,r:7.5},peds=[];let aurora=null;
@@ -1934,11 +1996,13 @@ const SWEET=[['cake','いちごケーキの帽子','ぼうし'],['donut','ドー
 const MILKG=[['cowear','牛の耳とツノ','みみ'],['cowbell','カウベルの首かざり','くび'],['milkcap','牛乳びんの帽子','ぼうし'],['bottle','しぼりたて牛乳','ひだりて'],['fork','ほし草フォーク','みぎて'],['cowbtn','牛がらのボタン','ボタン']];
 // 氷の迷路の宝ばこでだけもらえる飾り
 const MAZEG=[['tiara','氷のティアラ','ぼうし'],['wing','氷のつばさ','せなか'],['stole','オーロラのストール','くび'],['snowbtn','雪の結晶のボタン','ボタン'],['icekey','大きな氷のカギ','みぎて'],['starjar','星をとじこめたびん','ひだりて']];
-[...GOODS,...METEOR,...TRADE,...DEERG,...SWEET,...MILKG,...MAZEG].forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
+// 天使のはしごのイベントでだけもらえる飾り
+const ANGELG=[['halo','天使のわっか','ぼうし'],['arch','大天使のつばさ','せなか'],['plume','羽根のえりまき','くび'],['wheart','羽のはえたハート','ボタン'],['cupid','キューピッドの弓矢','みぎて'],['lyre','金のたてごと','ひだりて']];
+[...GOODS,...METEOR,...TRADE,...DEERG,...SWEET,...MILKG,...MAZEG,...ANGELG].forEach(([k,n,s])=>{NAME[k]=n;SLOT[k]=s});NAME.nut='どんぐり';
 const PRICE=Object.fromEntries([...ITEMS.map(i=>[i[0],3]),...GOODS.map(g=>[g[0],g[3]])]);
 // 商人が買い取る値段。店の品は半分、魚や流星群の飾りは決まった値段。シカのごほうびは1回しかもらえないので売れない
-const SELL={...Object.fromEntries(ITEMS.map(i=>[i[0],1])),...Object.fromEntries(GOODS.map(g=>[g[0],Math.floor(g[3]/2)])),beak:3,rod:4,pail:5,fishcap:6,hood:8,pend:10,goggle:15,bottle:3,cowbtn:4,fork:5,cowbell:7,cowear:8,milkcap:10,...Object.fromEntries([...METEOR,...SWEET,...MAZEG].map(m=>[m[0],15]))};
-const RARE=k=>[...METEOR,...TRADE,...SWEET,...MILKG,...MAZEG].some(m=>m[0]===k);
+const SELL={...Object.fromEntries(ITEMS.map(i=>[i[0],1])),...Object.fromEntries(GOODS.map(g=>[g[0],Math.floor(g[3]/2)])),beak:3,rod:4,pail:5,fishcap:6,hood:8,pend:10,goggle:15,bottle:3,cowbtn:4,fork:5,cowbell:7,cowear:8,milkcap:10,...Object.fromEntries([...METEOR,...SWEET,...MAZEG,...ANGELG].map(m=>[m[0],15]))};
+const RARE=k=>[...METEOR,...TRADE,...SWEET,...MILKG,...MAZEG,...ANGELG].some(m=>m[0]===k);
 const worn=(s,slot)=>Object.keys(s.w).find(k=>s.w[k]&&SLOT[k]===slot),filled=(s,slot)=>worn(s,slot)||(slot==='目と口'&&worn(s,'目')&&worn(s,'口')),lacks=s=>ITEMS.map(i=>i[0]).filter(k=>!filled(s,SLOT[k])); // お店の目と口がそろえば、炭はなくてもよい
 const FACE=['目','口','はな','ほっぺ','ひげ','まゆ','メガネ'],KIND=[['顔の飾り',FACE],['ぼうし・くび・耳の飾り',['ぼうし','くび','みみ']],['手の飾り',['みぎて','ひだりて','うで']],['背中と体の飾り',['せなか','ボタン']]];
 const canAdd=s=>Object.keys(SLOT).some(k=>D.inv[k]>0&&!filled(s,SLOT[k]));
@@ -1953,7 +2017,7 @@ const arcLine=(o,m,q,t,a,l)=>{add(o,ring(q,t,20,l).rotateZ(a),m,0,0,.02);for(con
 // 頭・首・胴の半径を1としたときの形。+z が顔の向き
 Object.assign(K,{redD:mat(0x9c1f1f),moss:mat(0x6f9a4a),mossD:mat(0x4c7238),aur:[...Array(8)].map((_,i)=>{const c=new T.Color().setHSL(.4+i*.055,.75,.58);return mat(c,{emissive:c,emissiveIntensity:.35,roughness:.5})}),jar:mat(0xcdeeff,{transparent:true,opacity:.38,roughness:.08}),sponge:mat(0xffe3a8),mint:mat(0x8fe0cf),lemon:mat(0xfff0a0),choco:mat(0x6b3a26),dough:mat(0xd9a05c)});
 // 首の飾り。輪は2つの玉のくびれに合わせ、たれる部分は hang で下の玉の表面にそわせる（a:横の角度 u:くびれからの長さ w:表面からの高さ）
-const NECK={scarf:.21,stripe:.25,galaxy:.25,wreath:.27,bow:.2,medal:.09,pend:.07,cowbell:.12,macaron:.2,stole:.25};
+const NECK={scarf:.21,stripe:.25,galaxy:.25,wreath:.27,bow:.2,medal:.09,pend:.07,cowbell:.12,macaron:.2,stole:.25,plume:.25};
 const hangAt=(o,yc,q)=>{const[a,u,w]=o.userData.h,t=Math.atan2(1.12,-yc)+u/q,e=q+w;o.position.set(e*Math.sin(t)*Math.sin(a),yc+e*Math.cos(t),e*Math.sin(t)*Math.cos(a));o.rotation.set(t-Math.PI/2,a,0,'YXZ')};
 const hang=(g,a,u,w=.03)=>{const o=new T.Group();o.userData.h=[a,u,w];hangAt(o,-1.25,1.6);g.add(o);return o};
 const ear2=(g,a,f)=>{for(const k of[-1,1]){const o=new T.Group();o.userData.a=[a,k];earAt(o,a);g.add(o);f(o,k)}},earAt=(o,a)=>{const k=o.userData.a[1];o.position.set(k*Math.sin(a)*.95,Math.cos(a)*.95,0);o.rotation.z=-k*a},earTri=(o,m,r,h,z)=>{const s=new T.Shape();s.moveTo(-r,-.12);s.quadraticCurveTo(-r*.75,h*.6,-r*.14,h*.96);s.quadraticCurveTo(0,h*1.06,r*.14,h*.96);s.quadraticCurveTo(r*.75,h*.6,r,-.12);s.closePath();return add(o,slab(s,.07),m,0,0,z-.035)};
@@ -1980,6 +2044,12 @@ const WEAR={
  present(g){const b=held2(g,-1,.32,.06);b.rotation.y=.35;add(b,box(.68,.56,.68),K.blue2,0,0,0);add(b,box(.76,.16,.76),K.blue2,0,.32,0);add(b,box(.14,.745,.78),K.cream,0,.035,0);add(b,box(.78,.745,.14),K.cream,0,.035,0);for(let i=0;i<4;i++){const o=new T.Group();o.position.set(0,.42,0);o.rotation.y=i*1.571+.785;b.add(o);add(o,ring(.13,.045,20).scale(1.25,.8,1),K.red,.17,.07,0).rotation.z=.35}cBall(b,K.red,0,.46,0,.085)},
  paw(g){armH(g,(h,k)=>{cBall(h,K.cream,0,.14,0,.27,.27,.17);for(let i=0;i<4;i++){const a=(i-1.5)*.42;cBall(h,K.cream,Math.sin(a)*.28,.14+Math.cos(a)*.27,0,.095,.11,.12);cBall(h,K.peach,Math.sin(a)*.28,.15+Math.cos(a)*.27,.1,.05,.058,.035)}cBall(h,K.peach,0,.1,.145,.12,.1,.045);add(h,cyl(.16,.17,.16,18),K.cream,0,-.14,0);add(h,ring(.17,.045,20).rotateX(1.571),K.red,0,-.2,0);cBall(h,K.gold,0,-.21,.19,.065)})},
  stmitt(g){armH(g,(h,k)=>{const m=[K.blue2,K.cream];for(let i=0;i<5;i++){const y=-.06+i*.09,q=[.17,.205,.215,.2,.15][i];add(h,cyl([.205,.215,.2,.15,.06][i],q,.092,20).scale(1,1,.68),m[i%2],0,y,0)}cBall(h,K.blue2,-k*.21,.04,0,.08,.14,.085).rotation.z=k*.35;add(h,ring(.15,.055,20).rotateX(1.571).scale(1,1.5,1),K.cream,0,-.15,0)})},
+ halo(g){const o=new T.Group();o.position.set(0,1.42,-.05);o.rotation.x=.16;g.add(o);add(o,ring(.6,.085,44).rotateX(1.571),K.star,0,0,0);add(o,ring(.6,.035,44).rotateX(1.571),K.white,0,.075,0);for(let i=0;i<6;i++){const a=i*1.047+.3;const s=add(o,slab(starSh(.1),.03),K.gold,Math.sin(a)*.72,.02,Math.cos(a)*.72);s.rotation.y=a}},
+ arch(g){for(const k of[-1,1]){const w=new T.Group();w.position.set(k*.2,.42,-1.02);w.rotation.y=k*.2;g.add(w);feaWing(w,k,[[9,2.35,.19,-.06,.2,.17],[8,1.6,.17,.03,.3,.2],[6,.95,.15,.11,.42,.26]],K.gold);const d=new T.Group();d.position.set(k*.02,-.55,.02);w.add(d);feaWing(d,k,[[5,1.35,.15,-.04,1.75,.2]],K.gold);cBall(w,K.white,k*.12,.05,.08,.27,.27,.14);cBall(w,K.star,0,-.02,.1,.1)}},
+ plume(g){for(let i=0;i<26;i++){const a=i*.2417;cBall(g,K.white,Math.sin(a)*1.13,(i%2)*.09-.045,Math.cos(a)*1.13,.215,.2,.215)}for(const[a,u]of[[.3,.42],[-.04,.5],[-.36,.4]]){const o=hang(g,a,u,.1),f=feaG(o,.72,.15);f.rotation.z=Math.PI+a*.6}{const o=hang(g,-.03,.1,.17);cBall(o,K.star,0,0,.04,.13)}},
+ wheart(g){[.46,.1,-.26].forEach((y,i)=>{const o=face3(g,0,y,.03);for(const k of[-1,1]){const w=new T.Group();w.position.set(k*.07,.02,.01);o.add(w);feaWing(w,k,[[4,.3,.042,0,.75,.32]])}add(o,slab(heartSh(.115),.05),i===1?K.rose:K.gold,0,0,.01)})},
+ cupid(g){const b=held2(g,1,.5,.1);const a=add(b,ring(.95,.05,30,2.3).rotateZ(-1.15),K.gold,-.45,0,0);a.scale.x=.9;for(const s of[-1,1]){cBall(b,K.rose,-.1,s*.89,0,.085);add(b,cyl(.011,.011,.9,5),K.white,-.1,s*.44,0)}cBall(b,K.rose,.4,0,0,.09,.17,.09);const r=new T.Group();r.position.set(.28,0,.09);b.add(r);add(r,cyl(.026,.026,1.45,8).rotateZ(1.571),K.wood,0,0,0);const h=add(r,slab(heartSh(.17),.07),K.rose,.78,0,-.035);h.rotation.z=1.571;for(const s of[-1,1]){const f=add(r,slab(feaSh(.34,.07),.02),K.white,-.62,s*.07,-.01);f.rotation.z=1.571-s*.35}},
+ lyre(g){const b=held2(g,-1,.35,.08);b.scale.setScalar(1.05);const c=new T.CatmullRomCurve3([[-.42,.98],[-.6,.72],[-.4,.3],[-.46,-.12],[0,-.46],[.46,-.12],[.4,.3],[.6,.72],[.42,.98]].map(q=>new T.Vector3(q[0],q[1],0)));add(b,new T.TubeGeometry(c,46,.075,10),K.gold,0,0,0);for(const s of[-1,1])cBall(b,K.star,s*.4,1,0,.12);add(b,cyl(.05,.05,1,10).rotateZ(1.571),K.gold,0,.66,0);for(let i=-2;i<=2;i++)add(b,cyl(.013,.013,1-Math.abs(i)*.08,5),K.white,i*.13,.2+Math.abs(i)*.04,0);cBall(b,K.gold,0,-.38,0,.24,.12,.1);cBall(b,K.rose,0,-.38,.09,.07);for(const s of[-1,1]){const w=new T.Group();w.position.set(s*.42,-.05,-.04);b.add(w);feaWing(w,s,[[4,.5,.07,0,.9,.3]])}},
  tiara(g){add(g,ring(.7,.055,40).rotateX(1.57),K.ice,0,.74,0);for(let i=-3;i<=3;i++){const a=i*.34,h=.92-Math.abs(i)*.17,c=add(g,new T.ConeGeometry(.13,h,5),i%2?K.aur[(i+4)%8]:K.ice,Math.sin(a)*.72,.76+h/2,Math.cos(a)*.72);c.rotation.set(.14*Math.cos(a),0,-.14*Math.sin(a));cBall(g,i%2?K.ice:K.star,Math.sin(a)*.75,.74,Math.cos(a)*.75,.07)}cBall(g,K.rose,0,.95,.8,.11,.14,.07)},
  wing(g){for(const k of[-1,1]){const w=new T.Group();w.position.set(k*.3,.35,-.98);w.rotation.y=k*.22;g.add(w);[[.5,2.1],[.86,1.95],[1.2,1.65],[1.54,1.3],[1.88,1]].forEach(([a,l],i)=>{const c=add(w,new T.ConeGeometry(.2,l*.8,6).translate(0,l*.62,0),i%2?K.aur[i+1]:K.ice,0,0,-.02*i);c.scale.z=.35;c.rotation.z=-k*a;const b=add(w,new T.ConeGeometry(.2,l*.23,6).rotateX(Math.PI).translate(0,l*.105,0),i%2?K.aur[i+1]:K.ice,0,0,-.02*i);b.scale.z=.35;b.rotation.z=-k*a});cBall(w,K.ice,0,0,.02,.17,.17,.1)}},
  stole(g){for(let i=0;i<16;i++)add(g,ring(1.12,.25,4,.3927).rotateZ(i*.3927).rotateX(1.57),K.aur[i<8?i:15-i],0,0,0);for(const[a,n]of[[.28,5],[-.2,4]])for(let i=0;i<n;i++){const o=hang(g,a,.26+i*.17,.07);add(o,box(.36,.19,.1),K.aur[(i*2+(a<0?3:0))%8],0,0,0);if(i===n-1)for(const x of[-.12,0,.12])add(o,box(.05,.13,.06),K.ice,x,-.15,0)}},
@@ -2315,8 +2385,8 @@ function chime(){if(!AC||mute)return;[523,659,784,1047].forEach((f,i)=>{const o=
 
 /* ---------- 記録 ---------- */
 const GOALS=[['m1','直径100cmの雪玉をつくる'],['man','雪だるまをつくる'],['three','3段の雪だるまにする'],['town','街で雪だるまをつくる'],['farm','牧場で雪だるまをつくる'],['crowd','仕上げた雪だるまに牛を3頭あつめる'],['pet','牛を5頭なでる'],['find','飾りを6種類みつける'],['tr3','宝ものを3つみつける'],['trall','宝ものを全部みつける'],['show1','かまくらに宝ものを飾る'],['show9','宝ものを全部飾って花火を見る'],['deco','雪だるまを全部の飾りで仕上げる'],['nut10','どんぐりを10こひろう'],['shop','森のお店でどんぐりを交換する'],['fancy','お店の飾りを3つ付けた雪だるまをつくる'],['tree','木の雪を落とす'],['hill','はなした雪玉を12m転がす'],['m2','直径250cmの雪玉をつくる']],
- GOALS2=[['lake','湖で雪だるまをつくる'],['pen5','ペンギンを5羽なでる'],['bells','雪玉を当てて、氷の柱を6本ぜんぶ鳴らす'],['star5','流れ星を5こひろう'],['meteor','流星群の夜に、にじ色の星をひろう'],['metall','流星群の飾りを6種類あつめる'],['fish','釣り穴で魚をつる'],['fish5','魚を5種類ぜんぶつる'],['trade','商人ペンギンと魚をこうかんする'],['yuki','森のシカとの雪合戦に勝つ'],['yuki3','てごわいシカに雪合戦で勝つ'],['ride','街に止まる、おかしの国ゆきの電車に乗る'],['sweet','おかしの国の飾りを6種類あつめる'],['aud','オーディションで金賞をとる'],['audall','オーディションの全部のお題で金賞をとる'],['milk','牧場の牛小屋で牛乳をしぼる'],['dog','いぬ商人と牛乳をこうかんする'],['path','星ふる湖にかくれた秘密の道をみつける'],['maze','氷の迷路で宝ばこをあける'],['mazeall','迷路の飾りを6種類あつめる']]; // 湖が開いてから出る、おまけ
-const D={mz:null,mzO:0,milk:null,milkN:0,milkHi:0,aud:null,audHi:0,skin:'',skN:0,skG:null,tramT:0,tramN:0,swt:{},deerW:0,deerG:{},open:0,lake:0,fish:{},fgot:{},fbest:{},merN:0,met:{},metT:0,metN:0,stars:0,pens:0,nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
+ GOALS2=[['lake','湖で雪だるまをつくる'],['pen5','ペンギンを5羽なでる'],['bells','雪玉を当てて、氷の柱を6本ぜんぶ鳴らす'],['star5','流れ星を5こひろう'],['meteor','流星群の夜に、にじ色の星をひろう'],['metall','流星群の飾りを6種類あつめる'],['fish','釣り穴で魚をつる'],['fish5','魚を5種類ぜんぶつる'],['trade','商人ペンギンと魚をこうかんする'],['yuki','森のシカとの雪合戦に勝つ'],['yuki3','てごわいシカに雪合戦で勝つ'],['ride','街に止まる、おかしの国ゆきの電車に乗る'],['sweet','おかしの国の飾りを6種類あつめる'],['aud','オーディションで金賞をとる'],['audall','オーディションの全部のお題で金賞をとる'],['milk','牧場の牛小屋で牛乳をしぼる'],['dog','いぬ商人と牛乳をこうかんする'],['path','星ふる湖にかくれた秘密の道をみつける'],['maze','氷の迷路で宝ばこをあける'],['mazeall','迷路の飾りを6種類あつめる'],['ang','まいごの天使に羽根を届ける'],['angall','天使の飾りを6種類あつめる']]; // 湖が開いてから出る、おまけ
+const D={anT:0,anN:0,angs:null,mz:null,mzO:0,milk:null,milkN:0,milkHi:0,aud:null,audHi:0,skin:'',skN:0,skG:null,tramT:0,tramN:0,swt:{},deerW:0,deerG:{},open:0,lake:0,fish:{},fgot:{},fbest:{},merN:0,met:{},metT:0,metN:0,stars:0,pens:0,nut:0,nutAll:0,best:0,tall:0,made:0,ok:{},inv:{},seen:{},tr:{},show:[]},KEY='yukidama-app-v1';
 const world=[null,null,null,null,null,null,null],serial=()=>({balls:balls.filter(b=>!b.st&&!b.hop).map(b=>[b.x,b.z,b.r]),st:stacks.filter(s=>s.b.length>1&&!s.b.some(b=>b.hop)).map(s=>[s.x,s.z,s.yaw,s.b.map(b=>b.r),s.w])}),pack=()=>{if(stage!==5&&stage<7)world[stage]=serial();return{D,snow:wi,time:ti,stage:stage===8?4:stage%5,...world[0],town:world[1],farm:world[2],den:world[3],lake:world[4],sweet:world[6]}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}};
 const list=()=>{stLabel();fishList();$('list').innerHTML=(D.open?[...GOALS,...GOALS2]:GOALS).map(([k,t])=>`<li class="${D.ok[k]?'ok':''}">${t}</li>`).join('');$('treH').textContent=`宝もの ${Object.keys(D.tr).length} / ${TALL.length}`;$('tre').innerHTML=TALL.map(([k,n])=>`<li class="${D.tr[k]?'ok':''}">${D.tr[k]?n:'？？？'}</li>`).join('');treLabel()};
@@ -2440,8 +2510,8 @@ const treLabel=()=>{skinL();$('rHere').textContent=`${ST[stage].name}の雪原�
 const rstD=document.createElement('dialog');rstD.id='rstD';rstD.setAttribute('aria-labelledby','rstT');document.body.append(rstD);let rstK=null;
 const snowN=l=>{let m=0,b=0;for(const w of l)if(w){m+=w.st.length;b+=w.balls.length}return m||b?[m&&`雪だるま ${m}体`,b&&`雪玉 ${b}こ`].filter(Boolean).join('、'):''};
 function rstInfo(k){
-  const n=Object.keys(D.ok).filter(q=>!['tr3','trall','show1','show9','meteor','metall','sweet','aud','audall','path','mazeall'].includes(q)).length,t=Object.keys(D.tr).length,h=D.show.filter(Boolean).length,s=k==='here'?snowN([serial()]):snowN(world.filter((w,i)=>i!==stage));
-  return{goal:['やることをリセットしますか？',[`できた印 ${n}こ`,D.open&&'「星ふる湖」がまた閉じる'+(stage===4?'（森に戻ります）':''),Object.keys(D.fgot).length&&'つった魚の種類の記録',D.deerW&&'シカの強さが「やさしい」に戻る'],'お宝、雪だるま、飾り、どんぐり、もっている魚、キツネのすがた。お宝や、流星群・おかしの国・迷路の飾り、オーディション、秘密の道でできた印も残ります'],
+  const n=Object.keys(D.ok).filter(q=>!['tr3','trall','show1','show9','meteor','metall','sweet','aud','audall','path','mazeall','angall'].includes(q)).length,t=Object.keys(D.tr).length,h=D.show.filter(Boolean).length,s=k==='here'?snowN([serial()]):snowN(world.filter((w,i)=>i!==stage));
+  return{goal:['やることをリセットしますか？',[`できた印 ${n}こ`,D.open&&'「星ふる湖」がまた閉じる'+(stage===4?'（森に戻ります）':''),Object.keys(D.fgot).length&&'つった魚の種類の記録',D.deerW&&'シカの強さが「やさしい」に戻る'],'お宝、雪だるま、飾り、どんぐり、もっている魚、キツネのすがた。お宝や、流星群・おかしの国・迷路・天使の飾り、オーディション、秘密の道でできた印も残ります'],
     tre:['お宝をリセットしますか？',[`見つけた宝もの ${t}こ`,h&&`かまくらに飾った宝もの ${h}こ`,'宝ものの「やること」のできた印'],'雪だるま、飾り、どんぐり、魚。宝ものは、またさがせます'],
     here:[`${ST[stage].name}の雪原をリセットしますか？`,[s||'雪だるまと雪玉（いまはありません）','雪についた跡'],'雪だるまの飾りは手もとに戻ります。ほかの場所はそのままです'],
     away:['ほかの場所の雪原をリセットしますか？',[s||'雪だるまと雪玉（いまはありません）','雪についた跡'],`雪だるまの飾りは手もとに戻ります。いまいる「${ST[stage].name}」はそのままです`]}[k];
@@ -2468,14 +2538,14 @@ function resetAll(o){
   if(o.away)world.forEach((w,i)=>{if(i===stage)return;if(w){for(const s of w.st||[])ret(s[4]||OLD);world[i]={balls:[],st:[]}}ST[i].depth=null});
   if(o.tre){D.tr={};D.show=[];for(const k of['tr3','trall','show1','show9'])delete D.ok[k];peds.forEach((p,i)=>showPed(i));for(let n=items.length;n--;)if(isT(items[n].k)){S.remove(items[n].g,items[n].gl);items.splice(n,1)}}
   if(o.goal){D.ok={};D.seen={};D.fgot={};D.nutAll=D.pet=D.pens=D.stars=D.open=D.deerW=0;for(const c of[...cows,...pens])c.pets=0;
-    const n=Object.keys(D.tr).length,m=D.show.filter(Boolean).length;for(const[k,v]of[['tr3',n>=3],['trall',n>=TALL.length],['show1',m>0],['show9',m>=TALL.length],['meteor',Object.keys(D.met||{}).length>0],['metall',Object.keys(D.met||{}).length>=METEOR.length],['sweet',Object.keys(D.swt||{}).length>=SWEET.length],['aud',THK.some(k=>audD().b[k]>=90)],['audall',THK.every(k=>audD().b[k]>=90)],['path',D.mzO],['mazeall',Object.keys(mzD().got).length>=MAZEG.length]])if(v)D.ok[k]=1} // 残したお宝と流星群の飾りの分は、できたままにする
+    const n=Object.keys(D.tr).length,m=D.show.filter(Boolean).length;for(const[k,v]of[['tr3',n>=3],['trall',n>=TALL.length],['show1',m>0],['show9',m>=TALL.length],['meteor',Object.keys(D.met||{}).length>0],['metall',Object.keys(D.met||{}).length>=METEOR.length],['sweet',Object.keys(D.swt||{}).length>=SWEET.length],['aud',THK.some(k=>audD().b[k]>=90)],['audall',THK.every(k=>audD().b[k]>=90)],['path',D.mzO],['mazeall',Object.keys(mzD().got).length>=MAZEG.length],['angall',Object.keys(angD()).length>=ANGELG.length]])if(v)D.ok[k]=1} // 残したお宝と流星群の飾りの分は、できたままにする
   clueI=null;spawnT=0;bag();list();if(typeof menu==='function')menu(false);
   say((o.goal?'やることをリセットした':o.tre?'お宝をリセットした':o.here?'まっさらな雪になった':'ほかの場所がまっさらな雪になった')+(back?`。飾り${back}つが手もとに戻った`:''));save();if(o.goal&&stage===4)travel(0);
 }
 /* ---------- キツネのすがた（おかしの国の飾りを全部集めると1つめ、そのあとは旅ごとに1つずつ） ---------- */
 // o:体 w:おなか・ほお k:足・耳先 s:マフラー
-const SKIN=[['','いつものキツネ',{o:0xe2812f,w:0xfff6ea,k:0x2b2023,s:0xcf2f2a}],['berry','いちごミルク',{o:0xf59ab4,w:0xfffaf4,k:0xb8435f,s:0xd9363e}],['chip','チョコチップ',{o:0xf0b468,w:0xfff8ea,k:0x4a2a1e,s:0x6b3a26}],['cotton','わたあめ',{o:0xc3b0f5,w:0xfff4fb,k:0x6f7fd0,s:0xf59ac4}],['soda','クリームソーダ',{o:0x6fd8c8,w:0xf6fffb,k:0x1f8f86,s:0xffe06a}],['pudding','プリン',{o:0xffd968,w:0xfffaf0,k:0x8a4420,s:0xd9363e}],['snow','粉雪',{o:0xe2effc,w:0xffffff,k:0x6686cf,s:0x4a90ea}],['aurora','オーロラ',{o:0x58d6b0,w:0xf2fffb,k:0x5b3fa6,s:0xb46cf0}],['starry','星空',{o:0x2f3f92,w:0xc6d4ff,k:0x151c4a,s:0xffc93f}],['cow','うし',{o:0xfaf6ee,w:0xf9c9c4,k:0x2e2628,s:0xd9363e}],['tanuki','たぬき',{o:0x94704e,w:0xf0e0c2,k:0x2e211b,s:0x3f8f4a}],['pen','ペンギン',{o:0x2f3b5e,w:0xffffff,k:0xf39a2e,s:0x4aa3e0}],['gold','金のキツネ',{o:0xffc62e,w:0xfff6d8,k:0xb5700f,s:0xc92a4a}]];
-const CSK=SKIN.map(s=>s[0]).filter(k=>k&&!['snow','aurora','starry','cow','tanuki','pen','gold'].includes(k)),GOLDS=5;   // おかしの国でもらうすがた。粉雪はオーディションの金賞5回、オーロラと星空は湖の奥の迷路、うしから先はかくしミッション（hidden.js）でもらう
+const SKIN=[['','いつものキツネ',{o:0xe2812f,w:0xfff6ea,k:0x2b2023,s:0xcf2f2a}],['berry','いちごミルク',{o:0xf59ab4,w:0xfffaf4,k:0xb8435f,s:0xd9363e}],['chip','チョコチップ',{o:0xf0b468,w:0xfff8ea,k:0x4a2a1e,s:0x6b3a26}],['cotton','わたあめ',{o:0xc3b0f5,w:0xfff4fb,k:0x6f7fd0,s:0xf59ac4}],['soda','クリームソーダ',{o:0x6fd8c8,w:0xf6fffb,k:0x1f8f86,s:0xffe06a}],['pudding','プリン',{o:0xffd968,w:0xfffaf0,k:0x8a4420,s:0xd9363e}],['snow','粉雪',{o:0xe2effc,w:0xffffff,k:0x6686cf,s:0x4a90ea}],['aurora','オーロラ',{o:0x58d6b0,w:0xf2fffb,k:0x5b3fa6,s:0xb46cf0}],['starry','星空',{o:0x2f3f92,w:0xc6d4ff,k:0x151c4a,s:0xffc93f}],['cow','うし',{o:0xfaf6ee,w:0xf9c9c4,k:0x2e2628,s:0xd9363e}],['tanuki','たぬき',{o:0x94704e,w:0xf0e0c2,k:0x2e211b,s:0x3f8f4a}],['pen','ペンギン',{o:0x2f3b5e,w:0xffffff,k:0xf39a2e,s:0x4aa3e0}],['gold','金のキツネ',{o:0xffc62e,w:0xfff6d8,k:0xb5700f,s:0xc92a4a}],['tenshi','天使',{o:0xfff3e2,w:0xffffff,k:0xe2a93c,s:0xffb3cc}]];
+const CSK=SKIN.map(s=>s[0]).filter(k=>k&&!['snow','aurora','starry','cow','tanuki','pen','gold','tenshi'].includes(k)),GOLDS=5;   // おかしの国でもらうすがた。粉雪はオーディションの金賞5回、オーロラと星空は湖の奥の迷路、うしから先はかくしミッション（hidden.js）でもらう
 const skHat={},skOpen=()=>Object.keys(D.swt||{}).length>=SWEET.length,skHas=k=>!k||!!(D.skG||{})[k],skNum=()=>CSK.filter(skHas).length,skTurn=(n=trip.got)=>n===1&&skOpen()&&skNum()<CSK.length;   // 旅の1つめのごほうびが、すがたになるか
 function skBuild(){                          // すがたごとの小さな飾り。頭やしっぽといっしょに動く
   const hg=()=>{const g=new T.Group();g.visible=false;return g},A=(k,p,g)=>{p.add(g);(skHat[k]=skHat[k]||[]).push(g);g.userData.sk=k;return g};
@@ -2505,6 +2575,8 @@ function skBuild(){                          // すがたごとの小さな飾�
     const b=A('pen',fb,hg());cBall(b,white,0,.43,.02,.205,.19,.36);for(const s of[-1,1]){const w=cBall(b,foxM.o,s*.262,.47,.02,.035,.17,.1);w.rotation.set(.35,0,s*.42)}}
   {const g=A('gold',head,hg());g.position.set(0,.215,.03);g.rotation.x=-.08;const c=add(g,new T.CylinderGeometry(.115,.105,.075,20,1,true),K.gold,0,.03,0);c.material.side=T.DoubleSide;for(let i=0;i<6;i++){const a=i*1.047,x=Math.sin(a)*.112,z=Math.cos(a)*.112;add(g,new T.ConeGeometry(.034,.095,4),K.gold,x,.105,z);cBall(g,i%2?K.blue:K.rose,x*1.02,.165,z*1.02,.018)}cBall(g,K.rose,0,.035,.115,.022);const y=A('gold',head,hg());for(const s of[-1,1]){cBall(y,K.black,s*.1,.04,.21,.032,.044,.026);cBall(y,white,s*.09,.058,.234,.011)}
     const b=A('gold',fb,hg());for(let i=0;i<9;i++){const a=(i%3-1)*.78+(i%2)*.2,z=-.27+i*.066,q=Math.sqrt(Math.max(.05,1-(z/.42)**2)),o=new T.Group();o.position.set(Math.sin(a)*.243*q,.5+Math.cos(a)*.243*q,z);o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(Math.sin(a),Math.cos(a),0));b.add(o);add(o,slab(starSh(i%2?.03:.042),.01),K.cream,0,0,-.004,false).rotation.z=i}}
+  {const g=A('tenshi',head,hg());for(const s of[-1,1]){cBall(g,K.black,s*.1,.04,.21,.032,.045,.026);cBall(g,white,s*.09,.058,.235,.012);cBall(g,K.peach,s*.17,-.035,.2,.042,.026,.02)}cBall(g,K.peach,0,-.05,.45,.048,.043,.043);const h=add(g,ring(.17,.024,30).rotateX(1.45),K.star,0,.5,-.02,false);
+    const b=A('tenshi',fb,hg());for(const s of[-1,1]){const w=new T.Group();w.position.set(s*.13,.68,.08);w.rotation.set(-.5,s*.3,0);w.userData.k=s;b.add(w);angW.push(w);feaWing(w,s,[[7,.74,.072,-.02,.35,.21],[5,.48,.065,.025,.45,.26]],K.gold)}}
   for(const[k,c]of[['berry',[K.red,K.cream,K.lemon]],['cotton',[K.pink,K.lemon,K.mint]]]){const g=A(k,fb,hg());for(let i=0;i<16;i++){const a=(i%5-2)*.42,z=-.28+i*.034,q=Math.sqrt(Math.max(.05,1-(z/.42)**2)),b=add(g,box(.02,.02,.06),c[i%3],Math.sin(a)*.242*q,.5+Math.cos(a)*.242*q,z,false);b.rotation.set(i*.7,i*1.9,-a)}}
 }
 function skinOn(k){                          // すがたを変える
@@ -2516,7 +2588,7 @@ function skPic(k){                           // えらぶ画面の絵
   const q=SKIN.find(s=>s[0]===k),g=fb.clone(true),no=[],M=new Map(Object.keys(foxM).map(m=>[foxM[m],mat(q[2][m])]));g.position.set(0,0,0);g.rotation.set(0,.55,0);g.traverse(o=>{if(o.isMesh&&M.has(o.material))o.material=M.get(o.material);if(o.userData.sk){o.visible=o.userData.sk===k;if(!o.visible)no.push(o)}});no.forEach(o=>o.parent.remove(o));return g;
 }
 function skinL(){
-  const e=$('skins');if(!e||!AP_())return;const n=Math.min(SWEET.length,Object.keys(D.swt||{}).length),a=skNum(),m=CSK.length,sn=skHas('snow');$('skNote').textContent=(a>=m?sn?'すきなすがたをえらべるよ':'':a||skOpen()?`おかしの国のすがた ${a}/${m}。おかしの国へ行くたびに、こんぺいとう${KGOAL[0]}こで1つもらえる`:`「おかしの国」の飾りを全部集めると、1つめがもらえる（${n}/${SWEET.length}）`)+(sn?'':`${a>=m?'':'。'}「粉雪」は、街のオーディションで金賞を${GOLDS}回とるともらえる（${Math.min(GOLDS,audD().g)}/${GOLDS}）`)+mzNote()+hidNote();hidL();
+  const e=$('skins');if(!e||!AP_())return;const n=Math.min(SWEET.length,Object.keys(D.swt||{}).length),a=skNum(),m=CSK.length,sn=skHas('snow');$('skNote').textContent=(a>=m?sn?'すきなすがたをえらべるよ':'':a||skOpen()?`おかしの国のすがた ${a}/${m}。おかしの国へ行くたびに、こんぺいとう${KGOAL[0]}こで1つもらえる`:`「おかしの国」の飾りを全部集めると、1つめがもらえる（${n}/${SWEET.length}）`)+(sn?'':`${a>=m?'':'。'}「粉雪」は、街のオーディションで金賞を${GOLDS}回とるともらえる（${Math.min(GOLDS,audD().g)}/${GOLDS}）`)+mzNote()+hidNote()+angNote();hidL();
   e.innerHTML=SKIN.map(([k,l])=>{const o=skHas(k);return`<button data-k="${k}" aria-pressed="${(D.skin||'')===k}"${o?'':' disabled'}><img src="${pic('sk_'+k)}" alt=""${o?'':' class="dark"'}><span>${o?l:'？？？'}</span></button>`}).join('');
 }
 const AP_=()=>!$('goals').hidden;             // 画面を開いているときだけ描く
@@ -2526,7 +2598,7 @@ function skGive(k=CSK.find(k=>!skHas(k))){    // まだ持っていないすが�
   if(trophy)S.remove(trophy.g,trophy.gl);const g=new T.Group(),p=skPic(q[0]),gl=new T.Sprite(mGl);p.scale.setScalar(.55);p.position.y=-.3;g.add(p);S.add(g,gl);trophy={g,gl,t:0};skinL();save();return true;
 }
 const skSnow=()=>!skHas('snow')&&audD().g>=GOLDS&&skGive('snow');
-const skNews=()=>{if(skOpen()&&!skNum())skGive();else if(!skSnow())mzSkin()};
+const skNews=()=>{if(skOpen()&&!skNum())skGive();else if(!skSnow()&&!mzSkin())angSkin()};
 const mzNote=()=>{if(!D.open||skHas('aurora')&&skHas('starry'))return'';if(!D.mzO)return'。「星ふる湖」にかくれた秘密の道の先でも、2つもらえる';const d=mzD();return(skHas('aurora')?'':`。「オーロラ」は、氷の迷路を3回クリアするともらえる（${Math.min(3,d.n)}/3）`)+(skHas('starry')?'':`。「星空」は、迷路の飾りを全部集めるともらえる（${Object.keys(d.got).length}/${MAZEG.length}）`)};   // 飾りが全部そろったら、1つめ
 const START=[[-1,4,Math.PI*1.12],[1.5,6.2,Math.PI*1.04],[-1.5,5,Math.PI*1.08],[0,5.5,Math.PI],[0,10.5,Math.PI],[0,4.6,Math.PI],[1.6,12.2,Math.PI],[0,2.4,Math.PI],[0,26.6,Math.PI]],SAMPLE=[[2.6,1.2,-2.2,[.62,.42],{coal:1,twig:1}],[-3.4,.4,.35,[.6,.42],{coal:1,scarf:1}],[-4.6,1.6,.7,[.6,.42],{coal:1,pine:1}]];
 const OLD={coal:1,carrot:1,twig:1,pine:1,bucket:1}; // 飾り集めが入る前の雪だるま
@@ -2541,7 +2613,7 @@ function enter(n){                          // ステージに入る（置いて
   items.forEach(i=>S.remove(i.g,i.gl));items=[];spawnT=0;clueI=null;if(trophy){S.remove(trophy.g,trophy.gl);trophy=null}P.dive=0;hearts.forEach(h=>S.remove(h.s));hearts.length=0;shots.forEach(s=>S.remove(s.m));shots.length=0;
   [P.x,P.z,P.h]=START[n];P.v=0;yaw=P.h+(n===3?0:n?.12:.55);orbT=0;first=true;settleT=3;const w=world[n];
   try{if(w){if(n===0)clearShop(w);if(n===1)clearAud(w);if(n===2)clearHut(w);if(n===4)mzClear(w);w.st.forEach(s=>put(...s));w.balls.forEach(b=>{ball(...b).shown=b[2]})}else if(SAMPLE[n])put(...SAMPLE[n])}catch(e){}
-  document.body.classList.toggle('arena',n===5);tripIn(n);hutIn(n);mzIn(n);if(n===0)deerHome();else duelStop();hit(P,.3);fox.position.y=ground(P.x,P.z);fox.rotation.z=0;setTime();document.querySelectorAll('#stages button').forEach((b,i)=>b.setAttribute('aria-pressed',i===(n===8?4:n%5)));
+  document.body.classList.toggle('arena',n===5);tripIn(n);hutIn(n);mzIn(n);angOff();if(n===0)deerHome();else duelStop();hit(P,.3);fox.position.y=ground(P.x,P.z);fox.rotation.z=0;setTime();document.querySelectorAll('#stages button').forEach((b,i)=>b.setAttribute('aria-pressed',i===(n===8?4:n%5)));
 }
 let going=false;
 function travel(n){
@@ -2604,7 +2676,7 @@ function step(dt){
     }
     b.shown+=(b.r-b.shown)*Math.min(1,dt*12);b.m.scale.setScalar(b.shown);b.m.position.set(b.x,b.y,b.z);
   }
-  if(stage!==5)pickups(dt);if(stage===0){runShop();runDeer(dt)}if(stage===5){runDeer(dt);runArena(dt)}if(stage===1){runTram(dt);runAud(dt)}if(stage===6)runCandy(dt);if(stage===2)runFarm(dt);runRest(dt);if(stage===7){runHearts(dt);runHut(dt)}if(stage===8)runMaze(dt);if(stage===3)runGal(dt);if(stage===4)runLake(dt);news(dt);runHid(dt);runSky(dt);
+  if(stage!==5)pickups(dt);if(stage===0){runShop();runDeer(dt)}if(stage===5){runDeer(dt);runArena(dt)}if(stage===1){runTram(dt);runAud(dt)}if(stage===6)runCandy(dt);if(stage===2)runFarm(dt);runRest(dt);if(stage===7){runHearts(dt);runHut(dt)}if(stage===8)runMaze(dt);if(stage===3)runGal(dt);if(stage===4)runLake(dt);news(dt);runHid(dt);runAng(dt);runSky(dt);
   // 投げた雪玉
   for(let i=shots.length;i--;){const s=shots[i];s.vy-=11*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.m.position.set(s.x,s.y,s.z);let end=false;
     const g=ground(s.x,s.z);if(s.y<g+snowAt(s.x,s.z)){end=true;pile(s.x,s.z,.32,.12)}
@@ -2637,7 +2709,7 @@ function step(dt){
     if(t>.43){legs.forEach((l,i)=>l.rotation.x=Math.sin(clock*26+i)*.5);tail.rotation.y=Math.sin(clock*22)*.5}}
   if(jmp.t>0)fb.position.y+=jmpY();ridePose();
   if(D.skin==='aurora')foxM.o.color.setHSL(.48+.2*Math.sin(clock*.6),.6,.62);
-  if(['snow','aurora','starry','gold'].includes(D.skin)&&P.v>1.6&&!ride.k&&(snT-=dt)<0){snT=.13;puff(P.x-fx()*.35,ground(P.x,P.z)+.25,P.z-fz()*.35,3,.7)}
+  if(['snow','aurora','starry','gold','tenshi'].includes(D.skin)&&P.v>1.6&&!ride.k&&(snT-=dt)<0){snT=.13;puff(P.x-fx()*.35,ground(P.x,P.z)+.25,P.z-fz()*.35,3,.7)}
   // 表示
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
   if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=stage===5?'投げる':hutL()?hutL():mzL()?mzL():fish.on?(fish.ph===2?'いまだ！':fish.ph===3?'まって':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':tramAt()?(stage===1?'のる':'帰る'):rideAt()?rideAt():deerAt()?(duel.rest>0?'なでる':'雪合戦'):merAt()?'交換':holeAt()?'つる':audAt()?'出場する':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
@@ -2689,7 +2761,7 @@ function start(d){D0=JSON.stringify(D);
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={HID,hid,hidN,iniAll,pet,skHat,mz,MZD,MZN,MZS,MZC,mzX,mzZ,mzGo,mzLeave,mzAt,mzD,mzBuild,MAZEG,mzLoc,HUT,DOG,mk,mcow,milkD,milkT,milkTap,MDEAL,MILKG,hutAt,dogAt,milkAt,hutGo,hutLeave,EARS,skHas,CSK,skSnow,THEMES,THK,AUD,judge,thNeed,audAt,openAud,audMen,audD,manH,PRICE_:PRICE,mal,wheel,slide,pudg,BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={ang,angCome,angOff,angD,ANGELG,anFree,ANGN,gap,HID,hid,hidN,iniAll,pet,skHat,mz,MZD,MZN,MZS,MZC,mzX,mzZ,mzGo,mzLeave,mzAt,mzD,mzBuild,MAZEG,mzLoc,HUT,DOG,mk,mcow,milkD,milkT,milkTap,MDEAL,MILKG,hutAt,dogAt,milkAt,hutGo,hutLeave,EARS,skHas,CSK,skSnow,THEMES,THK,AUD,judge,thNeed,audAt,openAud,audMen,audD,manH,PRICE_:PRICE,mal,wheel,slide,pudg,BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
