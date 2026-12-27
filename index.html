@@ -2182,8 +2182,9 @@ const kpSkin=()=>!skHas('knight')&&kpDone()>=KMS.length&&skGive('knight'),kpNote
 /* ---------- きつねの玉座：王さまのとなり。すわると、国のみんながよろこぶ ---------- */
 const thr={x:5.9,z:-12.3,r:1.6,ry:-.36,lb:'すわる',on:false,out:0,t:0,li:0,rel:false,go:()=>thrOn()},THF=1.02;
 const thrAt=d=>[thr.x+Math.sin(thr.ry)*d,thr.z+Math.cos(thr.ry)*d];
-function thrBuild(){
-  const g=new T.Group(),L=[],l=(q,x,y,z,c)=>L.push([at(q,x,y,z),c]),sp=(r,n=20)=>new T.SphereGeometry(r,n,Math.round(n*.7)),OR=0xe2812f,CR=0xfff6ea,DK=0x3a2a2c,GO=0xf2b632,TE=0x2f7f86;g.position.set(thr.x,0,thr.z);g.rotation.y=thr.ry;G.add(g);
+function thrBuild(){const g=thr.g=new T.Group();g.position.set(thr.x,0,thr.z);g.rotation.y=thr.ry;G.add(g);thrM();solids.push({x:thr.x,z:thr.z,r:thr.r})}
+function thrM(){
+  const g=thr.g,F=furP(),k0=furK(),L=[],l=(q,x,y,z,c)=>L.push([at(q,x,y,z),c]),sp=(r,n=20)=>new T.SphereGeometry(r,n,Math.round(n*.7)),OR=k0?F[3]:0xe2812f,CR=F[5],DK=F[6],GO=k0==='starry'?0xd8def5:0xf2b632,TE=k0?F[4]:0x2f7f86;furD(thr.m);
   l(cyl(1.7,1.85,.28,40),0,.08,0,0xdbe6fa);l(cyl(1.45,1.45,.08,40),0,.25,0,TE);l(ring(1.45,.05,44).rotateX(1.571),0,.28,0,GO);
   l(rbox(1.6,.6,1.3,.12),0,.56,-.1,OR);l(rbox(1.64,.1,1.34,.05),0,.84,-.1,GO);l(rbox(1.4,.18,1.14,.09),0,.93,-.06,TE);
   // せもたれは、耳のついたキツネの顔のかたち
@@ -2194,10 +2195,10 @@ function thrBuild(){
     // ひじかけは、しっぽ
     l(cyl(.09,.11,.5,12),k*.9,.5,.42,GO);l(sp(.24).scale(1,.95,2.5),k*.92,1.12,-.12,OR);l(sp(.2).scale(1,1,1.5).rotateX(-.35),k*.92,1.2,.5,CR);l(sp(.09,12),k*.9,.24,.42,GO)}
   for(let i=0;i<9;i++){const a=-1.1+i*.275;l(sp(.045,10),Math.sin(a)*.8,1.62+Math.cos(a)*.72,-.5,GO)}
-  l(slab(starSh(.2),.08),0,2.72,-.55,GO);
+  if(k0)furMark(l,0,2.86,-.6,1.7);else l(slab(starSh(.2),.08),0,2.72,-.55,GO);
   // 前のあしあとマーク
-  l(sp(.13,14).scale(1,.85,.4),0,.5,.57,CR);for(let i=0;i<4;i++){const a=(i-1.5)*.52;l(sp(.055,12).scale(1,1.2,.5),Math.sin(a)*.21,.52+Math.cos(a)*.2,.57,CR)}
-  add(g,tint(L),mC,0,0,0).receiveShadow=true;solids.push({x:thr.x,z:thr.z,r:thr.r});
+  furMark(l,0,.56,.6,k0?.95:1);if(k0)furMark(l,0,1.72,-.44,1.6);
+  thr.m=[add(g,tint(L),mC,0,0,0)];thr.m[0].receiveShadow=true;
 }
 function thrOn(){
   if(thr.on||held||going)return;kqEv('seat');thr.on=true;document.body.classList.add('seat');thr.out=0;thr.t=0;thr.rel=false;thr.p=[P.x,P.z];P.v=0;P.dive=0;P.h=wrap(P.h);yaw=thr.ry+Math.PI+.3;pitch=.17;kg.dance=Math.max(kg.dance,4.5);kg.kj=1;chime();
@@ -2610,46 +2611,58 @@ function albSeed(){world.forEach((w,n)=>{for(const s of w&&w.st||[])if(s[3].leng
 const FH={x:-11.5,z:25.6,ry:2.02,w:5.6,d:4.6},FHN=21,fh={g:null,f:[],k:[],fire:null,li:null,tw:0},FU=[{n:'左のたな',x:-3.25,z:-4.1,a:0,b:9},{n:'右のたな',x:3.25,z:-4.1,a:9,b:18},{n:'とくとう席',x:4.6,z:.55,a:18,b:21}];
 const fhPos=i=>i<18?[(i<9?-3.25:3.25)+(i%3-1)*1.04,[2.12,1.3,.48][(i%9)/3|0],-4.02,0]:[4.72,.62,-1.25+(i-18)*1.8,-1.571];
 function fhOut(L,W){                         // 王国に建つ家。キツネの顔の形
-  const g=new T.Group(),{x,z}=FH,y=kgHill(x,z)-.05,M=[],l=(q,a,b,c,d)=>M.push([at(q,a,b,c),d]),w=[],sp=(r,n=24)=>new T.SphereGeometry(r,n,Math.round(n*.7)),OR=0xf28a38,WH=0xfff4e6,DK=0x3a2a26,SN=0xf2f6ff,WD=0x8a5a34;
-  g.position.set(x,y,z);g.rotation.y=FH.ry;G.add(g);
+  const g=fh.o=new T.Group(),{x,z}=FH,y=kgHill(x,z)-.05;g.position.set(x,y,z);g.rotation.y=FH.ry;G.add(g);fhOutM();
+  const sg=add(g,new T.PlaneGeometry(1.9,.42),signTex('きつねの家','#8a4a1c',520,115,66),0,2.42,3.1,false);sg.rotation.x=-.05;
+  fh.sm=[0,1,2,3].map(i=>{const o=add(g,new T.SphereGeometry(.3,12,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),-1.1,5.8,-1.5,false);return o});
+  solids.push({x,z,r:2.85});sp_({x,z,r:2.85},'家に\n入る',fhGo);
+}
+function fhOutM(){
+  const g=fh.o,F=furP(),k0=furK(),M=[],l=(q,a,b,c,d)=>M.push([at(q,a,b,c),d]),w=[],sp=(r,n=24)=>new T.SphereGeometry(r,n,Math.round(n*.7)),OR=k0?F[3]:0xf28a38,WH=F[5],DK=F[6],SN=0xf2f6ff,WD=k0?F[0]:0x8a5a34,TR=k0?F[4]:0xc75f1c;furD(fh.om);
   l(cyl(2.75,2.95,.35,40),0,.1,0,0xb9a68e);l(cyl(2.5,2.6,2.3,40),0,1.3,0,WH);for(let i=0;i<14;i++){const a=i*.4488+.22;if(Math.cos(a)>.86)continue;l(cyl(.09,.09,2.3,8),Math.sin(a)*2.55,1.3,Math.cos(a)*2.55,WD)}
-  l(sp(2.95,40).scale(1,.78,1),0,2.75,0,OR);l(cyl(3,2.9,.22,44),0,2.42,0,0xc75f1c);
+  l(sp(2.95,40).scale(1,.78,1),0,2.75,0,OR);l(cyl(3,2.9,.22,44),0,2.42,0,TR);
   for(const s of[-1,1]){const c=(r,h,k)=>new T.ConeGeometry(r,h,4).rotateY(.785).scale(1,1,.6).rotateZ(-s*.28);l(c(.95,1.9),s*1.6,5.05,.1,OR);l(c(.55,1.15),s*1.6,4.95,.42,WH);l(c(.42,.75),s*1.79,5.68,.12,DK);l(sp(.27,16).scale(1,1.15,.5),s*1.02,3.75,2.52,DK);l(sp(.08,8),s*.94,3.86,2.66,0xffffff);l(sp(.75,20).scale(1,.62,.42),s*1.22,3.02,2.56,WH)}
   l(sp(.62,20).scale(1,.62,.9),0,3.1,2.85,WH);l(sp(.2,14).scale(1.15,.8,.8),0,3.32,3.35,DK);
   l(sp(1.35,26).scale(1,.32,1),0,4.98,-.25,SN);l(box(.62,1.7,.62),-1.1,4.6,-1.5,0x9a6a52);l(rbox(.8,.2,.8,.05),-1.1,5.5,-1.5,SN);
-  l(rbox(1.3,2,.2,.5),0,1.05,2.5,0xc75f1c);l(rbox(1.06,1.8,.16,.44),0,1,2.62,WD);l(sp(.07,8),.34,.98,2.74,0xf2b632);l(box(1.7,.16,.9),0,.12,3,0xb9a68e);
+  l(rbox(1.3,2,.2,.5),0,1.05,2.5,TR);l(rbox(1.06,1.8,.16,.44),0,1,2.62,WD);l(sp(.07,8),.34,.98,2.74,0xf2b632);l(box(1.7,.16,.9),0,.12,3,0xb9a68e);
   for(const s of[-1,1]){const a=s*.72;l(cyl(.42,.42,.14,24).rotateX(1.571).rotateY(a),Math.sin(a)*2.52,1.45,Math.cos(a)*2.52,WD);w.push(at(cyl(.32,.32,.18,24).rotateX(1.571).rotateY(a),Math.sin(a)*2.53,1.45,Math.cos(a)*2.53));l(cyl(.05,.07,1.5,8),s*1.35,.75,3.7,0x6d7fae);w.push(at(sp(.19,14),s*1.35,1.62,3.7))}
   for(const[a,b,r]of[[-2.2,2.6,.5],[2.4,2.4,.42],[-2.9,.6,.55],[2.95,.2,.5],[0,-3,.7]])l(sp(r,14).scale(1,.6,1),a,.1,b,SN);
-  add(g,tint(M),mC,0,0,0).receiveShadow=true;add(g,merge(w.map(q=>q.index?q.toNonIndexed():q)),mat(0xffe3a4,{emissive:0xffb24a,emissiveIntensity:.95}),0,0,0,false);
-  const sg=add(g,new T.PlaneGeometry(1.9,.42),signTex('きつねの家','#8a4a1c',520,115,66),0,2.42,3.1,false);sg.rotation.x=-.05;
-  fh.sm=[0,1,2,3].map(i=>{const o=add(g,sp(.3,12),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),-1.1,5.8,-1.5,false);return o});
-  solids.push({x,z,r:2.85});sp_({x,z,r:2.85},'家に\n入る',fhGo);
+  if(k0)furMark(l,0,4.35,2.3,2.4);
+  fh.om=[add(g,tint(M),mC,0,0,0),add(g,merge(w.map(q=>q.index?q.toNonIndexed():q)),K.fhw||(K.fhw=mat(0xffe3a4,{emissive:0xffb24a,emissiveIntensity:.95})),0,0,0,false)];fh.om[0].receiveShadow=true;
 }
 const fhDoor=()=>[FH.x+Math.sin(FH.ry)*3.9,FH.z+Math.cos(FH.ry)*3.9,FH.ry];
 function fhRoom(){
-  const g=fh.g=new T.Group(),M=[],l=(q,x,y,z,c)=>M.push([at(q,x,y,z),c]),lit=[],W=FH.w,Z=FH.d,sp=(r,n=20)=>new T.SphereGeometry(r,n,Math.round(n*.7)),WD=0x9a6640,DK=0x6b452c,CR=0xf7e6cc,OR=0xe8792c,RD=0xc23a3a,SN=0xf4f7ff;G.add(g);
-  for(let i=0;i<14;i++)l(box(W*2/14-.02,.08,Z*2),-W+(i+.5)*W/7,-.02,0,i%3?0xb8875a:0xae7c50);
-  l(box(W*2,3.7,.12),0,1.85,-Z,CR);for(const s of[-1,1]){l(box(.12,3.7,Z*2),s*W,1.85,0,CR);l(box((W*2-2.2)/2,3.7,.12),s*(1.1+(W-1.1)/2),1.85,Z,CR);l(box(.08,.9,Z*2),s*(W-.06),.45,0,WD);l(box(.16,2.5,.2),s*1.12,1.25,Z-.04,DK)}l(box(W*2,.9,.08),0,.45,-Z+.06,WD);l(box(2.4,1.25,.12),0,3.1,Z,CR);l(box(2.5,.16,.2),0,2.5,Z-.04,DK);
-  l(box(W*2+.2,.12,Z*2+.2),0,3.75,0,0xa9764b);for(const z of[-3,0,3])l(box(W*2,.24,.24),0,3.58,z,DK);lit.push([at(box(2.2,2.45,.04),0,1.24,Z+.06),0xdcebff]);
-  // たな
-  for(const u of[0,1]){const x=FU[u].x;for(const s of[-1,1])l(box(.1,3,.72),x+s*1.62,1.5,-4.15,DK);l(box(3.2,2.9,.06),x,1.45,-4.48,0xd6a878);for(const y of[.44,1.26,2.08,2.96])l(box(3.34,.08,.74),x,y,-4.14,WD);for(let i=0;i<3;i++)lit.push([at(sp(.045,8),x+(i-1)*1.04,2.88,-3.8),0xffe2a0]);solids.push({x,z:-4.2,hw:1.7,hd:.42,h:1})}
-  // とくとう席
-  l(rbox(1.2,.1,5.5,.05),4.72,.05,.55,RD);for(let i=0;i<3;i++){const z=-1.25+i*1.8;l(cyl(.5,.58,.5,28),4.72,.3,z,0xf2ead8);l(cyl(.56,.56,.08,28),4.72,.57,z,0xf2b632)}solids.push({x:4.9,z:.55,hw:.62,hd:2.5,h:1});
-  // だんろ
-  l(rbox(1.75,1.9,.5,.12),0,.95,-4.3,0xa8a2a0);for(let i=0;i<9;i++)l(rbox(.4,.22,.06,.06),-.62+(i%3)*.62,1.3+((i/3)|0)*.2,-4.03,i%2?0x928c8c:0xbab4b2);l(box(1.05,.95,.12),0,.62,-4.05,0x2a2020);l(box(2.05,.14,.7),0,1.95,-4.22,DK);l(box(1.1,1.8,.4),0,2.85,-4.4,0xa8a2a0);for(const s of[-1,1])l(cyl(.09,.09,.75,10).rotateZ(1.4*s),0,.24+s*.04,-3.98,DK);l(box(1.7,.08,.6),0,.04,-3.8,0x8d8684);solids.push({x:0,z:-4.3,hw:1,hd:.6,h:1});
-  l(slab(starSh(.2),.04),-.65,2.25,-4.2,0xf2b632);l(sp(.17,14),.6,2.17,-4.2,SN);l(sp(.12,12),.6,2.42,-4.2,SN);l(new T.ConeGeometry(.1,.16,10),.6,2.58,-4.2,RD);
-  // ベッド
-  l(rbox(1.75,.42,2.9,.1),-4.6,.3,1.9,DK);l(rbox(1.6,.3,2.7,.12),-4.6,.58,1.9,0xffffff);l(rbox(1.72,.24,1.75,.1),-4.6,.7,2.35,OR);l(box(1.74,.05,.3),-4.6,.8,1.55,0xfff4e6);l(rbox(1.75,1.2,.16,.3),-4.6,.8,.45,DK);l(sp(.42,18).scale(1.2,.42,.75),-4.6,.82,.98,SN);for(const s of[-1,1])l(new T.ConeGeometry(.16,.3,4).rotateY(.785),-4.6+s*.42,1.5,.45,OR);solids.push({x:-4.7,z:1.9,hw:.95,hd:1.55,h:1});
-  // じゅうたん、テーブル、窓
-  l(cyl(1.75,1.75,.05,44),-.4,.045,-.6,OR);l(cyl(1.42,1.42,.055,44),-.4,.05,-.6,0xfff4e6);l(cyl(.95,.95,.06,40),-.4,.055,-.6,RD);
-  l(cyl(.6,.6,.09,30),-3.6,.78,-1.6,WD);l(cyl(.09,.12,.75,10),-3.6,.4,-1.6,DK);l(cyl(.36,.42,.08,20),-3.6,.06,-1.6,DK);l(cyl(.1,.08,.16,14),-3.75,.9,-1.5,SN);l(sp(.16,12).scale(1,.8,1),-3.42,.9,-1.72,0x8a5a34);solids.push({x:-3.6,z:-1.6,r:.55});
-  for(const[x,z,r]of[[-W+.08,-1.4,1],[W-.08,.55,1]]){l(box(.08,1.35,1.75),x,2.25,z,DK);lit.push([at(box(.1,1.15,1.55),x,2.25,z),0x9fc0f5]);l(box(.12,1.2,.07),x,2.25,z,DK);l(box(.12,.07,1.6),x,2.25,z,DK);const s=Math.sign(x);for(const e of[-1,1])l(rbox(.12,1.6,.36,.05),x-s*.07,2.2,z+e*.95,RD)}
-  for(const[x,z]of[[-1.6,4.45],[1.75,4.45]])l(rbox(.62,.78,.06,.05),x,2.05,z,DK);l(cyl(.2,.26,.42,16),2.55,.22,3.9,0xb9834c);l(sp(.42,14),2.55,.75,3.9,0x3f8f5a);l(sp(.3,12),2.55,1.1,3.9,0x4aa36a);solids.push({x:2.55,z:3.9,r:.32});
-  const o=add(g,tint(M),mC,0,0,0);o.castShadow=false;o.receiveShadow=true;add(g,tint(lit),new T.MeshBasicMaterial({vertexColors:true,fog:false}),0,0,0,false);
+  const g=fh.g=new T.Group();G.add(g);fhMesh(solids);const W=FH.w,Z=FH.d;
   const sg=add(g,new T.PlaneGeometry(2.1,.34),signTex('雪だるまギャラリー','#8a4a1c',640,104,58),0,3.25,-4.12,false);sg.renderOrder=0;
   fh.fire=[0xff8a2a,0xffc23a,0xfff0a0].map((c,i)=>add(g,new T.ConeGeometry(.26-i*.07,.7-i*.17,9),new T.MeshBasicMaterial({color:c,fog:false}),(i-1)*.06,.55-i*.06,-3.95+i*.05,false));
   for(const[x,y,z,i,d]of[[0,1.1,-3,4,9],[0,3,1.2,11,13],[-3.2,2.9,-2.4,5,7],[3.2,2.9,-2.4,5,7]]){const q=new T.PointLight(0xffc68a,1,d,1.1);q.position.set(x,y,z);q.userData.i=i;G.add(q);lamps.push(q);if(z===-3)fh.li=q}
   solids.push({x:0,z:-Z-1,hw:W+2,hd:1.1,h:1},{x:-W-1,z:0,hw:1.1,hd:Z+2,h:1},{x:W+1,z:0,hw:1.1,hd:Z+2,h:1},{x:0,z:Z+1,hw:W+2,hd:1.1,h:1});
+}
+function fhMesh(solids=[]){                  // かべ、たな、家具。solids ははじめの1回だけ入れる
+  const g=fh.g,F=furP(),k0=furK(),M=[],l=(q,x,y,z,c)=>M.push([at(q,x,y,z),c]),lit=[],W=FH.w,Z=FH.d,sp=(r,n=20)=>new T.SphereGeometry(r,n,Math.round(n*.7)),WD=F[0],DK=F[1],CR=F[2],OR=F[3],RD=F[4],WH=F[5],SN=0xf4f7ff,BL=['','king','knight','santa'].includes(k0)?OR:RD;furD(fh.mm);
+  for(let i=0;i<14;i++)l(box(W*2/14-.02,.08,Z*2),-W+(i+.5)*W/7,-.02,0,k0?i%3?mixC(DK,0xe8c8a0,.55):mixC(DK,0xe8c8a0,.47):i%3?0xb8875a:0xae7c50);
+  l(box(W*2,3.7,.12),0,1.85,-Z,CR);for(const s of[-1,1]){l(box(.12,3.7,Z*2),s*W,1.85,0,CR);l(box((W*2-2.2)/2,3.7,.12),s*(1.1+(W-1.1)/2),1.85,Z,CR);l(box(.08,.9,Z*2),s*(W-.06),.45,0,WD);l(box(.16,2.5,.2),s*1.12,1.25,Z-.04,DK)}l(box(W*2,.9,.08),0,.45,-Z+.06,WD);l(box(2.4,1.25,.12),0,3.1,Z,CR);l(box(2.5,.16,.2),0,2.5,Z-.04,DK);
+  l(box(W*2+.2,.12,Z*2+.2),0,3.75,0,k0?mixC(WD,0xffffff,.15):0xa9764b);for(const z of[-3,0,3])l(box(W*2,.24,.24),0,3.58,z,DK);lit.push([at(box(2.2,2.45,.04),0,1.24,Z+.06),0xdcebff]);
+  // たな
+  for(const u of[0,1]){const x=FU[u].x;for(const s of[-1,1])l(box(.1,3,.72),x+s*1.62,1.5,-4.15,DK);l(box(3.2,2.9,.06),x,1.45,-4.48,k0?mixC(WD,0xffffff,.45):0xd6a878);for(const y of[.44,1.26,2.08,2.96])l(box(3.34,.08,.74),x,y,-4.14,WD);for(let i=0;i<3;i++)lit.push([at(sp(.045,8),x+(i-1)*1.04,2.88,-3.8),0xffe2a0]);solids.push({x,z:-4.2,hw:1.7,hd:.42,h:1})}
+  // とくとう席
+  l(rbox(1.2,.1,5.5,.05),4.72,.05,.55,RD);for(let i=0;i<3;i++){const z=-1.25+i*1.8;l(cyl(.5,.58,.5,28),4.72,.3,z,0xf2ead8);l(cyl(.56,.56,.08,28),4.72,.57,z,0xf2b632)}solids.push({x:4.9,z:.55,hw:.62,hd:2.5,h:1});
+  // だんろ
+  l(rbox(1.75,1.9,.5,.12),0,.95,-4.3,0xa8a2a0);for(let i=0;i<9;i++)l(rbox(.4,.22,.06,.06),-.62+(i%3)*.62,1.3+((i/3)|0)*.2,-4.03,i%2?0x928c8c:0xbab4b2);l(box(1.05,.95,.12),0,.62,-4.05,0x2a2020);l(box(2.05,.14,.7),0,1.95,-4.22,DK);l(box(1.1,1.8,.4),0,2.85,-4.4,0xa8a2a0);for(const s of[-1,1])l(cyl(.09,.09,.75,10).rotateZ(1.4*s),0,.24+s*.04,-3.98,DK);l(box(1.7,.08,.6),0,.04,-3.8,0x8d8684);solids.push({x:0,z:-4.3,hw:1,hd:.6,h:1});
+  if(k0)furMark(l,-.62,2.3,-4.15,1.05);else l(slab(starSh(.2),.04),-.65,2.25,-4.2,0xf2b632);l(sp(.17,14),.6,2.17,-4.2,SN);l(sp(.12,12),.6,2.42,-4.2,SN);l(new T.ConeGeometry(.1,.16,10),.6,2.58,-4.2,RD);
+  // ベッド
+  l(rbox(1.75,.42,2.9,.1),-4.6,.3,1.9,DK);l(rbox(1.6,.3,2.7,.12),-4.6,.58,1.9,0xffffff);l(rbox(1.72,.24,1.75,.1),-4.6,.7,2.35,BL);l(box(1.74,.05,.3),-4.6,.8,1.55,WH);l(rbox(1.75,1.2,.16,.3),-4.6,.8,.45,DK);l(sp(.42,18).scale(1.2,.42,.75),-4.6,.82,.98,SN);for(const s of[-1,1])l(new T.ConeGeometry(.16,.3,4).rotateY(.785),-4.6+s*.42,1.5,.45,OR);solids.push({x:-4.7,z:1.9,hw:.95,hd:1.55,h:1});
+  // じゅうたん、テーブル、窓
+  l(cyl(1.75,1.75,.05,44),-.4,.045,-.6,OR);l(cyl(1.42,1.42,.055,44),-.4,.05,-.6,WH);l(cyl(.95,.95,.06,40),-.4,.055,-.6,RD);
+  l(cyl(.6,.6,.09,30),-3.6,.78,-1.6,WD);l(cyl(.09,.12,.75,10),-3.6,.4,-1.6,DK);l(cyl(.36,.42,.08,20),-3.6,.06,-1.6,DK);l(cyl(.1,.08,.16,14),-3.75,.9,-1.5,SN);if(k0)furMark(l,-3.4,1.06,-1.72,.9,.9);else l(sp(.16,12).scale(1,.8,1),-3.42,.9,-1.72,0x8a5a34);solids.push({x:-3.6,z:-1.6,r:.55});
+  for(const[x,z,r]of[[-W+.08,-1.4,1],[W-.08,.55,1]]){l(box(.08,1.35,1.75),x,2.25,z,DK);lit.push([at(box(.1,1.15,1.55),x,2.25,z),0x9fc0f5]);l(box(.12,1.2,.07),x,2.25,z,DK);l(box(.12,.07,1.6),x,2.25,z,DK);const s=Math.sign(x);for(const e of[-1,1])l(rbox(.12,1.6,.36,.05),x-s*.07,2.2,z+e*.95,RD)}
+  for(const[x,z]of[[-1.6,4.45],[1.75,4.45]])l(rbox(.62,.78,.06,.05),x,2.05,z,DK);l(cyl(.2,.26,.42,16),2.55,.22,3.9,0xb9834c);if(k0==='santa'){[[.42,.6,.7],[.33,.5,1.05],[.22,.42,1.38]].forEach(([r,h,y])=>l(new T.ConeGeometry(r,h,18),2.55,y,3.9,0x2c7a48));for(let i=0;i<9;i++){const a=i*2.1;l(sp(.05,8),2.55+Math.sin(a)*(.36-i*.025),.6+i*.09,3.9+Math.cos(a)*(.36-i*.025),[0xf2b632,0xd8323a,0x6ac0ff][i%3])}l(slab(starSh(.12),.04),2.55,1.68,3.88,0xffd23a)}else{l(sp(.42,14),2.55,.75,3.9,0x3f8f5a);l(sp(.3,12),2.55,1.1,3.9,0x4aa36a)}solids.push({x:2.55,z:3.9,r:.32});
+  if(k0){                                    // すがたのしるし：ベッド、絵、天井のかざり
+    furMark(l,-4.6,1.16,.57,1.15);for(const x of[-1.6,1.75])furMark(l,x,2.05,4.38,1.05,Math.PI);
+    for(let i=0;i<5;i++){const x=-4+i*2;l(cyl(.012,.012,.3,6),x,3.33,0,DK);furMark(l,x,2.98,0,.8)}
+    for(let i=0;i<15;i++)l(new T.ConeGeometry(.15,.3,3).rotateX(Math.PI).scale(1,1,.2),-4.9+i*.7,3.3-Math.abs(Math.sin(i*.7*.9))*.1,-2.86,[OR,RD,WH][i%3]);
+    for(let i=0;i<12;i++)l(sp(.075,10).scale(1,.3,1),-5.2+(i%4)*.4,.822,1.8+((i/4)|0)*.42+(i%2)*.2,i%2?BL===OR?RD:OR:WH);
+    if(k0==='cow')for(const[x,z,r]of[[-1.7,-.2,.3],[-.2,.85,.34],[1,-1,.3],[-.9,-1.8,.26]])l(cyl(r,r*.9,.012,18).scale(1.2,1,.85),x,.078,z,F[6])}
+  fh.mm=[add(g,tint(M),mC,0,0,0),add(g,tint(lit),K.lit||(K.lit=new T.MeshBasicMaterial({vertexColors:true,fog:false})),0,0,0,false)];fh.mm[0].castShadow=false;fh.mm[0].receiveShadow=true;
 }
 function fhFig(i){                           // 1つぶんの場所に、フィギュアを置きなおす
   if(fh.f[i]){fh.g.remove(fh.f[i]);bakeOff(fh.f[i].children[0]);fh.f[i]=null}const id=albD().s[i],e=id&&albD().l.find(q=>q.i===id);if(!e)return;
@@ -2981,7 +2994,7 @@ function runKq(dt){
 /* ---------- 5対5の雪合戦：キツネと兵士4人 対 ほかの国から来た動物たち（訓練場 stage 10、bt.k=4） ---------- */
 const GSN=[['竹の国のパンダ','パンダ','タケ、もってきたよ。いっしょに食べる？'],['草原の国のライオン','ライオン','ガオー！ 雪って、こんなに冷たいのか！'],['南の国のコアラ','コアラ','ねむい…けど、雪合戦なら起きてるよ'],['大きな川の国のゾウ','ゾウ','鼻で雪玉を投げるの、とくいなんだ'],['密林の国のトラ','トラ','しましまが雪にはえるだろう？']];
 // つよさごとの [相手の間, 相手のぶれ, 相手の速さ]
-const SNV=[[2.9,1.5,1.9],[1.5,.8,2.7],[.62,.28,3.9]],SNHP=3,SNT=90,SNW=[[-8,4.6],[0,3.4],[8,4.6],[-8,-4.6],[0,-3.4],[8,-4.6]];
+const SNV=[[2.9,1.5,1.9],[1.5,.8,2.7],[.72,.34,3.6]],SNHP=3,SNT=90,SNW=[[-8,4.6],[0,3.4],[8,4.6],[-8,-4.6],[0,-3.4],[8,-4.6]];
 const snw={a:[],hp:0,pi:0,dig:0,mound:null,tx:null,done:false,w:null};
 function gsMake(k){                          // 0〜4=ほかの国の動物 5=サンタさん
   const g=new T.Group(),F=[0xfbfaf6,0xe9a84a,0x9aa3b2,0x9fb0c6,0xf0913a,0xf3c39b][k],f=K['gs'+k]||(K['gs'+k]=mat(F)),dk=K['gd'+k]||(K['gd'+k]=mat([0x26262e,0x9a5522,0x6d7686,0x7d8da5,0x2b2326,0xffffff][k])),co=K['gc'+k]||(K['gc'+k]=mat([0x3f9a57,0xd9503f,0x3f86c4,0x8a5fc0,0x2f8f86,0xcf2f3a][k])),lt=K.cream,o={g,legs:[],arms:[],i:k},q=[1.12,1.15,.95,1.35,1.12,1.3][k];g.scale.setScalar(q);
@@ -3015,7 +3028,7 @@ function snStart(lv){
   P.x=0;P.z=9.5;P.h=yaw=Math.PI;P.v=0;pitch=.34;first=true;hit(P,.3);btHud();
 }
 const snN=t=>snw.a.filter(a=>a.t===t&&!a.out).length+(t?0:snw.hp>0?1:0),snPip=()=>snw.a.forEach((a,i)=>{const s=snw.pip[i];s.material=snw.tx[a.t][a.hp];s.visible=!a.out;s.position.set(a.x,ground(a.x,a.z)+(a.o.g.scale.y*1.75+.35)+(a.o.y||0),a.z)});
-const snHud=()=>[Math.max(0,Math.ceil(bt.t)),`5対5の雪合戦（${LVN[bt.lv-1]}）`,snw.dig>0?`雪にうまった！ あと${snw.dig}回`:`${'♥'.repeat(snw.hp)}　王国 ${snN(0)}人 対 世界 ${snN(1)}人`];
+const snHud=()=>[Math.max(0,Math.ceil(bt.t)),`5対5の雪合戦（${LVN[bt.lv-1]}）`,snw.dig>0?`おうえん中　王国 ${snN(0)}人 対 世界 ${snN(1)}人`:`${'♥'.repeat(snw.hp)}　王国 ${snN(0)}人 対 世界 ${snN(1)}人`];
 function snAim(s){                           // 向いているほうの、近くの相手へ。動きを少し先読みする
   bt.cd=.5;let b=null,m=9;for(const a of snw.a){if(!a.t||a.out)continue;const d=Math.hypot(a.x-P.x,a.z-P.z),q=Math.abs(wrap(Math.atan2(a.x-P.x,a.z-P.z)-P.h));if(q<.75&&d<19&&q*6+d*.25<m){m=q*6+d*.25;b=a}}s.t5=0;s.me=1;if(!b)return;
   P.h=Math.atan2(b.x-P.x,b.z-P.z);s.x=P.x+fx()*.5;s.z=P.z+fz()*.5;const t=Math.hypot(b.x-s.x,b.z-s.z)/15;lob(s,b.x+b.vx*t*.85,ground(b.x,b.z)+.9,b.z+b.vz*t*.85,15);
@@ -3026,12 +3039,13 @@ function snThrow(a){
 }
 function snHit(s){                           // 飛んでいる玉が、相手チームのだれかに当たったか
   if(stage!==10||bt.k!==4||bt.ph!=='play'||s.t5===undefined)return false;
-  if(s.t5&&snw.hp>0&&snw.pi<=0&&s.y<ground(P.x,P.z)+1.3&&Math.hypot(s.x-P.x,s.z-P.z)<.5){snw.hp--;snw.pi=1.2;P.v*=.2;puff(P.x,ground(P.x,P.z)+.9,P.z,24,2.4,.4);if(typeof buzz==='function')buzz(60);if(!snw.hp){snw.dig=10;say('雪にうまった！ ボタンをなんどもおして、ぬけだそう');sayT=2.5}else say(`当てられた！（のこり${snw.hp}）`);return true}
+  if(s.t5&&snw.hp>0&&snw.pi<=0&&s.y<ground(P.x,P.z)+1.3&&Math.hypot(s.x-P.x,s.z-P.z)<.5){snw.hp--;snw.pi=1.2;P.v*=.2;puff(P.x,ground(P.x,P.z)+.9,P.z,24,2.4,.4);if(typeof buzz==='function')buzz(60);if(!snw.hp){snw.dig=1;say('雪にうまった！ あとは、なかまをおうえんしよう');sayT=3}else say(`当てられた！（のこり${snw.hp}）`);return true}
   for(const a of snw.a){if(a.t===s.t5||a.out)continue;const w=a.o.g.scale.y;if(s.y>ground(a.x,a.z)+1.65*w||Math.hypot(s.x-a.x,s.z-a.z)>.36+.2*w)continue;if(a.hu>0)return true;a.hp--;a.hu=.9;a.wind=0;puff(s.x,s.y,s.z,18,2);if(s.me){bt.me++;bell(1175,.08)}
     if(!a.hp){a.out=true;puff(a.x,ground(a.x,a.z)+.8,a.z,36,2.6,.6);noise(.3,320,.1);say(a.t?`${GSN[a.o.i][1]}をたおした！`:`${SOL[a.o.i].n}が雪にうまった！`);sayT=1.8}return true}
   return false;
 }
-function snDig(){if(snw.dig<=0)return;snw.dig--;noise(.12,900,.14);puff(P.x,ground(P.x,P.z)+.6,P.z,8,1.6);btHud();if(!snw.dig){snw.hp=2;snw.pi=2;puff(P.x,ground(P.x,P.z)+.9,P.z,34,2.6);ping(880);say('ぬけだした！');sayT=1.5}}
+function snDig(){                            // うまったあとは、もどれない。なかまをおうえんする
+  if(snw.dig<=0||bt.cd>0||bt.ph!=='play')return;bt.cd=1.2;ping(880);setTimeout(()=>bell(1175,.05),110);puff(P.x,ground(P.x,P.z)+1,P.z,8,1.4);for(const a of snw.a)if(!a.t&&!a.out)a.cd-=.3;say(['がんばれー！','いけいけ、王国チーム！','そこだー！','まけるなー！'][Math.random()*4|0]);sayT=1}
 function snRun(dt){
   const t=clock,V=SNV[bt.lv-1],end=bt.ph==='end';if(bt.cd>0)bt.cd-=dt;if(snw.pi>0)snw.pi-=dt;bt.t-=dt;
   snw.a.forEach((a,i)=>{const o=a.o,md=snw.mound[i];if(a.hu>0)a.hu-=dt;
@@ -3058,7 +3072,7 @@ function snDone(){
   kdShow(win?'世界チームに勝った！':'世界チームの勝ち',`<p class="sc">王国 ${A}人 対 世界 ${B}人</p><p>${win?'ライオン「まいった！ この国は、雪合戦まで強いんだな」':'パンダ「いい勝負だったね。もう一回やろうよ！」'}</p><p class="n">きみが当てた数 ${bt.me}回${o.length?`<br>もらったもの：${o.join('、')}`:'<br>なにもへらないよ。何度でも挑戦できる'}</p>`,[back,win&&lv<3?['つぎの強さへ',()=>{bt.req=[4,lv+1];snStart(lv+1)}]:re]);
 }
 function snAsk(){
-  const w=xmD().w||0;kdShow('世界の動物たちと、5対5の雪合戦',`<p>ライオン「わたしたちは世界チームだ。雪合戦で勝負しよう！」</p><p class="n">きみと兵士4人で、5人チーム。3回当てると、相手は雪にうまる。90秒で、のこった人数が多いほうの勝ち。きみがうまったら、ボタンをなんどもおすとぬけだせる</p><p>${xmOn()&&!xmD().r.sn?'クリスマスのあいだに勝つと、特別な飾りがもらえる':w?`「${LVN[w-1]}」まで勝っている`:'どの強さからでも、すきなものをどうぞ'}</p>`,[['やめる',null],...[1,2,3].map(n=>[`${LVN[n-1]}${w>=n?' ✓':''}`,()=>{bt.req=[4,n];bt.back=[P.x,P.z,P.h];travel(10)}])],null);
+  const w=xmD().w||0;kdShow('世界の動物たちと、5対5の雪合戦',`<p>ライオン「わたしたちは世界チームだ。雪合戦で勝負しよう！」</p><p class="n">きみと兵士4人で、5人チーム。3回当てると、相手は雪にうまる。90秒で、のこった人数が多いほうの勝ち。きみもうまったら、もどれない。あとは、なかまをおうえんしよう</p><p>${xmOn()&&!xmD().r.sn?'クリスマスのあいだに勝つと、特別な飾りがもらえる':w?`「${LVN[w-1]}」まで勝っている`:'どの強さからでも、すきなものをどうぞ'}</p>`,[['やめる',null],...[1,2,3].map(n=>[`${LVN[n-1]}${w>=n?' ✓':''}`,()=>{bt.req=[4,n];bt.back=[P.x,P.z,P.h];travel(10)}])],null);
 }
 /* ---------- 王国に、まれに来るクリスマス：大きなツリー、サンタさん、パーティー、ほかの国のお客さん ---------- */
 const XMT={x:-11.4,z:1,r:1.75},XMS={x:-14.6,z:-3.5,r:2.1},XMB={x:8.7,z:13.1,r:1.05},XMLEN=360,XMPT=45;
@@ -3174,6 +3188,38 @@ function runXm(dt){
   if(p.o===1&&!p.end&&Math.random()<dt*1.6)bell([784,880,988,1175][Math.random()*4|0],.025);if(p.o===2&&!kg.q.length&&Math.random()<dt*.5)kg.q.push(kg.t+.05);
   if(p.end){if((p.end-=dt)<=0)xmFin(true);return}
   p.t-=dt;if(p.n>=p.l.length){p.end=5;chime();kgShow(p.o===2?9:4);say('みんなが笑顔になった！ メリークリスマス！');sayT=4;kgHud()}else if(p.t<=0)xmFin(false);
+}
+/* ---------- すがたに合わせて変わる、玉座・きつねの家・家具 ---------- */
+// [木, こい木, かべ, 布（ベッド・じゅうたん・玉座）, さし色（カーテン・クッション）, 白いところ, こい色]
+const FURT={'':[0x9a6640,0x6b452c,0xf7e6cc,0xe8792c,0xc23a3a,0xfff4e6,0x3a2a26],berry:[0xd98a9a,0xa8506a,0xffeef0,0xf59ab4,0xd9363e,0xfffaf4,0xb8435f],chip:[0x8a5434,0x4a2a1e,0xfbe8cc,0xd99a52,0x6b3a26,0xfff8ea,0x4a2a1e],cotton:[0x9aa4e4,0x6f7fd0,0xf8eefc,0xc3b0f5,0xf59ac4,0xfff4fb,0x6f7fd0],soda:[0x3fae9f,0x1f8f86,0xeafaf4,0x6fd8c8,0xffd24a,0xf6fffb,0x1f8f86],pudding:[0xb0642c,0x8a4420,0xfff3cf,0xffd968,0xd9363e,0xfffaf0,0x8a4420],
+ snow:[0x9db8e6,0x6686cf,0xeef5ff,0xd4e6fb,0x4a90ea,0xffffff,0x6686cf],aurora:[0x6a55b8,0x4a3490,0xe6f5f4,0x58d6b0,0xb46cf0,0xf2fffb,0x5b3fa6],starry:[0x3a468c,0x1f2860,0xcdd6f5,0x2f3f92,0xffc93f,0xc6d4ff,0x151c4a],cow:[0xa87850,0x5a4238,0xfbf6ec,0xfaf6ee,0xd9363e,0xf9c9c4,0x2e2628],tanuki:[0x7a5a3c,0x4a3526,0xf0e6cc,0x94704e,0x3f8f4a,0xf0e0c2,0x2e211b],pen:[0x5c86b8,0x2f3b5e,0xe6f3fb,0x4aa3e0,0xf39a2e,0xffffff,0x2f3b5e],
+ gold:[0xc98a1e,0x8a5a10,0xfff3cf,0xffc62e,0xc92a4a,0xfff6d8,0xb5700f],tenshi:[0xead9b8,0xd0a850,0xfffaf2,0xfff3e2,0xffb3cc,0xffffff,0xe2a93c],king:[0x9a5a3c,0x4a2430,0xf7e8d4,0xb01f38,0x6a3a9a,0xfffaf0,0x4a2430],knight:[0x7a8296,0x39415a,0xe8ecf4,0x3a5fc4,0xc23a3a,0xfffaf0,0x39415a],nagare:[0x5a68c0,0x2f3a86,0xe6eafb,0x4b6ae0,0xff7ab0,0xfff0b8,0x2f3a86],santa:[0x8a5a34,0x5a3422,0xf9efe0,0xc42a33,0x2f7d4c,0xffffff,0x2b2023]};
+const mixC=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex();
+const fur={k:''},furK=()=>D.skin&&FURT[D.skin]&&skHas(D.skin)?D.skin:'',furP=()=>FURT[furK()];
+const furD=l=>{for(const o of l||[]){o.parent?.remove(o);o.geometry.dispose()}};
+// すがたのしるし。半径0.25くらい、+zを向く
+const FURM=(()=>{const S1=(r,a=1,b=1,c=1)=>new T.SphereGeometry(r,14,10).scale(a,b,c),dc=(r,h=.05)=>cyl(r,r,h,24).rotateX(1.571),st=(q,d=.05)=>slab(starSh(q),d);return{
+ ''(p){p(S1(.13,1,.85,.4),0,-.05,0,0xfff6ea);for(let i=0;i<4;i++){const a=(i-1.5)*.52;p(S1(.055,1,1.2,.5),Math.sin(a)*.22,-.02+Math.cos(a)*.2,0,0xfff6ea)}},
+ berry(p){p(S1(.2,1,1.15,.8),0,-.02,0,0xe03a4c);for(const[x,y]of[[-.09,.05],[.09,.05],[0,-.02],[-.07,-.12],[.07,-.12]])p(S1(.016,1,1.4,.6),x,y,.155,0xffe9a0);for(let i=0;i<5;i++)p(S1(.09,1,.3,.45).rotateZ(-.9+i*.45),(i-2)*.055,.2,.02,0x4aa36a)},
+ chip(p){p(dc(.24,.08),0,0,0,0xdca25c);for(const[x,y]of[[-.1,.09],[.08,.12],[.13,-.04],[-.03,-.03],[-.13,-.09],[.04,-.15]])p(S1(.04,1,1,.7),x,y,.045,0x4a2a1e)},
+ cotton(p){p(S1(.15),0,0,0,0xf59ac4);p(ring(.15,.022,20),0,0,0,0xffffff);for(const s of[-1,1])p(new T.ConeGeometry(.12,.17,12).rotateZ(s*1.571).scale(1,1,.6),s*.2,0,0,0x9fb4ff)},
+ soda(p){p(cyl(.15,.1,.32,18),0,-.07,0,0x4fd0a8);p(S1(.15,1,.8,1),0,.12,0,0xfffaf0);p(S1(.05),-.03,.25,.03,0xe03a4c);p(cyl(.016,.016,.26,8).rotateZ(-.35),.1,.25,0,0xe03a4c)},
+ pudding(p){p(cyl(.14,.22,.24,22),0,-.06,0,0xffd968);p(cyl(.15,.16,.06,22),0,.07,0,0x8a4420);p(S1(.08,1,.7,1),0,.13,0,0xfffaf0);p(S1(.045),0,.2,0,0xe03a4c)},
+ snow(p){for(let i=0;i<3;i++)p(box(.5,.05,.05).rotateZ(i*1.047),0,0,0,0x9fd0ff);for(let i=0;i<6;i++){const a=i*1.047;for(const e of[-1,1])p(box(.12,.035,.04).rotateZ(a+e*.8),Math.cos(a)*.17+Math.cos(a+e*.8)*.05,Math.sin(a)*.17+Math.sin(a+e*.8)*.05,0,0xd6ecff)}},
+ aurora(p){[[-.2,.24,0x58d6b0],[-.1,.36,0x6fe0d0],[0,.46,0x7aa8f0],[.1,.36,0xa07cf0],[.2,.24,0xd07ce8]].forEach(([x,h,c],i)=>{p(rbox(.085,h,.05,.04),x,h/2-.22+(i%2)*.03,0,c)})},
+ starry(p){p(new T.TorusGeometry(.19,.045,10,24,4).rotateZ(1.1),-.02,0,0,0xffe08a);p(st(.11),.08,.03,0,0xffc93f);p(S1(.025),.2,.17,0,0xffffff);p(S1(.02),-.2,.2,0,0xffffff)},
+ cow(p){p(S1(.2,1,1,.7),0,.02,0,0xfaf6ee);p(S1(.09,1,1.1,.5),.1,.08,.09,0x2e2628);p(S1(.13,1.1,.7,.6),0,-.1,.1,0xf5b0ac);for(const s of[-1,1]){p(S1(.022),s*.08,.06,.145,0x14101a);p(S1(.018),s*.045,-.1,.18,0xb5606a);p(S1(.08,1.3,.6,.5).rotateZ(s*.3),s*.23,.09,0,0xfaf6ee);p(new T.ConeGeometry(.03,.1,8).rotateZ(-s*.3),s*.1,.23,0,0xead9b0)}},
+ tanuki(p){p(S1(.2,.75,1.15,.2).rotateZ(-.35),.02,.02,0,0x4aa350);p(box(.018,.4,.03).rotateZ(-.35),.02,.02,.035,0x8fd07a);for(const s of[-1,1])for(let i=0;i<2;i++)p(box(.13,.014,.025).rotateZ(s*.6-.35),.02+s*.055+i*.03,-.04+i*.11,.035,0x8fd07a);p(cyl(.018,.022,.14,8).rotateZ(-.35),-.08,-.25,0,0x5a7a30)},
+ pen(p){p(S1(.18,1.25,.75,.5),-.02,0,0,0x4aa3e0);p(S1(.12,1.4,.6,.5),-.03,-.05,.03,0xe8f6ff);p(new T.ConeGeometry(.13,.17,4).rotateZ(1.571).scale(1,1,.35),.24,0,0,0xf39a2e);p(S1(.03),-.14,.04,.075,0x14294a);p(new T.ConeGeometry(.07,.12,4).scale(1,1,.3),0,.16,0,0xf39a2e)},
+ gold(p){p(dc(.24,.06),0,0,0,0xffc62e);p(ring(.23,.028,26),0,0,.02,0xc98a1e);p(st(.14,.04),0,0,.03,0xfff0b0)},
+ tenshi(p){for(const s of[-1,1])for(let i=0;i<3;i++)p(S1(.15-.02*i,1.2,.42,.35).rotateZ(s*(.65-i*.4)),s*(.17-i*.015),.05-i*.09,0,0xffffff);p(slab(heartSh(.09),.05),0,-.03,.02,0xffb3cc);p(ring(.11,.022,22).rotateX(1.2),0,.24,0,0xffd85a)},
+ king(p){p(new T.CylinderGeometry(.2,.17,.13,22),0,-.07,0,0xf2b632);for(let i=0;i<5;i++){const a=(i-2)*.62;p(new T.ConeGeometry(.06,.2,10),Math.sin(a)*.17,.07,Math.cos(a)*.17-.02,0xf2b632);p(S1(.03),Math.sin(a)*.17,.18,Math.cos(a)*.17-.02,[0x3f8fd0,0x4aa36a,0xd9363e][i%3])}p(S1(.035,1,1.2,.6),0,-.07,.185,0xd9363e)},
+ knight(p){const s=q=>{const h=new T.Shape();h.moveTo(-.2*q,.2*q);h.quadraticCurveTo(0,.26*q,.2*q,.2*q);h.quadraticCurveTo(.22*q,-.1*q,0,-.27*q);h.quadraticCurveTo(-.22*q,-.1*q,-.2*q,.2*q);return h};p(slab(s(1.1),.05),0,0,-.03,0xd5dbe8);p(slab(s(.9),.05),0,0,0,0x3a5fc4);p(st(.1,.03),0,.02,.05,0xf2b632)},
+ nagare(p){p(st(.17,.07),.1,.07,0,0xffd23a);for(const[x,y,w,c]of[[-.09,.07,.3,0xff9ac8],[-.12,-.02,.24,0x9fd0ff],[-.06,-.11,.26,0xfff0b8]])p(rbox(w,.04,.04,.02).rotateZ(.5),x,y-.06,-.01,c)},
+ santa(p){p(box(.34,.27,.27),0,-.06,0,0xd8323a);p(box(.07,.28,.28),0,-.06,0,0xfff6ea);p(box(.35,.28,.07),0,-.06,0,0xfff6ea);for(const s of[-1,1])p(ring(.07,.022,14).scale(1.2,.8,1),s*.075,.13,0,0xfff6ea);p(S1(.03),0,.1,0,0xffd23a)}}})();
+const furMark=(l,x,y,z,s=1,ry=0)=>FURM[furK()]((q,a,b,c,d)=>{q.translate(a,b,c).scale(s,s,s).rotateY(ry);l(q,x,y,z,d)});
+function furAll(){                          // すがたが変わったら、つくりなおす
+  const k=furK();if(fur.k===k)return;fur.k=k;if(thr.g)thrM();if(fh.o)fhOutM();if(fh.g)fhMesh();
 }
 /* ---------- お宝のかまくら ---------- */
 const DOME={x:0,z:-7,r:7.5},peds=[];let aurora=null;
@@ -4120,7 +4166,7 @@ function skinL(){
   e.innerHTML=SKIN.map(([k,l])=>{const o=skHas(k);return`<button data-k="${k}" aria-pressed="${(D.skin||'')===k}"${o?'':' disabled'}><img src="${pic('sk_'+k)}" alt=""${o?'':' class="dark"'}><span>${o?l:'？？？'}</span></button>`}).join('');
 }
 const AP_=()=>!$('goals').hidden;             // 画面を開いているときだけ描く
-$('skins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=skinOn(b.dataset.k);D.skin=q[0];ping(880);say(`キツネが「${q[1]}」になった`);skinL();$('skins').querySelector(`[data-k="${q[0]}"]`)?.focus({preventScroll:true});save()});
+$('skins').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=skinOn(b.dataset.k);D.skin=q[0];ping(880);say(`キツネが「${q[1]}」になった${D.kopen===2?'。王国の玉座と、きつねの家もおそろいに':''}`);skinL();$('skins').querySelector(`[data-k="${q[0]}"]`)?.focus({preventScroll:true});save()});
 function skGive(k=CSK.find(k=>!skHas(k))){    // まだ持っていないすがたを1つもらう
   const q=k&&!skHas(k)&&SKIN.find(s=>s[0]===k);if(!q)return false;D.skG[k]=1;if(CSK.includes(k))D.skN=1;chime();puff(P.x,ground(P.x,P.z)+1.2,P.z,40,2.6);say(`キツネの新しいすがた「${q[1]}」をもらった！「${$('bGoals').textContent.trim()}」で着がえよう`);sayT=6;
   if(trophy)S.remove(trophy.g,trophy.gl);const g=new T.Group(),p=skPic(q[0]),gl=new T.Sprite(mGl);p.scale.setScalar(.55);p.position.y=-.3;g.add(p);S.add(g,gl);trophy={g,gl,t:0};skinL();save();return true;
@@ -4208,7 +4254,7 @@ function step(dt){
     }
     b.shown+=(b.r-b.shown)*Math.min(1,dt*12);b.m.scale.setScalar(b.shown);b.m.position.set(b.x,b.y,b.z);
   }
-  if(stage!==5)pickups(dt);if(stage===0){runShop();runDeer(dt)}if(stage===5){runDeer(dt);runArena(dt)}if(stage===1){runTram(dt);runAud(dt)}if(stage===6)runCandy(dt);if(stage===2)runFarm(dt);runRest(dt);if(stage===7){runHearts(dt);runHut(dt)}if(stage===8)runMaze(dt);runKing(dt);runKl(dt);runFh(dt);runCs(dt);runSp(dt);runBattle(dt);runPlus(dt);runXm(dt);runKq(dt);if(stage===3)runGal(dt);if(stage===4)runLake(dt);news(dt);runHid(dt);runAng(dt);runSky(dt);
+  if(stage!==5)pickups(dt);if(stage===0){runShop();runDeer(dt)}if(stage===5){runDeer(dt);runArena(dt)}if(stage===1){runTram(dt);runAud(dt)}if(stage===6)runCandy(dt);if(stage===2)runFarm(dt);runRest(dt);if(stage===7){runHearts(dt);runHut(dt)}if(stage===8)runMaze(dt);runKing(dt);runKl(dt);runFh(dt);runCs(dt);runSp(dt);runBattle(dt);runPlus(dt);runXm(dt);runKq(dt);if(stage===9||stage===11)furAll();if(stage===3)runGal(dt);if(stage===4)runLake(dt);news(dt);runHid(dt);runAng(dt);runSky(dt);
   // 投げた雪玉
   for(let i=shots.length;i--;){const s=shots[i];s.vy-=11*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.m.position.set(s.x,s.y,s.z);let end=false;
     const g=ground(s.x,s.z);if(s.y<g+snowAt(s.x,s.z)){end=true;pile(s.x,s.z,.32,.12)}
@@ -4244,7 +4290,7 @@ function step(dt){
   if(['snow','aurora','starry','gold','tenshi','nagare'].includes(D.skin)&&P.v>1.6&&!ride.k&&(snT-=dt)<0){snT=.13;puff(P.x-fx()*.35,ground(P.x,P.z)+.25,P.z-fz()*.35,3,.7)}
   // 表示
   if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');
-  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=klL()?klL():fhL()?fhL():csL()?csL():thr.on?'おりる':xm.p?'クラッカー':stage===10&&bt.k===4&&snw.dig>0?'ぬけだす！':stage===5||stage===10&&(bt.k===1||bt.k===4)?'投げる':hutL()?hutL():mzL()?mzL():!held&&!n&&!m&&spL()?spL():!held&&!n&&!m&&kgL()?kgL():fish.on?(fish.ph===2?'いまだ！':fish.ph===3?'まって':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':tramAt()?(stage===1?'のる':'帰る'):rideAt()?rideAt():deerAt()?(duel.rest>0?'なでる':'雪合戦'):tuAt()||merAt()?'交換':holeAt()?'つる':audAt()?'出場する':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
+  if((uiT-=dt)<0){uiT=.12;const n=near(),m=held||n?null:man();$('actL').textContent=klL()?klL():fhL()?fhL():csL()?csL():thr.on?'おりる':xm.p?'クラッカー':stage===10&&bt.k===4&&snw.dig>0?'おうえん':stage===5||stage===10&&(bt.k===1||bt.k===4)?'投げる':hutL()?hutL():mzL()?mzL():!held&&!n&&!m&&spL()?spL():!held&&!n&&!m&&kgL()?kgL():fish.on?(fish.ph===2?'いまだ！':fish.ph===3?'まって':'ひく'):held?(n&&!fits(n)?'のせる':'はなす'):n?'押す':tramAt()?(stage===1?'のる':'帰る'):rideAt()?rideAt():deerAt()?(duel.rest>0?'なでる':'雪合戦'):tuAt()||merAt()?'交換':holeAt()?'つる':audAt()?'出場する':shopAt()?'お店':m&&canAdd(m)?'かざる':pedAt()>=0?pedLabel(pedAt()):petting()?'なでる':m?'きせかえ':'雪玉を\nつくる';bag();$('bThrow').disabled=$('bDive').disabled=!!held;nose();
     $('cm').textContent=held?Math.round(held.r*200):0;$('rec').textContent=`最大 ${D.best} cm　雪だるま ${D.made} 体`}
   coach();
 }
@@ -4294,7 +4340,7 @@ function start(d){D0=JSON.stringify(D);
     step(dt);if(QL[lv][4]===2&&++fn%2)R.shadowMap.needsUpdate=true;frame(dt);if(!ti0)pace(ms)};requestAnimationFrame(loop);
   addEventListener('pagehide',save);setInterval(save,15000);
 }
-window.game={xmSkin,get kdF(){return kdF},snOff,kqEv,KQK,kq,kqOpen,kqN,kqOk,kqNew,kpBoard,xm,XMG,XMT,XMS,XMB,xmD,xmOn,xmN,xmCome,xmEnd,xmSanta,xmAsk,xmGo,xmPop,xmShow,sn:snw,snStart,snAsk,snN,SNV,TOURG,TOURD,TUK,TSPOT,tu,tuD,tuN,tuAt,tuCome,tuGo,tuShow,tuPick,tuTrade,tuSkin,nap,napOn,napOff,tail,head,fox,TWH,TWR,twRoad,twDist,twDoor,twKnock,twN,twP,cs,csGo,csLeave,csTop,csAt,csL,csAct,csOrgan,csKey,csBook,csDoor,CSD,KLV,KLW,klKey,BALLK,FH,FU,FHN,fh,fhGo,fhLeave,fhShelf,fhPick,fhAuto,fhAt,fhL,fhDoor,albD,albKey,bakeG,serial,kl,klD,klGo,klOff,klAsk,klMap,klTap,klRing,klL,KLZ,KLI,klN,kgHill,lowHas,LOWS,audW,sp,BRD,PZS,BDK,BDS,bdEv,bdOpen,bdN,bdOk,pz,pzE,pzOpen,pzImg,stAll,stD,thr,thrOn,thrOff,fb,bt,kp,SOL,SOLG,KSHOP,KMS,kbD,kbDone,btStart,btEnd,kpGift,kpKids,kpDone,kdE,BTG,KPS,edr,rollGo,rollEnd,ROLLT,kg,KGM,KGP,KGF,KGR,KINGG,kgD,kgAt,kgLive,kgLeft,kgReady,kgShow,floorOf,stepSnd,snds:()=>({steps,rolls,packs,ices,softs}),ang,angCome,angOff,angD,ANGELG,anFree,ANGN,gap,HID,hid,hidN,iniAll,pet,skHat,mz,MZD,MZN,MZS,MZC,mzX,mzZ,mzGo,mzLeave,mzAt,mzD,mzBuild,MAZEG,mzLoc,HUT,DOG,mk,mcow,milkD,milkT,milkTap,MDEAL,MILKG,hutAt,dogAt,milkAt,hutGo,hutLeave,EARS,skHas,CSK,skSnow,THEMES,THK,AUD,judge,thNeed,audAt,openAud,audMen,audD,manH,PRICE_:PRICE,mal,wheel,slide,pudg,BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
+window.game={thr,fh,FURT,FURM,fur,furAll,furK,xmSkin,get kdF(){return kdF},snOff,kqEv,KQK,kq,kqOpen,kqN,kqOk,kqNew,kpBoard,xm,XMG,XMT,XMS,XMB,xmD,xmOn,xmN,xmCome,xmEnd,xmSanta,xmAsk,xmGo,xmPop,xmShow,sn:snw,snStart,snAsk,snN,SNV,TOURG,TOURD,TUK,TSPOT,tu,tuD,tuN,tuAt,tuCome,tuGo,tuShow,tuPick,tuTrade,tuSkin,nap,napOn,napOff,tail,head,fox,TWH,TWR,twRoad,twDist,twDoor,twKnock,twN,twP,cs,csGo,csLeave,csTop,csAt,csL,csAct,csOrgan,csKey,csBook,csDoor,CSD,KLV,KLW,klKey,BALLK,FH,FU,FHN,fh,fhGo,fhLeave,fhShelf,fhPick,fhAuto,fhAt,fhL,fhDoor,albD,albKey,bakeG,serial,kl,klD,klGo,klOff,klAsk,klMap,klTap,klRing,klL,KLZ,KLI,klN,kgHill,lowHas,LOWS,audW,sp,BRD,PZS,BDK,BDS,bdEv,bdOpen,bdN,bdOk,pz,pzE,pzOpen,pzImg,stAll,stD,thr,thrOn,thrOff,fb,bt,kp,SOL,SOLG,KSHOP,KMS,kbD,kbDone,btStart,btEnd,kpGift,kpKids,kpDone,kdE,BTG,KPS,edr,rollGo,rollEnd,ROLLT,kg,KGM,KGP,KGF,KGR,KINGG,kgD,kgAt,kgLive,kgLeft,kgReady,kgShow,floorOf,stepSnd,snds:()=>({steps,rolls,packs,ices,softs}),ang,angCome,angOff,angD,ANGELG,anFree,ANGN,gap,HID,hid,hidN,iniAll,pet,skHat,mz,MZD,MZN,MZS,MZC,mzX,mzZ,mzGo,mzLeave,mzAt,mzD,mzBuild,MAZEG,mzLoc,HUT,DOG,mk,mcow,milkD,milkT,milkTap,MDEAL,MILKG,hutAt,dogAt,milkAt,hutGo,hutLeave,EARS,skHas,CSK,skSnow,THEMES,THK,AUD,judge,thNeed,audAt,openAud,audMen,audD,manH,PRICE_:PRICE,mal,wheel,slide,pudg,BGM,bgm,bgmBars,bgmMake,bgmTick,get AC(){return AC},get muted(){return mute},ride,race,cans,gates,rideAt,konpGet,skGive,skTurn,SKIN,skinOn,skNews,pads,jmp,ZONE,cam,info:()=>R.info.render,trm,trip,konps,gmen,SWEET,tramAt,tripGo,tripLeave,TRIPSEC,SELL,sell,fans,duelGo,duelLeave,deer,duel,deerAt,deerHit,deerLv,DLV,shots,fish,FISH,MER,merCome,merGo,merAt,holeAt,startFish,TRADE,DEAL,meteor,met,streaks,METEOR,WEAR,GOALS,GOALS2,done,resetAll,LAKE,pens,pillars,fallen,starFall,inLake,get world(){return world},quality,get lv(){return lv},get paused(){return paused},get zoom(){return zoom},get yaw(){return yaw},joy,pace,R,get ac(){return AC},SHOP,shopAt,openPanel,closePanel,buy,wearIt,SLOT,GOODS,PRICE,put,takeNut,get panel(){return panel},step,frame,P,key,depth,act,toss,get held(){return held},get balls(){return balls},travel,enter,get stage(){return stage},dive,collect,clue,get smell(){return smell},get scent(){return scent},snowSound,STEP,ROLL,pof,peds,setPed,get tram(){return tram},cows,pet,petting,get solids(){return solids},get stacks(){return stacks},get items(){return items},drop,man,D,view(y,p,z){yaw=y;pitch=p;zoom=z;orbT=1e9;first=true},sky(){return{ti,wi,fadeK,flN,sun:sun.intensity,lampK}},mode(w,t){wi=w;ti=t;fadeK=1;flN=W[w][1];skyT=wxT=1e9;setSnow();setTime()}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
