@@ -2994,7 +2994,7 @@ function runKq(dt){
 /* ---------- 5対5の雪合戦：キツネと兵士4人 対 ほかの国から来た動物たち（訓練場 stage 10、bt.k=4） ---------- */
 const GSN=[['竹の国のパンダ','パンダ','タケ、もってきたよ。いっしょに食べる？'],['草原の国のライオン','ライオン','ガオー！ 雪って、こんなに冷たいのか！'],['南の国のコアラ','コアラ','ねむい…けど、雪合戦なら起きてるよ'],['大きな川の国のゾウ','ゾウ','鼻で雪玉を投げるの、とくいなんだ'],['密林の国のトラ','トラ','しましまが雪にはえるだろう？']];
 // つよさごとの [相手の間, 相手のぶれ, 相手の速さ]
-const SNV=[[2.9,1.5,1.9],[1.5,.8,2.7],[.72,.34,3.6]],SNA=[[2.9,1.4,2],[1.6,.85,2.7],[.8,.38,3.5]],SNHP=3,SNT=90,SNW=[[-8,4.6],[0,3.4],[8,4.6],[-8,-4.6],[0,-3.4],[8,-4.6]];
+const SNV=[[2.9,1.5,1.9],[1.5,.8,2.7],[.72,.34,3.6]],SNA=[[3.4,1.35,2.1],[3.4,1.3,2.2],[3.4,1.28,2.2]],SNHP=3,SNT=90,SNW=[[-8,4.6],[0,3.4],[8,4.6],[-8,-4.6],[0,-3.4],[8,-4.6]];
 const snw={a:[],hp:0,pi:0,dig:0,mound:null,tx:null,done:false,w:null};
 function gsMake(k){                          // 0〜4=ほかの国の動物 5=サンタさん
   const g=new T.Group(),F=[0xfbfaf6,0xe9a84a,0x9aa3b2,0x9fb0c6,0xf0913a,0xf3c39b][k],f=K['gs'+k]||(K['gs'+k]=mat(F)),dk=K['gd'+k]||(K['gd'+k]=mat([0x26262e,0x9a5522,0x6d7686,0x7d8da5,0x2b2326,0xffffff][k])),co=K['gc'+k]||(K['gc'+k]=mat([0x3f9a57,0xd9503f,0x3f86c4,0x8a5fc0,0x2f8f86,0xcf2f3a][k])),lt=K.cream,o={g,legs:[],arms:[],i:k},q=[1.12,1.15,.95,1.35,1.12,1.3][k];g.scale.setScalar(q);
@@ -3039,7 +3039,7 @@ function snThrow(a){
 }
 function snHit(s){                           // 飛んでいる玉が、相手チームのだれかに当たったか
   if(stage!==10||bt.k!==4||bt.ph!=='play'||s.t5===undefined)return false;
-  if(s.t5&&snw.hp>0&&snw.pi<=0&&s.y<ground(P.x,P.z)+1.3&&Math.hypot(s.x-P.x,s.z-P.z)<.5){snw.hp--;snw.pi=1.2;P.v*=.2;puff(P.x,ground(P.x,P.z)+.9,P.z,24,2.4,.4);if(typeof buzz==='function')buzz(60);if(!snw.hp){snw.dig=1;say('雪にうまった！ あとは、なかまをおうえんしよう');sayT=3}else say(`当てられた！（のこり${snw.hp}）`);return true}
+  if(s.t5&&snw.hp>0&&snw.pi<=0&&s.y<ground(P.x,P.z)+1.3&&Math.hypot(s.x-P.x,s.z-P.z)<.5){snw.hp--;snw.pi=1.2;P.v*=.2;puff(P.x,ground(P.x,P.z)+.9,P.z,24,2.4,.4);if(typeof buzz==='function')buzz(60);if(!snw.hp){snw.dig=1;uiT=0;say('雪にうまった！ あとは、なかまをおうえんしよう');sayT=3}else say(`当てられた！（のこり${snw.hp}）`);return true}
   for(const a of snw.a){if(a.t===s.t5||a.out)continue;const w=a.o.g.scale.y;if(s.y>ground(a.x,a.z)+1.65*w||Math.hypot(s.x-a.x,s.z-a.z)>.36+.2*w)continue;if(a.hu>0)return true;a.hp--;a.hu=.9;a.wind=0;puff(s.x,s.y,s.z,18,2);if(s.me){bt.me++;bell(1175,.08)}
     if(!a.hp){a.out=true;puff(a.x,ground(a.x,a.z)+.8,a.z,36,2.6,.6);noise(.3,320,.1);say(a.t?`${GSN[a.o.i][1]}をたおした！`:`${SOL[a.o.i].n}が雪にうまった！`);sayT=1.8}return true}
   return false;
